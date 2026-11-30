@@ -13,6 +13,6 @@ for(const en of [false,true])test(`${en?'EN':'UA'} introduction explains the pro
  await expect(page).toHaveURL(/#technology$/);
  await page.locator('.hero-links a[href="#products"]').click();
  await expect(page).toHaveURL(/#products$/);
- await page.getByRole('link',{name:en?'Calculate payback':'Розрахувати окупність',exact:true}).click();
+ await page.getByRole('link',{name:en?'Open calculator':'Відкрити калькулятор',exact:true}).click();
  await expect(page.locator('.calculator-wizard')).toBeVisible();
 });

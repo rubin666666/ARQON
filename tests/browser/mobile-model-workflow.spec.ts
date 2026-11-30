@@ -39,7 +39,7 @@ for(const count of [2,3])for(const en of [false,true])test(`mobile comparison of
 test('calculator resumes the step and gallery return is contextual',async({page})=>{
  await page.setViewportSize({width:390,height:844});
  await page.goto('en/');
- await page.getByRole('link',{name:'Calculate payback',exact:true}).first().click();
+ await page.getByRole('link',{name:'Open calculator',exact:true}).first().click();
  await page.getByRole('button',{name:'Next',exact:true}).click();
  await page.locator('#eng-fuelPrice').fill('72.5');
  await page.locator('#eng-fuelPrice').press('Tab');

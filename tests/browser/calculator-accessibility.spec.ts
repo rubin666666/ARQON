@@ -3,7 +3,7 @@ import {test,expect} from '@playwright/test';
 test('calculator remains usable with enlarged text and a reduced layout viewport',async({page})=>{
  await page.setViewportSize({width:720,height:450});
  await page.goto('en/');
- await page.getByRole('link',{name:'Calculate payback',exact:true}).first().click();
+ await page.getByRole('link',{name:'Open calculator',exact:true}).first().click();
  // A 720x450 CSS viewport corresponds to 200% zoom on a 1440x900 window.
  // Also enlarge all current text independently to exercise text-only scaling.
  await page.evaluate(()=>{const nodes=[...document.querySelectorAll<HTMLElement>('.calculator-wizard, .calculator-wizard *')];const sizes=nodes.map(el=>parseFloat(getComputedStyle(el).fontSize)*2);nodes.forEach((el,i)=>el.style.fontSize=sizes[i]+'px');});
@@ -17,7 +17,7 @@ test('calculator remains usable with enlarged text and a reduced layout viewport
 
 test('rotation and short screens keep calculator and gallery controls reachable',async({page})=>{
  await page.setViewportSize({width:390,height:844});await page.goto('en/');
- await page.getByRole('link',{name:'Calculate payback',exact:true}).first().click();
+ await page.getByRole('link',{name:'Open calculator',exact:true}).first().click();
  await page.locator('#eng-volume').click();await page.locator('#eng-volume').fill('2345');
  await page.setViewportSize({width:844,height:390});
  await page.getByRole('button',{name:'Next',exact:true}).click();
@@ -34,7 +34,7 @@ test('rotation and short screens keep calculator and gallery controls reachable'
 
 test('rapid repeated PDF activation starts only one download and recovers',async({page})=>{
  test.setTimeout(60000);
- await page.goto('en/');await page.getByRole('link',{name:'Calculate payback',exact:true}).first().click();
+ await page.goto('en/');await page.getByRole('link',{name:'Open calculator',exact:true}).first().click();
  await page.getByRole('button',{name:'Next',exact:true}).click();await page.getByRole('button',{name:'Results',exact:true}).click();
  await page.getByRole('button',{name:'Download detailed PDF',exact:true}).click();
  let release!:()=>void;const gate=new Promise<void>(resolve=>{release=resolve;});

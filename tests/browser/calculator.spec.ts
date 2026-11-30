@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 
 test.beforeEach(async ({ page }) => {
   await page.goto('en/');
-  await page.getByRole('link', { name: 'Calculate payback', exact: true }).first().click();
+  await page.getByRole('link', { name: 'Open calculator', exact: true }).first().click();
   await expect(page.getByRole('dialog', { name: 'Efficiency calculator' })).toBeVisible();
 });
 
@@ -64,7 +64,7 @@ test('Tab order, Enter, Escape and focus return', async ({ page }) => {
   await expect(page.locator('.calculator-wizard-footer').getByRole('button', { name: 'Results', exact: true })).toBeFocused();
   await page.keyboard.press('Escape');
   await expect(page.getByRole('dialog')).toHaveCount(0);
-  await expect(page.getByRole('link', { name: 'Calculate payback', exact: true }).first()).toBeFocused();
+  await expect(page.getByRole('link', { name: 'Open calculator', exact: true }).first()).toBeFocused();
 });
 
 test('energy prices and model quote produce a complete result', async ({ page }) => {

@@ -192,9 +192,9 @@ export default function Home({
             >
               ×
             </DialogClose>
-            <a className="button menu-calculator" href="#calculator" onClick={()=>{M(false);setCalculatorOpen(true);}}>{t('Розрахувати окупність','Calculate payback')} <ArrowUpRight size={18}/></a>
+            <a className="button menu-calculator" href="#calculator" onClick={()=>{M(false);setCalculatorOpen(true);}}>{t('Відкрити калькулятор','Open calculator')} <ArrowUpRight size={18}/></a>
             <nav className="menu-links">
-              {nav.map(([id, label]) => (
+              {nav.filter(([id])=>id!=="calculator").map(([id, label]) => (
                 <div key={id}>
                   <a href={'#' + id} aria-current={activeSection===id?'location':undefined} onClick={() => M(false)}>
                     {label}
@@ -236,7 +236,7 @@ export default function Home({
                 {t('Переглянути моделі', 'View models')}
                 <ArrowRight size={16} />
               </a>
-              <button type="button" className="button button-secondary hero-calculator" aria-haspopup="dialog" onClick={event=>{event.currentTarget.focus();setCalculatorOpen(true);}}>{t('Розрахувати свій сезон','Calculate your season')}<ArrowRight size={18}/></button>
+              <button type="button" className="button button-secondary hero-calculator" aria-haspopup="dialog" onClick={event=>{event.currentTarget.focus();setCalculatorOpen(true);}}>{t('Відкрити калькулятор','Open calculator')}<ArrowRight size={18}/></button>
             </div>
             <figure className="hero-mobile-art"><picture><source media="(max-width: 680px)" srcSet={asset('/sahara-hero-mobile.webp')}/><Image width={1024} height={1024} src={asset('/sahara-hero.webp')} alt={t('Технічна ілюстрація зерносушарки SAHARA','SAHARA grain dryer technical illustration')} fetchPriority="high"/></picture></figure>
           </div>
@@ -273,7 +273,7 @@ export default function Home({
               <h3>{t('Оберіть сушарку для свого сезону','Choose the dryer for your season')}</h3>
               <p className="engineering-caption">{t('У галереї: фото, характеристики та порівняння 2–3 моделей.','Inside the gallery: photos, specifications and comparison of 2–3 models.')}</p>
               <ModelExplorer en={en} onResume={galleryFromCalculator?()=>{setGalleryOpen(false);setGalleryFromCalculator(false);setCalculatorOpen(true);}:undefined} open={galleryOpen} initialModelId={galleryModel} onOpenChange={value=>{setGalleryOpen(value);if(!value){setGalleryModel(null);setGalleryFromCalculator(false);}}} onCalculate={calculateModel} />
-              <a className="text-link" href="#calculator" aria-haspopup="dialog" onClick={event=>{event.currentTarget.focus();setCalculatorOpen(true);}}>{t('Розрахувати окупність','Calculate payback')}<ArrowUpRight size={18}/></a>
+              <a className="text-link" href="#calculator" aria-haspopup="dialog" onClick={event=>{event.currentTarget.focus();setCalculatorOpen(true);}}>{t('Відкрити калькулятор','Open calculator')}<ArrowUpRight size={18}/></a>
             </div>
           </div>
           <p className="model-comparison-context">{t('Порівняйте продуктивність за однакових умов: ','Compare capacity under the same conditions: ')}{localText(site.models[0].specifications[0].label,en)}. {t('т/год — кількість висушеного зерна за годину.','t/h means the amount of dried grain per hour.')}</p><div className="product-previews">{site.models.slice(0,3).map(m=><button key={m.id} type="button" className="product-preview" aria-label={t('Відкрити галерею продуктів: ','Open product gallery: ')+m.name} aria-expanded={galleryOpen} aria-controls="model-gallery" onClick={event=>{event.currentTarget.focus();setGalleryModel(m.id);setGalleryOpen(true);}}><Image src={asset('/sahara-contour.webp')} width={240} height={240} alt={`${m.name} — ${t('технічна ілюстрація серії','technical series illustration')}`} loading="lazy"/><span>{m.name}<small className="preview-capacity">{localText(m.specifications[0].value,en)}</small></span><ArrowUpRight size={18}/></button>)}</div>

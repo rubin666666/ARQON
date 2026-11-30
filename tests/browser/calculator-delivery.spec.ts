@@ -9,7 +9,7 @@ async function fill(page: Page, id: string, value: string) {
 }
 async function open(page: Page, en=false) {
   await page.goto(en?'en/':'./');
-  await page.getByRole('link',{name:en?'Calculate payback':'Розрахувати окупність',exact:true}).first().click();
+  await page.getByRole('link',{name:en?'Open calculator':'Відкрити калькулятор',exact:true}).first().click();
   await expect(page.locator('.calculator-wizard')).toBeVisible();
 }
 for(const theme of ['light','dark'] as const) {

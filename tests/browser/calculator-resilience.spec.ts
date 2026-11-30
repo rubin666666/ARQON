@@ -7,7 +7,7 @@ test('calculator and share fallback work when storage and clipboard are blocked'
   });
   const errors:string[]=[];page.on('pageerror',error=>errors.push(error.message));
   await page.goto('en/');
-  await page.getByRole('link',{name:'Calculate payback',exact:true}).first().click();
+  await page.getByRole('link',{name:'Open calculator',exact:true}).first().click();
   await page.locator('#eng-volume').click();await page.locator('#eng-volume').fill('2345');
   await page.getByRole('button',{name:'Next',exact:true}).click();
   await page.getByRole('button',{name:'Results',exact:true}).click();
@@ -24,7 +24,7 @@ test('calculator and share fallback work when storage and clipboard are blocked'
 test('PDF network failure permits retry and keeps entered values',async({page})=>{
   test.setTimeout(60000);
   await page.goto('en/');
-  await page.getByRole('link',{name:'Calculate payback',exact:true}).first().click();
+  await page.getByRole('link',{name:'Open calculator',exact:true}).first().click();
   await page.locator('#eng-volume').click();await page.locator('#eng-volume').fill('2345');
   await page.getByRole('button',{name:'Next',exact:true}).click();
   await page.getByRole('button',{name:'Results',exact:true}).click();

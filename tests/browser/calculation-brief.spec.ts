@@ -8,7 +8,7 @@ for(const blocked of [false,true])test(`basic parameters copy stays current with
     }}});
   },blocked);
   await page.goto('en/');
-  await page.getByRole('link',{name:'Calculate payback',exact:true}).first().click();
+  await page.getByRole('link',{name:'Open calculator',exact:true}).first().click();
   await page.locator('#eng-volume').click();await page.locator('#eng-volume').fill('2345');
   await page.getByRole('button',{name:'Next',exact:true}).click();
   await page.getByRole('button',{name:'Results',exact:true}).click();
@@ -46,7 +46,7 @@ test('Ukrainian basic parameters remain readable on a narrow light screen',async
   await page.setViewportSize({width:390,height:844});
   await page.emulateMedia({colorScheme:'light'});
   await page.goto('./');
-  await page.getByRole('link',{name:'Розрахувати окупність',exact:true}).first().click();
+  await page.getByRole('link',{name:'Відкрити калькулятор',exact:true}).first().click();
   await page.getByRole('button',{name:'Далі',exact:true}).click();
   await page.getByRole('button',{name:'Результат',exact:true}).click();
   await page.getByRole('button',{name:'Скопіювати основні параметри',exact:true}).click();

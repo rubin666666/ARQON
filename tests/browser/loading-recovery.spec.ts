@@ -3,7 +3,7 @@ import {test,expect} from '@playwright/test';
 test('a stalled PDF font request times out and unlocks retry',async({page})=>{
   test.setTimeout(40000);
   await page.goto('en/');
-  await page.getByRole('link',{name:'Calculate payback',exact:true}).click();
+  await page.getByRole('link',{name:'Open calculator',exact:true}).click();
   await page.getByRole('button',{name:'Next',exact:true}).click();
   await page.getByRole('button',{name:'Results',exact:true}).click();
   await page.getByRole('button',{name:'Download detailed PDF',exact:true}).click();
@@ -16,7 +16,7 @@ test('a stalled PDF font request times out and unlocks retry',async({page})=>{
 test('closing a pending PDF cancels it and permits a fresh download',async({page})=>{
   test.setTimeout(60000);
   await page.goto('en/');
-  await page.getByRole('link',{name:'Calculate payback',exact:true}).click();
+  await page.getByRole('link',{name:'Open calculator',exact:true}).click();
   await page.getByRole('button',{name:'Next',exact:true}).click();
   await page.getByRole('button',{name:'Results',exact:true}).click();
   await page.getByRole('button',{name:'Download detailed PDF',exact:true}).click();

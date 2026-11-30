@@ -3,7 +3,7 @@ async function fill(page:Page,id:string,value:string){const field=page.locator(`
 
 test('gallery round trip keeps crop, quantities and separate model quotes',async({page})=>{
  await page.goto('en/');
- await page.getByRole('link',{name:'Calculate payback',exact:true}).first().click();
+ await page.getByRole('link',{name:'Open calculator',exact:true}).first().click();
  await fill(page,'volume','2345');await fill(page,'dailyHours','16');
  await page.locator('#calc-crop').selectOption('sunflower');
  await page.getByRole('button',{name:'Next',exact:true}).click();
@@ -51,7 +51,7 @@ test('browser Back and Forward follow model links without leaving a stale galler
 
 test('PDF cancel, language and theme changes preserve the scenario after reload',async({page})=>{
  await page.goto('en/');
- await page.getByRole('link',{name:'Calculate payback',exact:true}).first().click();
+ await page.getByRole('link',{name:'Open calculator',exact:true}).first().click();
  await fill(page,'volume','2345.5');
  await page.getByRole('button',{name:'Next',exact:true}).click();
  await fill(page,'fuelPrice','72.5');
