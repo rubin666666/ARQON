@@ -7,6 +7,7 @@ import { asset } from '@/lib/site';
 
 export function ModelPhoto({ name, src, en, onReturn, returnTo="models" }: { name: string; src: string; en: boolean; onReturn?:()=>void; returnTo?:"models"|"specifications" }) {
   const [open, setOpen] = useState(false);
+  const [previewState,setPreviewState]=useState<"loading"|"ready"|"error">("loading");
   const [index,setIndex]=useState(0);
   const previewSrc = asset('/sahara-hero.webp');
   const fullSrc = asset(src || '/images/sahara-product-v2.webp');
@@ -18,7 +19,8 @@ export function ModelPhoto({ name, src, en, onReturn, returnTo="models" }: { nam
   const move=(direction:number)=>setIndex(i=>(i+direction+images.length)%images.length);
   return <>
     <button type="button" className="model-photo" aria-label={`${en ? 'Enlarge image' : 'Збільшити зображення'} ${name}`} onClick={event => {event.currentTarget.focus();setIndex(0);setOpen(true);}}>
-      <Image width={1024} height={1024} src={asset('/sahara-preview.webp')} alt={images[0].label} loading="lazy" />
+      <Image width={1024} height={1024} src={asset('/sahara-preview.webp')} alt={images[0].label} loading="lazy" onLoad={()=>setPreviewState("ready")} onError={()=>setPreviewState("error")} />
+      {previewState!=="ready"&&<output className="model-image-status">{previewState==="loading"?(en?"Loading image…":"Завантаження зображення…"):(en?"Preview unavailable · Open image":"Перегляд недоступний · Відкрити зображення")}</output>}
       <span className="model-photo-caption">{images[0].label}</span>
       <span className="model-photo-hint" aria-hidden="true">↗</span>
     </button>

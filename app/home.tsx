@@ -226,9 +226,9 @@ export default function Home({
             <p className="eyebrow hero-slogan">{t('Ваш урожай. Наша технологія.', 'Your harvest. Our technology.')}</p>
             <h1>{t('Зерносушарки', 'Grain dryers')}<br /><em>SAHARA</em></h1>
             <p className="hero-description">{localText(dryerDescription.intro,en)}</p>
-            <figure className="hero-mobile-art"><picture><source media="(max-width: 680px)" srcSet={asset('/sahara-hero-mobile.webp')}/><Image width={1024} height={1024} src={asset('/sahara-hero.webp')} alt={t('Технічна ілюстрація зерносушарки SAHARA','SAHARA grain dryer technical illustration')} fetchPriority="high"/></picture></figure>
+
             <div className="hero-links" aria-label={t("Що зробити далі","Choose your next step")}>
-              <a className="button" href="#technology">
+              <a className="button button-secondary" href="#technology">
                 {t('Як працює сушарка', 'How the dryer works')}
                 <ArrowRight size={18} />
               </a>
@@ -236,8 +236,9 @@ export default function Home({
                 {t('Переглянути моделі', 'View models')}
                 <ArrowRight size={16} />
               </a>
-              <button type="button" className="button hero-calculator" aria-haspopup="dialog" onClick={event=>{event.currentTarget.focus();setCalculatorOpen(true);}}>{t('Розрахувати свій сезон','Calculate your season')}<ArrowRight size={18}/></button>
+              <button type="button" className="button button-secondary hero-calculator" aria-haspopup="dialog" onClick={event=>{event.currentTarget.focus();setCalculatorOpen(true);}}>{t('Розрахувати свій сезон','Calculate your season')}<ArrowRight size={18}/></button>
             </div>
+            <figure className="hero-mobile-art"><picture><source media="(max-width: 680px)" srcSet={asset('/sahara-hero-mobile.webp')}/><Image width={1024} height={1024} src={asset('/sahara-hero.webp')} alt={t('Технічна ілюстрація зерносушарки SAHARA','SAHARA grain dryer technical illustration')} fetchPriority="high"/></picture></figure>
           </div>
           <figure className="hero-art">
             <picture><source media="(max-width: 680px)" srcSet={asset('/sahara-hero-mobile.webp')}/><Image

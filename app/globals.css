@@ -5988,3 +5988,53 @@ html:not(.dark) .pair-spec[data-different="true"] { background:color-mix(in srgb
  .model-drawer .model-specification-group { padding:16px; }
  .model-specification-group .model-specs dd { font-size:15px; }
 }
+
+/* Mobile audit: compact controls, quieter surfaces and a clear reading hierarchy. */
+.dryer-description-dialog .dryer-dialog-heading .modal-close { position:absolute; margin:0; transform:none; }
+.calculator-window .field-feedback { min-height:20px; }
+.calculator-window .fields { align-items:start; }
+.model-image-status { position:absolute; inset:12px 8px 54px; display:grid; place-items:center; padding:12px; border-radius:12px; background:var(--surface); color:var(--muted); font-size:13px; line-height:1.4; text-align:center; pointer-events:none; }
+.model-drawer .model-share { display:flex; flex-wrap:wrap; align-items:center; gap:4px 16px; margin-block:12px; }
+.model-drawer .model-share > :is(button,.text-link) { min-height:44px; margin:0; font-size:13px; }
+.model-drawer .model-share > .field { flex-basis:100%; }
+.model-drawer .model-specification-group { background:transparent; border-inline:0; border-bottom:0; border-radius:0; padding-inline:0; }
+.calculator-window .engineering-result .result-available { margin:12px 0; }
+.calculator-window .engineering-result .engineering-status { margin-block:8px 12px; }
+.calculator-window .engineering-result .engineering-outcomes { margin-block:16px; }
+.calculator-window .engineering-result > .result-conditions { margin-top:16px; }
+.calculator-window .engineering-result .engineering-outcomes [data-value-state="missing"] { border-width:1px; }
+html:not(.dark) :is(.about-modal-card,.dryer-description-item,.faq-topic,.gallery-card) { border-color:color-mix(in srgb,var(--border) 65%,var(--surface)); }
+.gallery-dialog .gallery-card .spec-amount { color:var(--foreground); }
+.about-modal-card, .dryer-description-item { box-shadow:none; }
+@media(max-width:760px) {
+ .hero .hero-copy > .hero-description, .calculator-launch-card p:not(.eyebrow) { text-align:left; text-wrap:pretty; }
+ .hero .hero-copy > .hero-links { margin-top:20px; }
+ .hero .hero-copy > .hero-mobile-art { margin-block:24px 0; }
+ .model-drawer .model-photo { width:100%; max-width:none; padding:0 0 12px; }
+ .model-drawer .model-photo img { height:120px; width:100%; object-fit:contain; aspect-ratio:auto; }
+ .model-drawer .model-photo-caption { font-size:13px; padding-top:8px; }
+ .gallery-dialog .gallery-capacity :is(dt,.spec-crop,.spec-conditions,.spec-unit) { font-size:14px; line-height:1.45; }
+ .gallery-dialog .model-photo-caption { font-size:13px; }
+ .arqon-dialog :is(.model-dialog-header,.dryer-dialog-heading) h2 { font-size:20px; font-weight:600; line-height:1.3; }
+ .arqon-dialog :is(.model-dialog-header,.dryer-dialog-heading) p { font-size:13px; line-height:1.45; margin-bottom:0; }
+ .dryer-description-dialog .dryer-dialog-heading { padding:12px 64px 12px 16px; }
+ .dryer-description-dialog .dryer-dialog-heading .modal-close { top:12px; right:12px; }
+ .dryer-dialog-heading .dialog-back { min-height:36px; margin-bottom:4px; font-size:13px; }
+ .about-topic-dialog .about-modal-card, .dryer-description-dialog .dryer-description-item { background:transparent; border-inline:0; border-radius:0; padding:16px 0; }
+ .calculator-window .calc-group { padding:14px; }
+ .calculator-window .field > label { font-size:14px; }
+ .calculator-window .engineering-result { padding:16px; }
+ .calculator-window .engineering-result .result-label { margin-bottom:4px; }
+ .calculator-window .engineering-result > h3 { margin-block:0 12px; }
+ .calculator-window .engineering-result > .engineering-primary-metrics { margin-block:12px; padding:12px; }
+ .calculator-window .engineering-result .engineering-outcomes > div { padding:12px; }
+ .calculator-window .calculator-browse-models { margin-block:0; min-height:44px; }
+ .calculator-window .calc-group > h3 { font-size:16px; }
+ .gallery-dialog .model-choice-help { margin-block:8px 16px; }
+}
+@media(max-width:760px) {
+ html .arqon-dialog :is(.about-modal-card,.dryer-description-item) { border:0; border-top:1px solid var(--border); border-radius:0; background:transparent; padding:16px 0; }
+ .model-drawer .model-share { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+ .model-drawer .model-share > :is(button,.text-link) { width:100%; padding:8px; border:1px solid var(--border); border-radius:10px; font-size:12px; text-align:center; justify-content:center; }
+ .model-drawer .model-share > .field { grid-column:1 / -1; }
+}
