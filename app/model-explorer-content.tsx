@@ -49,7 +49,7 @@ export function ModelExplorer({en,onCalculate,open: controlledOpen,onOpenChange,
   const setOpen=(value:boolean)=>{if(!value)rememberPosition();setLocalOpen(value);onOpenChange?.(value);};
   const t=(uk:string,english:string)=>en?english:uk;
   return <>
-    <Dialog open={open} onOpenChange={setOpen} onOpenChangeComplete={value=>{if(value){if(initialModelId){selectedCard.current?.scrollIntoView({block:'start',behavior:'instant'});}else restorePosition();}}}><DialogContent id="model-gallery" className="arqon-dialog gallery-dialog" showCloseButton={false}>
+    <Dialog open={open} onOpenChange={setOpen} onOpenChangeComplete={value=>{if(value){if(initialModelId){selectedCard.current?.scrollIntoView({block:'start',behavior:'instant'});}else restorePosition();}}}><DialogContent id="model-gallery" data-covered={detailId!==null} className="arqon-dialog gallery-dialog" showCloseButton={false}>
       <div className="model-dialog-header"><DialogClose className="modal-close" aria-label={t('Закрити галерею','Close gallery')}>×</DialogClose>
       <DialogTitle>{t('Моделі SAHARA','SAHARA models')}</DialogTitle>
       <DialogDescription>{t('Оберіть модель, перегляньте доступні характеристики та відкрийте розрахунок.','Choose a model, review available specifications, and open the calculator.')}</DialogDescription>{onResume&&<button type="button" className="text-link gallery-resume" onClick={()=>{rememberPosition();onResume();}}>{t("Повернутися до розрахунку","Return to calculation")}</button>}

@@ -6098,3 +6098,11 @@ html .calculator-wizard .engineering-result .engineering-outcomes > [data-value-
  .calculator-window .fields { gap:10px; }
  .calculator-window .calculator-wizard-footer { padding-block:8px; }
 }
+
+/* Keep the active model window visually separate without losing gallery position. */
+.gallery-dialog[data-covered="true"] { opacity:0; pointer-events:none; }
+@media(max-width:760px) {
+ .hero .hero-copy > .hero-description { margin-bottom:0; }
+ .hero .hero-copy > .hero-links { margin-top:20px; padding-top:0; }
+ .calculator-window .engineering-primary-metrics dd small { display:block; margin-top:4px; font-size:12px; line-height:1.4; text-wrap:balance; }
+}
