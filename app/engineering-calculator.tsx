@@ -66,6 +66,7 @@ export function Calculator({ en, model, onModelChange, open, onOpenChange, onBro
   const [loaded, setLoaded] = useState(false);
   const [notice, setNotice] = useState('');
   const [link, setLink] = useState('');
+  const [shareBusy,setShareBusy]=useState(false);
   const [pdfBusy, setPdfBusy] = useState(false);
   const pdfInFlight = useRef<AbortController|null>(null);
   useEffect(()=>()=>pdfInFlight.current?.abort(),[]);
@@ -271,9 +272,10 @@ export function Calculator({ en, model, onModelChange, open, onOpenChange, onBro
     setDraft(d=>({...d,cropId,...(p ? {initialMoisture:String(data.crops.find(c=>c.id===cropId)?.maxIncomingMoisture ?? p.input),finalMoisture:String(p.output)} : {})}));
   }
   async function share() {
-    if (result.status==='invalid') return;
+    if (result.status==='invalid'||shareBusy) return;
+    setShareBusy(true);setNotice('');setLink('');
     const url = new URL(location.href);url.searchParams.delete('scenario');url.searchParams.set('engineering',JSON.stringify({version:2,modelId:model,draft,modelPrices}));url.hash='calculator';
-    try { await navigator.clipboard.writeText(url.href);setNotice('copied'); } catch {setLink(url.href);}
+    try { await navigator.clipboard.writeText(url.href);setNotice('copied'); } catch {setLink(url.href);} finally {setShareBusy(false);}
   }
   function cancelPdf() {
     pdfInFlight.current?.abort();pdfInFlight.current=null;setPdfBusy(false);setNotice('');
@@ -411,12 +413,12 @@ export function Calculator({ en, model, onModelChange, open, onOpenChange, onBro
         </>}
         <div className="engineering-actions">{site.calculationEndpoint.startsWith('https://') && localText(site.privacy,en) && <button type="button" className="button" disabled={result.status==='invalid'} onClick={()=>setLeadInput({...input})}>{t('Отримати персональний звіт','Get personalized report')}</button>}<button type="button" className="button button-secondary" onClick={()=>setShowComparison(v=>!v)} aria-expanded={showComparison} aria-controls="engineering-comparison">{t('Порівняти моделі','Compare models')}<ArrowUpRight size={18}/></button>
         <button type="button" className="button" disabled={pdfBusy || result.status==='invalid'} onClick={()=>{setNotice('');setPdfOpen(true);}}>{pdfBusy?t('Готуємо PDF…','Preparing PDF…'):t('Завантажити розширений PDF','Download detailed PDF')}<Download size={18}/></button></div>
-        {pdfFile&&pdfFile.scenario===serialized&&pdfFile.en===en&&<a className="text-link" href={pdfFile.url} download={pdfFile.filename}>{t('Зберегти останній сформований PDF','Save the last generated PDF')}</a>}
+        {pdfFile&&pdfFile.scenario===serialized&&pdfFile.en===en&&<div className="pdf-download-ready"><output>{t('PDF сформовано. Завантаження розпочато.','PDF generated. Download started.')}</output><a className="text-link" href={pdfFile.url} download={pdfFile.filename}>{t('Зберегти останній сформований PDF','Save the last generated PDF')}</a></div>}
         <p className="engineering-caption">{t('PDF містить параметри, розклад витрат, пояснення енерговитрат та окремі сценарії окупності. Файл завантажується на ваш пристрій. Це не комерційна пропозиція.','The PDF includes inputs, cost and energy breakdowns, and separate payback scenarios. It downloads to your device. It is not a commercial offer.')}</p>
       {pdfBusy && <output className="engineering-pdf-status" aria-live="polite">{t('Готуємо PDF…','Preparing PDF…')}</output>}
       </aside>
     </div>
-    <div className="scenario-tools" hidden={mobileStep!==2}><button type="button" className="button button-secondary" onClick={share} disabled={result.status==='invalid'}>{t('Поділитися сценарієм','Share scenario')}</button><CalculationBrief input={input} en={en} modelName={selected?.name||model} cropName={data.crops.find(c=>c.id===draft.cropId)?.[en?'en':'uk']||draft.cropId} fuelName={fuel[en?'en':'uk']} fuelUnit={fuelUnit} disabled={result.status==='invalid'}/><button type="button" className="text-link" onClick={()=>setResetOpen(true)}><RotateCcw size={16}/>{t('Скинути','Reset')}</button></div>
+    <div className="scenario-tools" hidden={mobileStep!==2}><button type="button" className="button button-secondary" onClick={share} disabled={result.status==='invalid'||shareBusy} aria-busy={shareBusy}>{shareBusy?t('Копіюємо…','Copying…'):t('Поділитися сценарієм','Share scenario')}</button><CalculationBrief input={input} en={en} modelName={selected?.name||model} cropName={data.crops.find(c=>c.id===draft.cropId)?.[en?'en':'uk']||draft.cropId} fuelName={fuel[en?'en':'uk']} fuelUnit={fuelUnit} disabled={result.status==='invalid'}/><button type="button" className="text-link" onClick={()=>setResetOpen(true)}><RotateCcw size={16}/>{t('Скинути','Reset')}</button></div>
     <p className="engineering-caption scenario-storage-note" role="note">{t('Параметри зберігаються лише в цьому браузері. Спільне посилання містить введені параметри розрахунку та ціни моделей, але не контакти для PDF. Скидання очищає збережений сценарій і повертає початкові значення.','Inputs are stored only in this browser. A shared link includes calculation inputs and model prices, but not PDF contact details. Reset clears the saved scenario and restores the initial values.')}</p>
     {notice && <output>{notice==='copied'?t('Посилання скопійовано.','Link copied.'):notice==='reset'?t('Параметри скинуто.','Parameters reset.'):notice==='legacy'?t('Відновлено основні параметри старого сценарію. Логістику, ціни продажу та нові поля перевірте окремо.','Restored core values from your previous scenario. Review logistics, sale prices and new fields separately.'):notice==='pdf-error'?t('Не вдалося сформувати PDF. Спробуйте ще раз.','Could not generate PDF. Please retry.'):t('Не вдалося відновити сценарій із посилання.','Unable to restore the linked scenario.')}</output>}
     {link && <label className="field">{t('Скопіюйте посилання','Copy the link')}<input readOnly value={link} onFocus={e=>e.currentTarget.select()}/></label>}

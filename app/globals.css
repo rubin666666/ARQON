@@ -6106,3 +6106,15 @@ html .calculator-wizard .engineering-result .engineering-outcomes > [data-value-
  .hero .hero-copy > .hero-links { margin-top:20px; padding-top:0; }
  .calculator-window .engineering-primary-metrics dd small { display:block; margin-top:4px; font-size:12px; line-height:1.4; text-wrap:balance; }
 }
+.pdf-download-ready { display:grid; gap:8px; margin-block:12px; padding:12px 14px; border:1px solid var(--border); border-radius:12px; background:var(--surface); }
+.pdf-download-ready output { color:var(--foreground); font-size:14px; line-height:1.5; }
+/* Align each stage number with its heading, independent of the description height. */
+.drying-process > li { display:grid; grid-template-columns:32px minmax(0,1fr); column-gap:12px; row-gap:0; align-items:start; }
+.drying-process > li > div { display:contents; }
+.drying-process > li > .process-number { grid-column:1; grid-row:1; align-self:center; width:32px; }
+.drying-process > li h3 { grid-column:2; grid-row:1; align-self:center; margin:0; }
+.drying-process > li p { grid-column:2; margin:10px 0 0; }
+@media(max-width:760px) {
+ .drying-process-compact > li { grid-template-columns:24px minmax(0,1fr); }
+ .drying-process-compact > li > .process-number { width:24px; }
+}
