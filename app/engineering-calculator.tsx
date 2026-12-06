@@ -112,8 +112,16 @@ export function Calculator({ en, model, onModelChange, open, onOpenChange, onBro
         else if(rect.top<top)body.scrollTop-=top-rect.top;
       });
     };
-    viewport.addEventListener('resize',update);update();
-    return ()=>{cancelAnimationFrame(frame);viewport.removeEventListener('resize',update);};
+    viewport.addEventListener('resize',update);
+    viewport.addEventListener('scroll',update);
+    document.addEventListener('focusin',update);
+    update();
+    return ()=>{
+      cancelAnimationFrame(frame);
+      viewport.removeEventListener('resize',update);
+      viewport.removeEventListener('scroll',update);
+      document.removeEventListener('focusin',update);
+    };
   },[open]);
   /* oxlint-disable react/react-compiler */
   useEffect(() => {
