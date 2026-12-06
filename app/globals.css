@@ -6118,3 +6118,14 @@ html .calculator-wizard .engineering-result .engineering-outcomes > [data-value-
  .drying-process-compact > li { grid-template-columns:24px minmax(0,1fr); }
  .drying-process-compact > li > .process-number { width:24px; }
 }
+
+/* Keep card icons aligned to headings rather than the full text column. */
+html .benefits.benefits > div:nth-child(n) { display:grid; grid-template-columns:22px minmax(0,1fr); column-gap:12px; row-gap:6px; }
+.benefits > div > div { display:contents; }
+.benefits > div > svg { grid-column:1; grid-row:1; align-self:center; margin:0; }
+.benefits > div h3 { grid-column:2; grid-row:1; align-self:center; margin:0; }
+.benefits > div p { grid-column:2; margin:0; }
+.dryer-dialog-panel .dryer-description-item h4 { align-items:center; }
+.about-dialog .about-modal-card h3 { margin:0 0 12px; }
+.hero .hero-copy > .hero-links > .button { display:grid; grid-template-columns:minmax(0,1fr) 18px; align-items:center; }
+.hero .hero-copy > .hero-links > .button svg { justify-self:end; }
