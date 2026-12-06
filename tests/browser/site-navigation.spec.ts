@@ -23,6 +23,11 @@ for(const en of [false,true]) {
       await expect(page.getByRole('dialog',{name:en?'Navigation':'Навігація',exact:true})).toHaveCount(0);
       await expect(page.locator(target)).toBeVisible();
       await expect.poll(async()=>page.locator(target).evaluate(el=>el.getBoundingClientRect().top)).toBeLessThan(page.viewportSize()!.height);
+      await expect.poll(()=>page.locator(target).evaluate(el=>{
+        const heading=el.querySelector('h2')??el;
+        const header=document.querySelector('header');
+        return heading.getBoundingClientRect().top-(header?.getBoundingClientRect().bottom??0);
+      })).toBeGreaterThanOrEqual(0);
       await noOverflow(page);
       await menu.click();
     }
