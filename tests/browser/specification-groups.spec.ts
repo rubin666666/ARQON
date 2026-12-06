@@ -1,6 +1,7 @@
 import {test,expect} from '@playwright/test';
 import config from '../../config/site.json' with {type:'json'};
-for(const en of [false,true])test(`grouped specifications preserve all client data (${en?'en':'uk'})`,async({page},info)=>{
+for(const en of [false,true])test(`grouped specifications preserve all client data (${en?'en':'uk'})`,async({page,isMobile},info)=>{
+ if(isMobile)await page.setViewportSize({width:320,height:740});
  await page.emulateMedia({reducedMotion:'reduce'});await page.goto(en?'en/':'./');
  await page.getByRole('button',{name:en?'Open model gallery':'Відкрити галерею моделей',exact:true}).click();
  for(const model of config.models){
@@ -15,6 +16,7 @@ for(const en of [false,true])test(`grouped specifications preserve all client da
    await expect(row.locator('dd')).toHaveText(spec.value[en?'en':'uk']);
   }
   expect(await drawer.locator('.model-dialog-scroll').evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBe(true);
+  expect(await drawer.locator('.model-specs dt,.model-specs dd').evaluateAll(cells=>cells.filter(el=>el.scrollWidth>el.clientWidth+1).map(el=>el.textContent))).toEqual([]);
   if(model===config.models[0]){
    await drawer.locator('.model-specification-group').first().scrollIntoViewIfNeeded();
    await page.screenshot({path:`work/spec-groups-${en?'en':'uk'}-${info.project.name}.png`});
