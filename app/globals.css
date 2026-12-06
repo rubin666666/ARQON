@@ -6129,3 +6129,10 @@ html .benefits.benefits > div:nth-child(n) { display:grid; grid-template-columns
 .about-dialog .about-modal-card h3 { margin:0 0 12px; }
 .hero .hero-copy > .hero-links > .button { display:grid; grid-template-columns:minmax(0,1fr) 18px; align-items:center; }
 .hero .hero-copy > .hero-links > .button svg { justify-self:end; }
+
+/* One label-to-control gap; controls grow with enlarged text. */
+html .calculator-window .field { gap:8px; }
+html .calculator-window .field > :is(label,span) { margin-bottom:0; }
+html .calculator-window .field input,
+html .calculator-window .field select { height:auto; min-height:48px; line-height:1.5; padding-block:12px; }
+html .calculator-window .calculator-input-wrap input { min-height:calc(1.5em + 24px); }
