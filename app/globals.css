@@ -6136,3 +6136,5 @@ html .calculator-window .field > :is(label,span) { margin-bottom:0; }
 html .calculator-window .field input,
 html .calculator-window .field select { height:auto; min-height:48px; line-height:1.5; padding-block:12px; }
 html .calculator-window .calculator-input-wrap input { min-height:calc(1.5em + 24px); }
+
+.engineering-lead-dialog .pdf-field-count { color:var(--muted); font-size:13px; line-height:1.4; text-align:right; }
