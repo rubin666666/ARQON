@@ -7,7 +7,7 @@ import { EnquiryForm } from './enquiry-form';
 import { Calculator } from './engineering-calculator';
 import { CompactDisclosure } from './compact-disclosure';
 import { About } from './about';
-import { CompanyBenefits } from './company-benefits';
+import { ProductBenefits } from './product-benefits';
 import { Technology } from './technology';
 import dryerDescription from '@/config/dryer-description.json';
 import { ContentSections } from './content-sections';
@@ -125,8 +125,8 @@ export default function Home({
     document.querySelector('link[rel="canonical"]')?.setAttribute('href', site.origin + localeUrl(en));
   }, [en]);
   const nav = [
-    ['technology', t('Технологія', 'Technology')],
     ['products', t('Продукти', 'Products')],
+    ['technology', t('Технологія', 'Technology')],
     ['calculator', t('Калькулятор окупності', 'Payback calculator')],
     ['about', t('Про компанію', 'About')],
     ['equipment', t('Обладнання', 'Equipment')],
@@ -225,37 +225,27 @@ export default function Home({
           <div className="hero-copy">
             <p className="eyebrow hero-slogan">{t('Ваш урожай. Наша технологія.', 'Your harvest. Our technology.')}</p>
             <h1>{t('Зерносушарки', 'Grain dryers')}<br /><em>SAHARA</em></h1>
-            <p className="hero-description">{localText(dryerDescription.intro,en)}</p>
+            <p className="hero-summary">{t('Сушіть зерно у своєму господарстві та готуйте його до зберігання.','Dry grain on your farm and prepare it for storage.')}</p>
 
+            <figure className="hero-mobile-art hero-product-art"><StaticImage width={1757} height={895} src={asset('/images/sahara-product-v2.webp')} alt={t('Кольорова візуалізація зерносушарки SAHARA','Colour visualization of a SAHARA grain dryer')} fetchPriority="high"/></figure>
             <div className="hero-links" aria-label={t("Що зробити далі","Choose your next step")}>
-              <a className="button button-secondary" href="#technology">
-                {t('Як працює сушарка', 'How the dryer works')}
-                <ArrowRight size={18} />
-              </a>
               <a className="button" href="#products">
                 {t('Переглянути моделі', 'View models')}
                 <ArrowRight size={16} />
               </a>
+              <a className="button button-secondary" href="#technology">
+                {t('Як працює сушарка', 'How the dryer works')}
+                <ArrowRight size={18} />
+              </a>
               <button type="button" className="button button-secondary hero-calculator" aria-haspopup="dialog" onClick={event=>{event.currentTarget.focus();setCalculatorOpen(true);}}>{t('Відкрити калькулятор','Open calculator')}<ArrowRight size={18}/></button>
             </div>
-            <figure className="hero-mobile-art"><picture><source media="(max-width: 680px)" srcSet={asset('/sahara-hero-mobile.webp')}/><Image width={1024} height={1024} src={asset('/sahara-hero.webp')} alt={t('Технічна ілюстрація зерносушарки SAHARA','SAHARA grain dryer technical illustration')} fetchPriority="high"/></picture></figure>
+            <details className="hero-technical"><summary>{t('Технічний опис сушарки','Technical dryer description')}</summary><p className="hero-description">{localText(dryerDescription.intro,en)}</p></details>
           </div>
-          <figure className="hero-art">
-            <picture><source media="(max-width: 680px)" srcSet={asset('/sahara-hero-mobile.webp')}/><Image
-              width={1024}
-              height={1024}
-              src={asset('/sahara-hero.webp')}
-              alt={t(
-                'Технічна ілюстрація зерносушарки SAHARA',
-                'SAHARA grain dryer technical illustration',
-              )}
-              fetchPriority="high"
-            /></picture>
-          </figure>
+          <figure className="hero-art hero-product-art"><StaticImage width={1757} height={895} src={asset('/images/sahara-product-v2.webp')} alt={t('Кольорова візуалізація зерносушарки SAHARA','Colour visualization of a SAHARA grain dryer')} fetchPriority="high"/></figure>
         </section>
-        <CompanyBenefits en={en} />
+
         </div>
-        <Technology en={en} />
+        <ProductBenefits en={en} />
         <section id="products" className="section">
           <div className="section-heading">
             <div>
@@ -276,8 +266,9 @@ export default function Home({
               <a className="text-link" href="#calculator" aria-haspopup="dialog" onClick={event=>{event.currentTarget.focus();setCalculatorOpen(true);}}>{t('Відкрити калькулятор','Open calculator')}<ArrowUpRight size={18}/></a>
             </div>
           </div>
-          <p className="model-comparison-context">{t('Порівняйте продуктивність за однакових умов: ','Compare capacity under the same conditions: ')}{localText(site.models[0].specifications[0].label,en)}. {t('т/год — кількість висушеного зерна за годину.','t/h means the amount of dried grain per hour.')}</p><div className="product-previews">{site.models.slice(0,3).map(m=><button key={m.id} type="button" className="product-preview" aria-label={t('Відкрити галерею продуктів: ','Open product gallery: ')+m.name} aria-expanded={galleryOpen} aria-controls="model-gallery" onClick={event=>{event.currentTarget.focus();setGalleryModel(m.id);setGalleryOpen(true);}}><Image src={asset('/sahara-contour.webp')} width={240} height={240} alt={`${m.name} — ${t('технічна ілюстрація серії','technical series illustration')}`} loading="lazy"/><span>{m.name}<small className="preview-capacity">{localText(m.specifications[0].value,en)}</small></span><ArrowUpRight size={18}/></button>)}</div>
+          <p className="model-comparison-context">{t('Порівняйте продуктивність за однакових умов: ','Compare capacity under the same conditions: ')}{localText(site.models[0].specifications[0].label,en)}. {t('т/год — кількість висушеного зерна за годину.','t/h means the amount of dried grain per hour.')}</p><div className="product-previews">{site.models.map(m=><button key={m.id} type="button" className="product-preview" aria-label={t('Відкрити галерею продуктів: ','Open product gallery: ')+m.name} aria-expanded={galleryOpen} aria-controls="model-gallery" onClick={event=>{event.currentTarget.focus();setGalleryModel(m.id);setGalleryOpen(true);}}><Image src={asset('/sahara-preview.webp')} width={240} height={240} alt={`${m.name} — ${t('технічна ілюстрація серії','technical series illustration')}`} loading="lazy"/><span className="preview-copy"><strong>{m.name}</strong><span className="preview-capacity"><b>{localText(m.specifications[0].value,en).split(' ')[0]}</b> {localText(m.specifications[0].value,en).split(' ').slice(1).join(' ')}</span><span className="preview-action">{t('Переглянути модель','View model')}</span></span><ArrowUpRight size={18}/></button>)}</div>
         </section>
+        <Technology en={en} />
         <ModelDetails en={en} id={detailModel} onClose={()=>setDetailModel(null)} onCalculate={calculateModel} />
         <Calculator en={en} onBrowseModels={()=>{setGalleryFromCalculator(true);setCalculatorOpen(false);setGalleryModel(null);setGalleryOpen(true);}} model={selectedModel} onModelChange={setSelectedModel} open={calculatorOpen} onOpenChange={setCalculatorOpen} />
         <About en={en} />

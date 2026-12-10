@@ -43,7 +43,7 @@ test('mobile hero and window content load only the required resources',async({pa
   const requests:string[]=[];page.on('request',r=>requests.push(r.url()));
   await page.goto('en/');
   await page.evaluate(()=>document.fonts.ready);
-  expect(requests.some(url=>url.endsWith('/sahara-hero-mobile.webp'))).toBe(true);
+  expect(requests.some(url=>url.endsWith('/images/sahara-product-v2.webp'))).toBe(true);
   expect(requests.some(url=>url.endsWith('/sahara-hero.webp'))).toBe(false);
   expect(requests.filter(url=>/model-explorer-content|about-panels|dryer-panels/.test(url))).toEqual([]);
   await page.getByRole('button',{name:/More about the company/}).click();
@@ -58,7 +58,7 @@ test('mobile hero and window content load only the required resources',async({pa
 
 
 test('unavailable hero keeps its dimensions and uses a placeholder',async({page})=>{
- await page.route('**/sahara-hero*.webp',route=>route.abort());
+ await page.route('**/images/sahara-product-v2.webp',route=>route.abort());
  await page.goto('en/');
  const image=page.locator('.hero-art img:visible, .hero-mobile-art img:visible');
  await expect(image).toHaveAttribute('data-unavailable','true');

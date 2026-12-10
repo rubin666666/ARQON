@@ -6138,3 +6138,68 @@ html .calculator-window .field select { height:auto; min-height:48px; line-heigh
 html .calculator-window .calculator-input-wrap input { min-height:calc(1.5em + 24px); }
 
 .engineering-lead-dialog .pdf-field-count { color:var(--muted); font-size:13px; line-height:1.4; text-align:right; }
+
+/* Product-first introduction and a readable, consistent buying path. */
+.hero .hero-summary { font-weight:400; max-width:38ch; margin:20px 0 28px; font-size:clamp(18px,1.6vw,22px); line-height:1.55; color:var(--foreground); }
+.hero .hero-copy > .hero-links { max-width:100%; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+.hero .hero-copy > .hero-links > .button { min-height:52px; padding:12px 16px; font-size:15px; }
+.hero .hero-copy > .hero-links > a[href="#products"] { grid-column:1 / -1; grid-row:1; }
+.hero-technical { margin-top:20px; max-width:60ch; color:var(--muted); font-size:15px; line-height:1.6; }
+.hero-technical summary { padding-block:10px; cursor:pointer; color:var(--foreground); }
+.hero .hero-technical > .hero-description { margin:8px 0 0; max-width:none; font-size:16px; line-height:1.6; }
+html .hero .hero-product-art { padding:0; min-height:0; opacity:1; transform:none; overflow:hidden; border-radius:24px; mix-blend-mode:normal; background:#17191b; }
+html .hero .hero-product-art img { position:static; display:block; transform:none; width:100%; height:auto; max-height:none; aspect-ratio:1757/895; object-fit:contain; filter:none; mix-blend-mode:normal; }
+.product-benefit-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:24px; }
+.product-benefit-grid article { display:grid; grid-template-columns:24px minmax(0,1fr); gap:12px; align-content:start; padding-top:20px; border-top:1px solid var(--border); }
+.product-benefit-grid svg { color:var(--primary); align-self:center; }
+.product-benefit-grid h3 { margin:0; font-size:20px; line-height:1.4; }
+.product-benefit-grid p { grid-column:1 / -1; margin:0; color:var(--muted); font-size:16px; line-height:1.65; }
+html #products .product-previews { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:20px; margin-top:24px; }
+html #products .product-preview { display:grid; grid-template-columns:88px minmax(0,1fr) 18px; gap:16px; width:100%; min-width:0; padding:20px; min-height:160px; text-align:left; align-items:center; }
+html #products .product-preview img { width:88px; height:88px; margin:0; object-fit:contain; }
+html #products .product-preview .preview-copy { display:grid; gap:8px; min-width:0; font-size:16px; }
+.preview-copy > strong { font-size:24px; line-height:1.2; }
+html #products .product-preview .preview-capacity { font-size:14px; line-height:1.5; margin:0; color:var(--muted); }
+.preview-capacity b { font-size:24px; font-weight:600; color:var(--foreground); }
+html #products .product-preview .preview-action { font-size:14px; color:var(--primary); }
+html #about .about-intro > p:not(.eyebrow),html #technology :is(.dryer-description-closing,.technology-next) > p { max-width:72ch; margin-inline:auto; text-align:left; line-height:1.65; }
+html .about-overview > div { border:0; border-top:1px solid var(--border); border-radius:0; background:transparent; }
+html .about-dialog-launch .description-entry-action { color:var(--foreground); background:var(--surface); border:1px solid var(--control-border); }
+html .about-locations strong { color:var(--foreground); }
+html #about > .benefits { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:20px; margin:24px 0; padding:0; border:0; transform:none; }
+html #about > .benefits > div:nth-child(n) { padding:16px 0; border:0; background:transparent; }
+.calculator-value-list { display:flex; flex-wrap:wrap; justify-content:center; gap:12px 28px; list-style:none; margin:24px 0 16px; padding:0; }
+.calculator-value-list li { display:flex; align-items:center; gap:8px; font-size:17px; color:var(--foreground); }
+.calculator-value-list svg { color:var(--primary); flex-shrink:0; }
+.calculator-payback-note { font-size:15px; color:var(--muted); }
+.calculator-entry-details { max-width:70ch; margin:16px auto 0; text-align:left; }
+.calculator-entry-details summary { cursor:pointer; padding-block:10px; color:var(--foreground); }
+html .calculator-launch-card .calculator-entry-guide { max-width:none; margin-top:8px; text-align:left; font-size:16px; line-height:1.65; }
+html .faq-groups { grid-template-columns:repeat(3,minmax(0,1fr)); }
+@media(max-width:1100px) {
+ html #products .product-previews { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media(max-width:1000px) {
+ .hero .hero-summary { margin-inline:auto; max-width:38ch; }
+ html .hero .hero-mobile-art.hero-product-art { display:block; flex:none; width:100%; max-width:560px; height:auto; margin:20px auto; }
+ .hero-technical { margin-inline:auto; text-align:left; }
+ html #about > .benefits { display:none; }
+ .product-benefit-grid { grid-template-columns:1fr; gap:20px; }
+ .product-benefit-grid article { grid-template-columns:24px minmax(0,1fr); }
+ html .faq-groups { grid-template-columns:1fr; }
+}
+@media(max-width:760px) {
+ .hero .hero-summary { font-size:18px; text-align:left; margin:16px 0; }
+ .hero .hero-copy > .hero-links { grid-template-columns:1fr; }
+ .hero .hero-copy > .hero-links > .button { font-size:15px; }
+ html .hero .hero-product-art { border-radius:16px; }
+ html #products .product-previews { grid-template-columns:1fr; gap:12px; }
+ html #products .product-preview { grid-template-columns:80px minmax(0,1fr) 18px; padding:16px; min-height:132px; gap:12px; }
+ html #products .product-preview img { width:80px; height:80px; }
+ .product-benefit-grid h3 { font-size:19px; }
+ html .about-intro > p,html .dryer-description-closing > p { text-align:left; }
+ .calculator-value-list { display:grid; justify-content:start; gap:12px; }
+ .calculator-payback-note { text-align:left; line-height:1.6; }
+}
+
+html #products .product-preview > svg { display:block; }

@@ -7,10 +7,10 @@ for(const size of [{width:1440,height:900},{width:1000,height:900},{width:1001,h
   await expect(page.locator('.about-mobile-links > button')).toHaveCount(3);
   await expect(page.locator('.about-overview')).toBeHidden();
  }else{
-  const active=page.locator('.first-screen > .benefits');
+  const active=page.locator('#about > .benefits');
   await expect(active.locator(':scope > div')).toHaveCount(3);
   await expect(active).toBeVisible();
-  const hero=await page.locator('.hero').boundingBox(),benefits=await active.boundingBox();
+  const hero=await page.locator('.about-intro').boundingBox(),benefits=await active.boundingBox();
   expect(benefits!.y).toBeGreaterThanOrEqual(hero!.y+hero!.height-1);
  }
  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(size.width);

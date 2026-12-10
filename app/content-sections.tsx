@@ -19,6 +19,7 @@ import {
   DialogClose,
 } from '@/components/ui/dialog';
 import { site, asset, localText, hasContacts, canSubmit } from '@/lib/site';
+import dryerDescription from '@/config/dryer-description.json';
 import {FaqItem} from './faq-item';
 import { EnquiryForm } from './enquiry-form';
 export function ContentSections({ en }: { en: boolean }) {
@@ -116,7 +117,11 @@ export function ContentSections({ en }: { en: boolean }) {
           <p className="eyebrow">FAQ</p>
           <h2>{t('Питання та відповіді', 'Questions and answers')}</h2>
           <div className="faq-groups">
-            {[{id:'technology',uk:'Технологія сушіння',en:'Drying technology',questions:site.faq.slice(0,1)},{id:'calculation',uk:'Розрахунок і збереження',en:'Calculation and saving',questions:site.faq.slice(1)}].map(group=>{
+            {[{id:'choosing',uk:'Вибір сушарки',en:'Choosing a dryer',questions:[
+ {question:{uk:'Які культури наведені в характеристиках?',en:'Which crops are listed in the specifications?'},answer:{uk:'У характеристиках наведені режими сушіння для культур: '+site.models[0].specifications.slice(0,3).map(s=>s.label.uk.split(':')[0]).join(', ')+'. Для кожної культури вказані початкова й кінцева вологість та температура повітря.',en:'The specifications list drying conditions for: '+site.models[0].specifications.slice(0,3).map(s=>s.label.en.split(':')[0]).join(', ')+'. Each crop includes incoming and final moisture and air temperature.'}},
+ {question:{uk:'Чим відрізняються моделі SAHARA?',en:'How do SAHARA models differ?'},answer:{uk:site.productIntro.uk+' У галереї можна порівняти характеристики 2–3 моделей за однакових умов сушіння.',en:site.productIntro.en+' In the gallery, compare the specifications of 2–3 models under the same drying conditions.'}},
+ {question:{uk:'Що потрібно знати про монтаж?',en:'What should I know about installation?'},answer:dryerDescription.benefits[1].paragraphs[0]}
+ ]},{id:'technology',uk:'Технологія сушіння',en:'Drying technology',questions:site.faq.slice(0,1)},{id:'calculation',uk:'Розрахунок і збереження',en:'Calculation and saving',questions:site.faq.slice(1)}].map(group=>{
               const questions=group.questions.filter(f=>localText(f.question,en)&&localText(f.answer,en));
               return questions.length>0&&<section className="faq-topic" key={group.id} aria-labelledby={'faq-topic-'+group.id}><h3 id={'faq-topic-'+group.id}>{en?group.en:group.uk}</h3><div className="faq-list">{questions.map(f=><FaqItem key={f.question.en} question={f.question} answer={f.answer} en={en}/>)}</div></section>;
             })}

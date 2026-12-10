@@ -5,7 +5,10 @@ for(const en of [false,true])test(`${en?'EN':'UA'} introduction explains the pro
  await expect(page.locator('h1')).toHaveText(en?'Grain dryersSAHARA':'ЗерносушаркиSAHARA');
  await expect(page.locator('.hero-description')).toContainText(en?'moisture removal':'видалення вологи');
  const order=await page.locator('main section[id]').evaluateAll(nodes=>nodes.map(node=>node.id));
- expect(order.indexOf('technology')).toBeLessThan(order.indexOf('products'));
+ expect(order.indexOf('dryer-benefits')).toBeLessThan(order.indexOf('products'));
+ expect(order.indexOf('products')).toBeLessThan(order.indexOf('technology'));
+ await expect(page.locator('.product-preview')).toHaveCount(6);
+ await expect(page.locator('.product-benefit-grid article')).toHaveCount(3);
  expect(order.indexOf('products')).toBeLessThan(order.indexOf('about'));
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
  await page.screenshot({path:`work/introduction-${en?'en':'ua'}-${testInfo.project.name}.png`});

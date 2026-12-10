@@ -24,7 +24,7 @@ test('slow mobile first screen stays stable and defers PDF resources',async({pag
   const metrics=await page.evaluate(()=>({...(window as unknown as {loadMetrics:{lcp:number;cls:number}}).loadMetrics,resources:performance.getEntriesByType('resource').map(e=>({name:e.name,bytes:(e as PerformanceResourceTiming).encodedBodySize}))}));
   expect(metrics.resources.find(r=>r.name.endsWith('/fonts/NotoSans.woff2'))?.bytes).toBeLessThan(100000);
   await info.attach('slow-network-metrics',{body:JSON.stringify(metrics,null,2),contentType:'application/json'});
-  expect(requests.filter(url=>/fontkit|engineering-report|NotoSans\.ttf|sahara-product-v2/.test(url))).toEqual([]);
+  expect(requests.filter(url=>/fontkit|engineering-report|NotoSans\.ttf/.test(url))).toEqual([]);
   expect(metrics.cls).toBeLessThan(0.1);
   expect(metrics.lcp).toBeGreaterThan(0);
   expect(metrics.lcp).toBeLessThan(15000);

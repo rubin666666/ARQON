@@ -45,9 +45,11 @@ for(const en of [false,true])test(`FAQ links open the exact answer ${en?'EN':'UK
  await page.addInitScript(()=>{Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:()=>Promise.reject(new Error('Clipboard unavailable'))}});});
  await page.goto(en?'en/':'./');
  const items=page.locator('#faq details');
- for(let index=0;index<config.faq.length;index++){
+ for(let index=0;index<await items.count();index++){
   const item=items.nth(index);
   await item.locator('summary').click();
+  const expectedAnswer=await item.locator('p').innerText();
+  expect(expectedAnswer.length).toBeGreaterThan(0);
   await item.getByRole('button',{name:en?'Copy link to question':'Скопіювати посилання на запитання',exact:true}).click();
   const url=await item.getByRole('textbox').inputValue();
   expect(new URL(url).hash).toBe('#'+await item.getAttribute('id'));
@@ -56,7 +58,7 @@ for(const en of [false,true])test(`FAQ links open the exact answer ${en?'EN':'UK
   const linked=page.locator(new URL(url).hash);
   await expect(linked).toHaveAttribute('open','');
   await expect(linked.locator('summary')).toBeInViewport();
-  await expect(linked.locator('p')).toHaveText(config.faq[index].answer[en?'en':'uk']);
+  await expect(linked.locator('p')).toHaveText(expectedAnswer);
   await page.goto(en?'en/':'./');
  }
 });
