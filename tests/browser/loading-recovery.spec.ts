@@ -94,6 +94,9 @@ test('all information windows work after the loaded page loses network access',a
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await expect(page.getByRole('button',{name:/More about the company/})).toBeFocused();
   const dryer=page.getByRole('button',{name:/More about the dryer/});
+  // Finish focus-induced scrolling before the pointer is pressed/released.
+  await dryer.focus();
+  await dryer.scrollIntoViewIfNeeded();
   if(isMobile)await dryer.tap();else await dryer.click();
   await expect(page.getByRole('tab').first()).toBeVisible();
   await page.keyboard.press('Escape');
