@@ -6204,6 +6204,32 @@ html .faq-groups { grid-template-columns:repeat(3,minmax(0,1fr)); }
 
 html #products .product-preview > svg { display:block; }
 
+/* Consistent card content and icon alignment on the landing page. */
+html #products .product-preview { align-items:center; height:100%; }
+html #products .product-preview .preview-copy { min-height:108px; grid-template-rows:auto 1fr auto; gap:8px; }
+html #products .product-preview .preview-capacity { align-self:start; }
+html #products .product-preview > svg { width:18px; height:18px; flex-shrink:0; }
+html #about > .benefits > div:nth-child(n) { grid-template-columns:24px minmax(0,1fr); align-content:start; }
+#about > .benefits > div > svg,.product-benefit-grid article > svg { width:24px; height:24px; stroke-width:1.75; }
+main .description-entry-icon > svg { width:36px; height:36px; stroke-width:1.5; }
+main :is(.description-entry-action,.about-mobile-links button) > svg { width:18px; height:18px; flex-shrink:0; }
+.calculator-value-list svg { width:20px; height:20px; stroke-width:1.75; }
+html #about .about-directions li { align-items:start; gap:12px; }
+html #about .about-directions li > span { line-height:1.6; padding-top:2px; flex-shrink:0; }
+@media(min-width:1001px) {
+ .product-benefit-grid article { grid-row:span 2; grid-template-rows:subgrid; }
+ .product-benefit-grid article > svg { grid-column:1; grid-row:1; }
+ .product-benefit-grid article > h3 { grid-column:2; grid-row:1; align-self:center; }
+ .product-benefit-grid article > p { grid-row:2; }
+ html #faq .faq-topic { display:grid; grid-row:span 2; grid-template-rows:subgrid; align-content:start; }
+ html #faq .faq-topic > h3 { margin:0; }
+ html #faq .faq-topic > .faq-list { margin-top:0; }
+}
+@media(max-width:760px) {
+ html #products .product-preview .preview-copy { min-height:100px; }
+ main .description-entry-icon > svg { width:28px; height:28px; }
+}
+
 /* Shared spacing rhythm for the landing page; dialog layouts stay independent. */
 main > .section { --intro-gap:32px; --content-gap:24px; padding-block:64px; }
 main > .section > .section-heading { margin:0 auto var(--intro-gap); gap:16px; }
