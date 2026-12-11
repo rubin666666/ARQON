@@ -83,7 +83,7 @@ test('a valid photo still displays after an unavailable gallery image',async({pa
 });
 
 
-test('all information windows work after the loaded page loses network access',async({page,context})=>{
+test('all information windows work after the loaded page loses network access',async({page,context,isMobile})=>{
  await page.goto('en/');
  await page.getByRole('button',{name:'Open model gallery',exact:true}).waitFor();
  await context.setOffline(true);
@@ -91,9 +91,14 @@ test('all information windows work after the loaded page loses network access',a
   await page.getByRole('button',{name:/More about the company/}).click();
   await expect(page.getByRole('dialog').getByRole('heading',{name:'Who we are',exact:true})).toBeVisible();
   await page.keyboard.press('Escape');
-  await page.getByRole('button',{name:/More about the dryer/}).click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(page.getByRole('button',{name:/More about the company/})).toBeFocused();
+  const dryer=page.getByRole('button',{name:/More about the dryer/});
+  if(isMobile)await dryer.tap();else await dryer.click();
   await expect(page.getByRole('tab').first()).toBeVisible();
   await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(page.getByRole('button',{name:/More about the dryer/})).toBeFocused();
   await page.getByRole('button',{name:'Open model gallery',exact:true}).click();
   await expect(page.locator('.gallery-card')).toHaveCount(6);
   await page.getByRole('button',{name:'Open specifications',exact:true}).first().click();
