@@ -6203,3 +6203,51 @@ html .faq-groups { grid-template-columns:repeat(3,minmax(0,1fr)); }
 }
 
 html #products .product-preview > svg { display:block; }
+
+/* Shared spacing rhythm for the landing page; dialog layouts stay independent. */
+main > .section { --intro-gap:32px; --content-gap:24px; padding-block:64px; }
+main > .section > .section-heading { margin:0 auto var(--intro-gap); gap:16px; }
+main > .section > .section-heading h2 { margin:0; }
+#dryer-benefits > .section-heading { display:flex; justify-content:center; text-align:center; }
+#dryer-benefits > .section-heading > div { max-width:900px; }
+#dryer-benefits > .section-heading .eyebrow { text-align:center; justify-content:center; }
+html #products .product-previews { gap:var(--content-gap); margin-top:24px; }
+#products > .model-comparison-context { margin-block:24px 0; }
+html #technology > .dryer-description-launch { margin-block:var(--content-gap) 0; }
+html #technology > .dryer-description-closing { margin-top:40px; }
+html #technology > .dryer-description-closing h3 { margin:0 0 16px; }
+html #technology > .dryer-description-closing p { margin-block:0; }
+html #technology > .technology-next { margin-top:24px; gap:20px; }
+html #technology > .technology-next p { margin-block:0; }
+html #about > .about-intro { margin-bottom:var(--intro-gap); }
+html #about > .about-intro h2 { margin:0 0 20px; }
+html #about > .benefits { margin-block:0 var(--content-gap); gap:var(--content-gap); }
+html #about > .about-overview { margin-block:0; gap:var(--content-gap); }
+html #about > .about-dialog-launch { margin-top:var(--content-gap); }
+html #calculator .calculator-launch-card { padding:40px; gap:24px; }
+html #calculator .calculator-launch-card .eyebrow { margin:0 0 12px; }
+html #calculator .calculator-launch-card h2 { margin:0; }
+html #calculator .calculator-value-list { margin:24px 0 16px; }
+html #calculator .calculator-payback-note { margin-block:0; }
+html #calculator .calculator-entry-details { margin-top:16px; }
+html #faq > .eyebrow { margin:0 0 12px; }
+html #faq > h2 { margin:0; }
+html #faq > .faq-groups { margin-top:var(--intro-gap); gap:var(--content-gap); }
+@media(max-width:1000px) {
+ main > .section { --intro-gap:24px; --content-gap:20px; padding-block:48px; }
+}
+@media(max-width:760px) {
+ main > .section { --content-gap:16px; padding-block:36px; }
+ main > .section > .section-heading { gap:12px; }
+ html .hero .hero-mobile-art.hero-product-art { margin-block:24px; }
+ .hero .hero-copy > .hero-links { margin-top:0; gap:12px; }
+ .hero-technical { margin-top:16px; }
+ .product-benefit-grid { gap:20px; }
+ .product-benefit-grid article { padding-top:16px; gap:12px; }
+ html #technology > .dryer-description-closing { margin-top:28px; }
+ html #technology > .technology-next { margin-top:20px; gap:16px; }
+ html #about > .about-intro h2 { margin-bottom:16px; }
+ html #about > .about-mobile-links { margin-top:0; gap:12px; }
+ html #calculator .calculator-launch-card { padding:24px 20px; gap:24px; }
+ html #calculator .calculator-value-list { margin-block:20px 16px; }
+}
