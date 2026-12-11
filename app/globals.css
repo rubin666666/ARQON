@@ -6204,6 +6204,29 @@ html .faq-groups { grid-template-columns:repeat(3,minmax(0,1fr)); }
 
 html #products .product-preview > svg { display:block; }
 
+/* Desktop reading axis: headings, copy and actions share the section's left edge. */
+@media(min-width:1001px) {
+ html main > .section > .section-heading { align-items:flex-start; justify-content:flex-start; text-align:left; max-width:none; }
+ html main > .section > .section-heading > div { max-width:none; width:100%; }
+ html main > .section > .section-heading :is(.eyebrow,h2),
+ html #about .about-intro > :is(.eyebrow,h2),
+ html #faq > :is(.eyebrow,h2) { text-align:left; justify-content:flex-start; }
+ html #products > .section-heading > p,
+ html #products > .model-comparison-context { max-width:80ch; margin-inline:0; text-align:left; text-wrap:pretty; }
+ html #about > .about-intro { max-width:none; text-align:left; }
+ html #about .about-intro > p:not(.eyebrow) { margin-inline:0; text-align:left; text-wrap:pretty; }
+ html #about .about-overview h3 { text-align:left; }
+ html #technology > :is(.dryer-description-closing,.technology-next) { width:100%; max-width:none; margin-inline:0; align-items:flex-start; text-align:left; }
+ html #technology > .dryer-description-closing h3 { text-align:left; }
+ html #technology :is(.dryer-description-closing,.technology-next) > p { margin-inline:0; text-align:left; text-wrap:pretty; }
+ html #calculator .calculator-launch-card { align-items:flex-start; text-align:left; }
+ html #calculator .calculator-launch-card > div { max-width:none; margin-inline:0; }
+ html #calculator .calculator-launch-card :is(.eyebrow,h2,p) { text-align:left; justify-content:flex-start; margin-inline:0; text-wrap:pretty; }
+ html #calculator .calculator-value-list { justify-content:flex-start; }
+ html #calculator .calculator-entry-details { margin-inline:0; }
+ html #faq > .faq-groups { max-width:none; width:100%; margin-inline:0; }
+}
+
 /* Consistent card content and icon alignment on the landing page. */
 html #products .product-preview { align-items:center; height:100%; }
 html #products .product-preview .preview-copy { min-height:108px; grid-template-rows:auto 1fr auto; gap:8px; }
