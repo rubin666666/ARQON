@@ -43,12 +43,8 @@ export function About({ en }: { en: boolean }) {
         {mobilePanel&&<AboutPanels key={mobilePanel} en={en} initialTab={mobilePanel} single/>}
       </DialogContent>
     </Dialog>
-    <CompanyBenefits en={en} />
+    <CompanyBenefits en={en} competencies={[[directions[0]],[directions[1]],[directions[2],directions[3]]]} />
     <div className="about-overview">
-      <div id="company-expertise">
-        <h3>{t('Компетенції', 'Expertise')}</h3>
-        <ul className="about-directions">{directions.map((text, i) => <li key={text}><span aria-hidden="true">0{i + 1}</span>{text}</li>)}</ul>
-      </div>
       <div id="network">
         <h3>{t('Міжнародна мережа', 'International network')}</h3>
         <ul className="about-locations">{site.network.places.map((place, i) => <li key={place.name.en}><strong>{localText(place.name, en)}</strong><span>{roles[i]}</span></li>)}</ul>

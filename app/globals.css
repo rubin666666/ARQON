@@ -6204,26 +6204,34 @@ html .faq-groups { grid-template-columns:repeat(3,minmax(0,1fr)); }
 
 html #products .product-preview > svg { display:block; }
 
-/* Desktop reading axis: headings, copy and actions share the section's left edge. */
+/* Center desktop introductions as complete groups, with compact actions. */
 @media(min-width:1001px) {
- html main > :is(#dryer-benefits,#technology,#products) > .section-heading { align-items:flex-start; justify-content:flex-start; text-align:left; max-width:none; }
+ html main > :is(#dryer-benefits,#technology,#products) > .section-heading { align-items:center; justify-content:center; text-align:center; max-width:none; }
  html main > .section > .section-heading > div { max-width:none; width:100%; }
  html main > .section > .section-heading :is(.eyebrow,h2),
  html #about .about-intro > :is(.eyebrow,h2),
- html #faq > :is(.eyebrow,h2) { text-align:left; justify-content:flex-start; }
+ html #faq > :is(.eyebrow,h2) { text-align:center; justify-content:center; }
  html #products > .section-heading > p,
- html #products > .model-comparison-context { max-width:80ch; margin-inline:0; text-align:left; text-wrap:pretty; }
- html #about > .about-intro { max-width:none; text-align:left; }
- html #about .about-intro > p:not(.eyebrow) { margin-inline:0; text-align:left; text-wrap:pretty; }
- html #about .about-overview h3 { text-align:left; }
- html #technology > :is(.dryer-description-closing,.technology-next) { width:100%; max-width:none; margin-inline:0; align-items:flex-start; text-align:left; }
- html #technology > .dryer-description-closing h3 { text-align:left; }
- html #technology :is(.dryer-description-closing,.technology-next) > p { margin-inline:0; text-align:left; text-wrap:pretty; }
- html #calculator .calculator-launch-card { align-items:flex-start; text-align:left; }
- html #calculator .calculator-launch-card > div { max-width:none; margin-inline:0; }
- html #calculator .calculator-launch-card :is(.eyebrow,h2,p) { text-align:left; justify-content:flex-start; margin-inline:0; text-wrap:pretty; }
- html #calculator .calculator-value-list { justify-content:flex-start; }
- html #calculator .calculator-entry-details { margin-inline:0; }
+ html #products > .model-comparison-context { max-width:90ch; margin-inline:auto; text-align:center; text-wrap:balance; }
+ html #about > .about-intro { max-width:1100px; text-align:center; }
+ html #about .about-intro > p:not(.eyebrow) { max-width:90ch; margin-inline:auto; text-align:center; text-wrap:balance; }
+ html #about .about-overview h3 { text-align:center; }
+ html #technology > :is(.dryer-description-closing,.technology-next) { width:100%; max-width:1100px; margin-inline:auto; align-items:center; text-align:center; }
+ html #technology > .dryer-description-closing h3 { text-align:center; }
+ html #technology :is(.dryer-description-closing,.technology-next) > p { max-width:90ch; margin-inline:auto; text-align:center; text-wrap:balance; }
+ html #calculator .calculator-launch-card { align-items:center; text-align:center; }
+ html #calculator .calculator-launch-card > div { max-width:1100px; margin-inline:auto; }
+ html #calculator .calculator-launch-card :is(.eyebrow,h2,p) { text-align:center; justify-content:center; margin-inline:auto; text-wrap:balance; }
+ html #calculator .calculator-value-list { justify-content:center; }
+ html #calculator .calculator-entry-details { margin-inline:auto; text-align:center; }
+ html .hero .hero-copy > .hero-links { display:flex; flex-wrap:wrap; width:fit-content; max-width:100%; gap:12px; }
+ html .hero .hero-copy > .hero-links > .button { display:inline-flex; width:auto; height:auto; min-height:48px; flex:0 1 auto; padding:12px 18px; gap:12px; }
+ html #about > .benefits > div:nth-child(n) { padding:24px; border:1px solid var(--border); border-radius:16px; background:var(--surface); }
+ html #about > .benefits .about-directions { grid-column:2; display:grid; grid-template-columns:1fr; margin:16px 0 0; padding:0; gap:8px; }
+ html #about > .benefits .about-directions li { min-height:0; padding:10px 0; border-top:1px solid var(--border); border-radius:0; background:transparent; font-size:15px; }
+ html #about > .about-overview { grid-template-columns:1fr; }
+ html #about .about-locations { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); grid-template-rows:auto; gap:16px; }
+ html #about .about-locations li { display:flex; flex-direction:column; align-items:center; text-align:center; gap:8px; }
  html #faq > .faq-groups { max-width:none; width:100%; margin-inline:0; }
 }
 

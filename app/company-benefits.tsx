@@ -1,6 +1,6 @@
 import {Cog, SlidersHorizontal, Cpu} from 'lucide-react';
 
-export function CompanyBenefits({en}:{en:boolean}) {
+export function CompanyBenefits({en,competencies}:{en:boolean;competencies?:string[][]}) {
   const t=(uk:string,english:string)=>en?english:uk;
   return (<div className="benefits">
           {[Cog, SlidersHorizontal, Cpu].map((Icon, i) => (
@@ -34,6 +34,7 @@ export function CompanyBenefits({en}:{en:boolean}) {
                     ][i]
                   }
                 </p>
+                {competencies&&<ul className="about-directions">{competencies[i].map(text=><li key={text}>{text}</li>)}</ul>}
               </div>
             </div>
           ))}

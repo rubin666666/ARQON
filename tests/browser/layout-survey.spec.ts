@@ -2,7 +2,7 @@ import {test,expect} from '@playwright/test';
 for(const width of [1440,390])test(`layout survey ${width}`,async({page})=>{
  await page.setViewportSize({width,height:900});await page.emulateMedia({colorScheme:'dark',reducedMotion:'reduce'});await page.goto('./');
  for(const id of ['technology','products','calculator','about','faq']){const el=page.locator('#'+id);await el.scrollIntoViewIfNeeded();expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);await el.screenshot({path:`work/survey-${width}-${id}.png`});}
- for(const selector of ['#technology > .section-heading','#products > .section-heading','.about-intro','.calculator-launch-card'])await expect(page.locator(selector)).toHaveCSS('text-align',width>1000?'left':'center');
+ for(const selector of ['#technology > .section-heading','#products > .section-heading','.about-intro','.calculator-launch-card'])await expect(page.locator(selector)).toHaveCSS('text-align','center');
  await page.locator('.site-footer').screenshot({path:`work/survey-${width}-footer.png`});
  for(const [open,close] of [['Докладніше про компанію','Закрити опис компанії'],['Докладніше про сушарку','Закрити опис сушарки']]){
   await page.getByRole('button',{name:new RegExp(open)}).click();
