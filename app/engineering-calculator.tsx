@@ -213,7 +213,12 @@ export function Calculator({ en, model, onModelChange, open, onOpenChange, onBro
     volume:t('Маса власного зерна до сушіння за весь сезон.','Your incoming grain mass for the whole season.'),
     initialMoisture:t('Вологість зерна перед сушінням.','Grain moisture before drying.'),
     finalMoisture:t('Бажана вологість після сушіння; має бути нижчою за початкову.','Target moisture after drying; must be below initial moisture.'),
-    elevatorTariff:draft.elevatorBasis==='tonne-point'?t('За одну тонну вхідного зерна та один відсотковий пункт знятої вологості. Наприклад, з 25% до 15% — це 10 пунктів.','Per tonne of incoming grain per moisture percentage point removed. From 25% to 15% means 10 points.'):t('Повна ціна сушіння однієї тонни вхідного зерна.','The total drying price for one tonne of incoming grain.'),
+    dailyHours:t('Скільки годин на добу працюватиме сушарка без урахування простоїв.','Hours the dryer will run each day, excluding downtime.'),
+    fuelPrice:t(`Ціна за 1 ${fuelUnit}. Якщо зміните паливо, введіть ціну заново.`,`Price per 1 ${fuelUnit}. Enter a new price if you switch fuels.`),
+    elevatorTariff:draft.elevatorBasis==='tonne-point'
+      ? t(`Ціна за тонну за 1 відсотковий пункт. Для вашого зерна ${format(input.initialMoisture)}% → ${format(input.finalMoisture)}%, множник ${format(input.initialMoisture-input.finalMoisture)}.`,
+          `Price per tonne per percentage point. For your grain, ${format(input.initialMoisture)}% → ${format(input.finalMoisture)}% gives a multiplier of ${format(input.initialMoisture-input.finalMoisture)}.`)
+      : t('Повна ціна сушіння однієї тонни вхідного зерна. Різниця вологості вже врахована в тарифі.','Full price for drying one tonne of incoming grain, including the entire moisture reduction.'),
     serviceTariff:t('Виручка за тонну стороннього зерна. Чистий прибуток визначається після віднімання витрат на сушіння.','Revenue per tonne of service grain. Net profit subtracts drying costs.'),
     dryerPrice:t('Ціна обраної сушарки для розрахунку окупності.','Selected dryer price for the payback calculation.'),
     availableHours:t('Фактичні робочі години за сезон, за вирахуванням простоїв.','Available operating hours for the season, excluding downtime.'),
