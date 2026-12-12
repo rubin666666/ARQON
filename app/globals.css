@@ -6209,16 +6209,27 @@ html #products .product-preview > svg { display:block; }
    width:auto; margin-inline:calc(var(--desktop-gutter) - var(--inset)); padding-inline:var(--inset);
  }
  .first-screen { min-height:0; padding-bottom:0; }
- .first-screen > .hero { padding-block:clamp(48px,7svh,88px); }
+ .first-screen > .hero { padding-block:clamp(48px,7svh,88px); row-gap:0; }
+ .hero .hero-copy { display:contents; }
+ .hero .hero-copy > .hero-product-art { display:block; grid-area:1 / 2 / 6 / 3; width:100%; margin:0; align-self:center; }
+ .hero .hero-copy > .hero-slogan { margin:0 0 16px; }
+ .hero .hero-copy h1 { margin:0; }
+ .hero .hero-copy > .hero-summary { margin:20px 0 24px; max-width:46ch; text-wrap:balance; }
+ .hero .hero-copy > .hero-links { margin:0; }
+ .hero .hero-technical { margin-top:12px; }
+ .dryer-technology .flow-caption .flow-legend { gap:10px 20px; }
+ .dryer-technology .flow-caption .flow-legend li { grid-template-columns:36px minmax(0,1fr); gap:10px; font-size:14px; }
+ .dryer-technology .flow-caption .flow-key { width:36px; height:28px; }
+ .dryer-technology .flow-caption .visualization-note { font-size:13px; margin-top:14px; }
  .dryer-technology .flow-figure { grid-template-columns:minmax(0,1.3fr) minmax(0,1fr); }
  .dryer-technology .flow-description { align-self:stretch; display:flex; flex-direction:column; justify-content:center; }
  .flow-description .drying-process { gap:clamp(24px,2vw,36px); }
  html #technology .dryer-description-launch .description-entry-action { color:var(--foreground); background:var(--surface); border:1px solid var(--control-border); }
  html #about > .benefits > div h3 { font-size:20px; line-height:1.4; }
  html #products .product-preview {
-   --preview-size:clamp(76px,7.5vw,112px);
+   --preview-size:clamp(84px,8.5vw,128px);
    grid-template-columns:var(--preview-size) minmax(0,max-content) minmax(18px,1fr);
-   grid-template-rows:auto 1fr auto; gap:8px;
+   grid-template-rows:auto 1fr auto; gap:8px 12px;
  }
  html #products .product-preview img { grid-area:1 / 1 / -1; width:var(--preview-size); height:var(--preview-size); }
  html #products .product-preview .preview-copy { display:contents; }
@@ -6282,7 +6293,7 @@ html #about .about-directions li > span { line-height:1.6; padding-top:2px; flex
  .product-benefit-grid article > svg { grid-column:1; grid-row:1; }
  .product-benefit-grid article > h3 { grid-column:2; grid-row:1; align-self:center; }
  .product-benefit-grid article > p { grid-row:2; }
- html #faq .faq-topic { display:grid; align-self:start; row-gap:8px; }
+ html #faq .faq-topic { display:grid; align-self:start; row-gap:4px; }
  html #faq .faq-topic > h3 { margin:0; }
  html #faq .faq-topic > .faq-list { margin-top:0; }
 }
@@ -6337,6 +6348,35 @@ html #faq > .faq-groups { margin-top:var(--intro-gap); gap:var(--content-gap); }
  html #about > .about-mobile-links { margin-top:0; gap:12px; }
  html #calculator .calculator-launch-card { padding:24px 20px; gap:24px; }
  html #calculator .calculator-value-list { margin-block:20px 16px; }
+}
+
+/* Product cards, diagram labels and navigation */
+html #products .product-preview {
+ background:linear-gradient(115deg,color-mix(in srgb,var(--primary) 7%,var(--surface)),var(--surface) 55%);
+}
+html #products .product-preview .preview-copy > strong { font-weight:600; letter-spacing:-.02em; }
+html #products .product-preview .preview-capacity b { color:var(--primary); font-variant-numeric:tabular-nums; }
+html #products .product-preview .preview-action { font-weight:600; }
+.flow-caption .flow-legend li { min-width:0; overflow-wrap:anywhere; hyphens:auto; }
+@media(max-width:480px) {
+ .dryer-technology .flow-caption .flow-legend li:has(.flow-medium) { grid-column:1 / -1; }
+ #technology .section-heading h2 em { display:block; }
+}
+html #faq .faq-topic { padding:clamp(16px,1.6vw,24px); }
+html #faq .faq-topic h3 { margin-bottom:6px; }
+html #faq .faq-list summary { gap:12px; padding-block:10px; min-height:48px; line-height:1.45; }
+html #faq .faq-list details[open] summary { color:var(--primary); }
+html #faq .faq-list details[open] p { margin:0 0 16px; }
+html .site-footer .footer-nav a { display:inline-flex; align-items:center; justify-content:flex-start; gap:8px; min-height:44px; }
+html .site-footer .footer-nav a svg { flex-shrink:0; width:16px; height:16px; }
+@media(min-width:1280px) {
+ html .site-footer .footer-main .footer-nav { display:flex; flex-wrap:wrap; gap:4px clamp(18px,2vw,36px); }
+ html .site-footer .footer-nav .footer-caption { flex-basis:100%; }
+ html .site-footer .footer-main { align-items:center; }
+}
+@media(max-width:760px) {
+ html #faq .faq-groups { gap:12px; }
+ html .site-footer .footer-main .footer-nav { gap:4px 16px; }
 }
 
 /* Keep repeated labels and action icons consistent without resizing illustrations. */

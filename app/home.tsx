@@ -227,7 +227,12 @@ export default function Home({
             <h1>{t('Зерносушарки', 'Grain dryers')}<br /><em>SAHARA</em></h1>
             <p className="hero-summary">{t('Сушіть зерно у своєму господарстві та готуйте його до зберігання.','Dry grain on your farm and prepare it for storage.')}</p>
 
-            <figure className="hero-mobile-art hero-product-art"><StaticImage width={1757} height={895} src={asset('/images/sahara-product-v2.webp')} alt={t('Кольорова візуалізація зерносушарки SAHARA','Colour visualization of a SAHARA grain dryer')} fetchPriority="high"/></figure>
+            <figure className="hero-mobile-art hero-product-art">
+              <StaticImage width={1757} height={895} src={asset('/images/sahara-product-v2.webp')}
+                srcSet={`${asset('/images/sahara-product-v2-800.webp')} 800w, ${asset('/images/sahara-product-v2-1200.webp')} 1200w, ${asset('/images/sahara-product-v2.webp')} 1757w`}
+                sizes="(max-width: 1000px) min(90vw, 560px), (max-width: 1549px) 42vw, min(47vw, 800px)"
+                alt={t('Кольорова візуалізація зерносушарки SAHARA','Colour visualization of a SAHARA grain dryer')} fetchPriority="high"/>
+            </figure>
             <div className="hero-links" aria-label={t("Що зробити далі","Choose your next step")}>
               <a className="button" href="#products">
                 {t('Переглянути моделі', 'View models')}
@@ -241,7 +246,6 @@ export default function Home({
             </div>
             <details className="hero-technical"><summary>{t('Технічний опис сушарки','Technical dryer description')}</summary><p className="hero-description">{localText(dryerDescription.intro,en)}</p></details>
           </div>
-          <figure className="hero-art hero-product-art"><StaticImage width={1757} height={895} src={asset('/images/sahara-product-v2.webp')} alt={t('Кольорова візуалізація зерносушарки SAHARA','Colour visualization of a SAHARA grain dryer')} fetchPriority="high"/></figure>
         </section>
 
         </div>
