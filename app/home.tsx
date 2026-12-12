@@ -141,8 +141,8 @@ export default function Home({
       <a className="skip" href="#main">{t('До вмісту', 'Skip to content')}</a>
       <header>
         <a href="#main" className="brand">
-          <Image width={1952} height={816} src={asset('/arqon-logo.webp')} alt="ARQON Engineering & Innovation" />
-          <Image className="brand-light-letters" src={asset('/arqon-logo.webp')} width={1952} height={816} alt="" aria-hidden="true" />
+          <Image width={600} height={247} src={asset('/arqon-logo-600.webp')} alt="ARQON Engineering & Innovation" />
+          <Image className="brand-light-letters" src={asset('/arqon-logo-600.webp')} width={600} height={247} alt="" aria-hidden="true" />
         </a>
         <nav className="desktop-nav">
           {nav.filter(([id]) => ['about', 'products', 'technology', 'calculator', 'contacts', 'faq'].includes(id)).map(([id, label]) => <a key={id} href={'#' + id} aria-current={activeSection === id ? 'location' : undefined}>{id==='faq'?'FAQ':label}</a>)}
@@ -298,8 +298,8 @@ export default function Home({
         <div className="footer-main">
           <section className="footer-identity" aria-label="ARQON">
             <a className="brand footer-logo" href="#main">
-              <Image src={asset('/arqon-logo.webp')} width={1952} height={816} alt="ARQON Engineering & Innovation" />
-              <Image className="brand-light-letters" src={asset('/arqon-logo.webp')} width={1952} height={816} alt="" aria-hidden="true" />
+              <Image src={asset('/arqon-logo-600.webp')} width={600} height={247} alt="ARQON Engineering & Innovation" />
+              <Image className="brand-light-letters" src={asset('/arqon-logo-600.webp')} width={600} height={247} alt="" aria-hidden="true" />
             </a>
           </section>
           <nav className="footer-nav" aria-labelledby="footer-nav-title">
