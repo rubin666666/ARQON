@@ -6420,7 +6420,8 @@ html #faq > .faq-groups { margin-top:var(--intro-gap); gap:var(--content-gap); }
 @media screen and (max-width:760px) {
  .gallery-dialog .gallery-card-copy h3 { align-self:flex-start; margin-top:4px; }
  .gallery-dialog .gallery-card-copy .gallery-capacity > div + div { border-top:1px solid var(--border); }
- .gallery-dialog .gallery-card .model-photo img { height:104px; }
+ .gallery-dialog .gallery-card .model-photo { padding:8px; }
+ .gallery-dialog .gallery-card .model-photo img { height:88px; }
 }
 html #products .product-preview {
  background:linear-gradient(115deg,color-mix(in srgb,var(--primary) 7%,var(--surface)),var(--surface) 55%);
