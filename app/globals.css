@@ -2666,8 +2666,8 @@ summary:focus-visible {
 .model-drawer {
   inset: 0 0 0 auto !important;
   transform: none !important;
-  width: min(500px, 100vw) !important;
-  max-width: 100vw !important;
+  width: min(500px, 100%) !important;
+  max-width: 100% !important;
   height: 100dvh;
   max-height: 100dvh;
   overflow-y: auto;
@@ -5786,9 +5786,9 @@ html:not(.dark) .photo-thumbnail .series-outline { filter:invert(1); }
 /* Shared visual language: warm neutral surfaces, restrained orange actions. */
 html:not(.dark) {
  --background:#fff5eb; --surface:#fffaf5; --surface-raised:#fff; --surface-input:#fff;
- --foreground:#20252a; --muted:#505861; --border:#d1c9c0; --primary:#ac3b0b;
- --section-surface:#fffaf5; --control-border:#81858b;
- --ui-text:#20252a; --ui-muted:#505861; --ui-panel:#fffaf5; --ui-input:#fff; --ui-border:#d1c9c0;
+ --foreground:#20252a; --muted:#454e58; --border:#c7bfb6; --primary:#a4390a;
+ --section-surface:#fffaf5; --control-border:#71767c;
+ --ui-text:var(--foreground); --ui-muted:var(--muted); --ui-panel:var(--surface); --ui-input:var(--surface-input); --ui-border:var(--border);
 }
 html.dark {
  --background:#17191b; --surface:#202326; --surface-raised:#282c30; --surface-input:#1b1e21;
@@ -6344,4 +6344,60 @@ html #faq > .faq-groups { margin-top:var(--intro-gap); gap:var(--content-gap); }
  html #about > .about-mobile-links { margin-top:0; gap:12px; }
  html #calculator .calculator-launch-card { padding:24px 20px; gap:24px; }
  html #calculator .calculator-value-list { margin-block:20px 16px; }
+}
+
+/* Shared dialog surfaces and controls. Keep photo viewers and print layouts independent. */
+@media screen {
+ html :is(.arqon-dialog,.calculator-window,.engineering-lead-dialog) {
+   color:var(--foreground); background-color:var(--surface);
+   border:1px solid var(--border);
+ }
+ html :is(.arqon-dialog,.calculator-window,.engineering-lead-dialog) .modal-close {
+   width:44px; height:44px; border:1px solid var(--control-border);
+   border-radius:var(--control-radius); color:var(--foreground); background:var(--surface-raised);
+ }
+ .calculator-window .calculator-progress button[aria-current="step"] {
+   background:color-mix(in srgb,var(--primary) 10%,var(--surface));
+   box-shadow:inset 0 0 0 1px var(--primary); color:var(--foreground);
+ }
+ .calculator-window .calculator-progress button[aria-current="step"] > span {
+   background:var(--action-fill); color:white; border-color:var(--action-fill);
+ }
+ .calculator-window .calculator-progress li { min-width:0; }
+ .calculator-window .calculator-progress li > button { border-radius:var(--control-radius); padding-inline:4px; overflow-wrap:anywhere; }
+ .model-drawer .model-specification-group .model-specs > div {
+   padding:12px 8px; border-bottom:0;
+ }
+ .model-drawer .model-specs > div:nth-child(odd),
+ .spec-comparison-scroll tbody tr:nth-child(odd):not([data-different="true"],.comparison-group-heading) > td {
+   background:color-mix(in srgb,var(--foreground) 4%,var(--surface));
+ }
+ .model-drawer .model-specification-group h3 { margin-bottom:8px; border-bottom:1px solid var(--border); }
+ .model-drawer .model-specs dd, .spec-comparison-scroll td { text-wrap:pretty; }
+ .model-comparison-dialog .spec-comparison-scroll thead th { background:var(--surface-raised); }
+}
+@media screen and (min-width:761px) {
+ html :is(.arqon-dialog:not(.model-drawer),.calculator-window,.engineering-lead-dialog) { border-radius:20px; }
+ html :is(.model-dialog-header,.dryer-dialog-heading,.calculator-window-heading,.engineering-lead-dialog) [data-slot="dialog-title"] {
+   font-size:clamp(22px,1.8vw,26px); font-weight:600; line-height:1.25; letter-spacing:-.02em;
+ }
+ html :is(.model-dialog-header,.dryer-dialog-heading,.calculator-window-heading) [data-slot="dialog-description"] {
+   font-size:15px; line-height:1.5; color:var(--muted); margin:6px 0 0;
+ }
+ .calculator-window .calculator-window-heading { padding:20px 16px 20px 24px; }
+ .calculator-window .calculator-progress { padding:12px 24px; }
+ .calculator-window .calculator-progress li > button { padding-inline:12px; font-size:15px; }
+ .calculator-window :is(.calc-group,.calculator-live-summary) { border-radius:var(--radius-card); }
+ .model-drawer .model-specification-group .model-specs dt { font-size:15px; }
+ .model-drawer .model-specification-group .model-specs dd { text-align:right; }
+}
+@media screen and (hover:hover) {
+ html :is(.arqon-dialog,.calculator-window,.engineering-lead-dialog) .modal-close:hover,
+ .calculator-window .calculator-progress button:not([aria-current]):hover {
+   color:var(--primary); background:color-mix(in srgb,var(--primary) 7%,var(--surface));
+ }
+ .model-drawer .model-specs > div:hover,
+ .model-comparison-dialog .spec-comparison-scroll tbody tr:not(.comparison-group-heading):hover > td {
+   background:color-mix(in srgb,var(--primary) 14%,var(--surface));
+ }
 }
