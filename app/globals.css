@@ -6206,7 +6206,7 @@ html #products .product-preview > svg { display:block; }
 
 /* Desktop reading axis: headings, copy and actions share the section's left edge. */
 @media(min-width:1001px) {
- html main > .section > .section-heading { align-items:flex-start; justify-content:flex-start; text-align:left; max-width:none; }
+ html main > :is(#dryer-benefits,#technology,#products) > .section-heading { align-items:flex-start; justify-content:flex-start; text-align:left; max-width:none; }
  html main > .section > .section-heading > div { max-width:none; width:100%; }
  html main > .section > .section-heading :is(.eyebrow,h2),
  html #about .about-intro > :is(.eyebrow,h2),
