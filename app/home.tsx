@@ -228,10 +228,11 @@ export default function Home({
             <p className="hero-summary">{t('Сушіть зерно у своєму господарстві та готуйте його до зберігання.','Dry grain on your farm and prepare it for storage.')}</p>
 
             <figure className="hero-mobile-art hero-product-art">
-              <StaticImage width={1757} height={895} src={asset('/images/sahara-product-v2.webp')}
-                srcSet={`${asset('/images/sahara-product-v2-800.webp')} 800w, ${asset('/images/sahara-product-v2-1200.webp')} 1200w, ${asset('/images/sahara-product-v2.webp')} 1757w`}
-                sizes="(max-width: 1000px) min(90vw, 560px), (max-width: 1549px) 42vw, min(47vw, 800px)"
-                alt={t('Кольорова візуалізація зерносушарки SAHARA','Colour visualization of a SAHARA grain dryer')} fetchPriority="high"/>
+              <picture>
+                <source media="(max-width: 680px), (max-resolution: 1dppx)" srcSet={asset('/sahara-hero-mobile.webp')} />
+                <StaticImage width={1254} height={1254} src={asset('/sahara-hero.webp')}
+                  alt={t('Технічна ілюстрація зерносушарки SAHARA','SAHARA grain dryer technical illustration')} fetchPriority="high"/>
+              </picture>
             </figure>
             <div className="hero-links" aria-label={t("Що зробити далі","Choose your next step")}>
               <a className="button" href="#products">
@@ -251,20 +252,11 @@ export default function Home({
         </div>
         <ProductBenefits en={en} />
         <section id="products" className="section">
-          <div className="section-heading">
-            <div>
-              <p className="eyebrow">{t('Продукти', 'Products')}</p>
-              <h2>
-                {t('Знайдіть свою', 'Find your')} <em>SAHARA.</em>
-              </h2>
-            </div>
-            <p>{localText(site.productIntro, en)}</p>
-          </div>
           <div className="gallery-launch-panel">
             <StaticImage src={asset('/images/sahara-context-v2.webp')} srcSet={`${asset('/images/sahara-context-mobile.webp')} 768w, ${asset('/images/sahara-context-v2.webp')} 1536w`} sizes="(max-width: 760px) 100vw, 90vw" decoding="async" alt={t('Сушарка SAHARA поруч із зерновим комплексом','SAHARA dryer alongside a grain facility')} width={1536} height={864} className="gallery-launch-image" loading="lazy" />
             <div className="gallery-launch-copy">
               <span className="eyebrow">{t('Серія SAHARA','SAHARA series')}</span>
-              <h3>{t('Оберіть сушарку для свого сезону','Choose the dryer for your season')}</h3>
+              <h2>{t('Оберіть сушарку для свого сезону','Choose the dryer for your season')}</h2>
               <p className="engineering-caption">{t('У галереї: фото, характеристики та порівняння 2–3 моделей.','Inside the gallery: photos, specifications and comparison of 2–3 models.')}</p>
               <ModelExplorer en={en} onResume={galleryFromCalculator?()=>{setGalleryOpen(false);setGalleryFromCalculator(false);setCalculatorOpen(true);}:undefined} open={galleryOpen} initialModelId={galleryModel} onOpenChange={value=>{setGalleryOpen(value);if(!value){setGalleryModel(null);setGalleryFromCalculator(false);}}} onCalculate={calculateModel} />
               <a className="text-link" href="#calculator" aria-haspopup="dialog" onClick={event=>{event.currentTarget.focus();setCalculatorOpen(true);}}>{t('Відкрити калькулятор','Open calculator')}<ArrowUpRight size={18}/></a>

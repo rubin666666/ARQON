@@ -2575,7 +2575,7 @@ summary:focus-visible {
 .gallery-launch-panel::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, color-mix(in srgb, var(--background) 94%, transparent), color-mix(in srgb, var(--background) 44%, transparent) 58%, transparent); pointer-events: none; }
 .gallery-launch-copy { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; min-height: 360px; width: min(470px, 65%); padding: clamp(24px, 4vw, 54px); }
 .gallery-launch-copy .eyebrow { margin: 0 0 14px; color: var(--primary); }
-.gallery-launch-copy h3 { margin: 0 0 12px; font-size: clamp(26px, 3vw, 42px); line-height: 1.1; text-wrap: balance; }
+.gallery-launch-copy h2 { margin: 0 0 12px; text-wrap: balance; }
 .gallery-launch-copy p { max-width: 38ch; margin: 0 0 20px; }
 .gallery-launch-copy .compare-button { margin: 0; }
 @media (max-width: 680px) {
@@ -5004,7 +5004,7 @@ html:not(.dark) :is(.calculator-launch-card, .dryer-description-launch, .enginee
 :is(.section-heading, .gallery-launch-copy, .dryer-description-label, .calculator-launch-card > div, .footer-nav) { min-width:0; }
 .section :is(h2,h3,h4) { overflow-wrap:break-word; }
 .section :is(.gallery-launch-copy p, .dryer-description-closing p, .faq-list p) { font-size:16px; line-height:1.65; font-weight:400; color:var(--muted); }
-.section :is(.gallery-launch-copy h3, .flow-figure h3) { font-size:var(--type-card); line-height:1.3; letter-spacing:-.02em; }
+.section :is(.gallery-launch-copy h2, .flow-figure h3) { font-size:var(--type-card); line-height:1.3; letter-spacing:-.02em; }
 .gallery-launch-copy { padding:var(--space-card); }
 .gallery-launch-panel { margin-top:0; margin-bottom:24px; }
 :is(.flow-figure, .dryer-description-launch, .product-preview, .faq-list) { border-radius:var(--radius-card); }
@@ -6140,8 +6140,10 @@ html .calculator-window .calculator-input-wrap input { min-height:calc(1.5em + 2
 .hero-technical { margin-top:20px; max-width:60ch; color:var(--muted); font-size:15px; line-height:1.6; }
 .hero-technical summary { padding-block:10px; cursor:pointer; color:var(--foreground); }
 .hero .hero-technical > .hero-description { margin:8px 0 0; max-width:none; font-size:16px; line-height:1.6; }
-html .hero .hero-product-art { padding:0; min-height:0; opacity:1; transform:none; overflow:hidden; border-radius:24px; mix-blend-mode:normal; background:#17191b; }
-html .hero .hero-product-art img { position:static; display:block; transform:none; width:100%; height:auto; max-height:none; aspect-ratio:1757/895; object-fit:contain; filter:none; mix-blend-mode:normal; }
+html .hero .hero-product-art { padding:0; min-height:0; opacity:1; transform:none; background:transparent; mix-blend-mode:multiply; }
+html.dark .hero .hero-product-art { mix-blend-mode:screen; }
+html .hero .hero-product-art img { position:static; display:block; transform:none; width:100%; height:clamp(350px,33vw,560px); object-fit:contain; filter:none; mix-blend-mode:normal; }
+html.dark .hero .hero-product-art img { filter:invert(1); }
 .product-benefit-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:24px; }
 .product-benefit-grid article { display:grid; grid-template-columns:24px minmax(0,1fr); gap:12px; align-content:start; padding-top:20px; border-top:1px solid var(--border); }
 .product-benefit-grid svg { color:var(--primary); align-self:center; }
@@ -6185,7 +6187,6 @@ html .faq-groups { grid-template-columns:repeat(3,minmax(0,1fr)); }
  .hero .hero-summary { font-size:18px; text-align:left; margin:16px 0; }
  .hero .hero-copy > .hero-links { grid-template-columns:1fr; }
  .hero .hero-copy > .hero-links > .button { font-size:15px; }
- html .hero .hero-product-art { border-radius:16px; }
  html #products .product-previews { grid-template-columns:1fr; gap:12px; }
  html #products .product-preview { grid-template-columns:80px minmax(0,1fr) 18px; padding:16px; min-height:132px; gap:12px; }
  html #products .product-preview img { width:80px; height:80px; }
@@ -6348,6 +6349,36 @@ html #faq > .faq-groups { margin-top:var(--intro-gap); gap:var(--content-gap); }
  html #about > .about-mobile-links { margin-top:0; gap:12px; }
  html #calculator .calculator-launch-card { padding:24px 20px; gap:24px; }
  html #calculator .calculator-value-list { margin-block:20px 16px; }
+}
+
+@media(max-width:1000px) {
+ html .hero .hero-product-art img { height:clamp(168px,55vw,310px); }
+}
+@media(min-width:1001px) {
+ html #calculator .calculator-launch-card {
+   display:grid; grid-template-columns:1.2fr 1fr; gap:12px 5%; justify-items:center;
+   background:linear-gradient(110deg,color-mix(in srgb,var(--primary) 6%,var(--surface)),var(--surface) 70%);
+ }
+ html #calculator .calculator-launch-card > div { display:contents; }
+ html #calculator .calculator-launch-card :is(.eyebrow,h2,.calculator-payback-note,.calculator-entry-details,#calculator-launch) { grid-column:1; margin:0; }
+ html #calculator .calculator-value-list { grid-area:1 / 2 / 6 / 3; margin:0; width:100%; display:grid; justify-content:stretch; gap:12px; }
+ html #calculator .calculator-value-list li { padding:16px 20px; gap:14px; background:var(--surface-raised); border-radius:14px; text-align:left; }
+ html #about > .about-intro { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px 4%; width:100%; max-width:none; }
+ html #about > .about-intro :is(.eyebrow,h2) { grid-column:1 / -1; margin:0; }
+ html #about > .about-intro > p:not(.eyebrow) { margin:0; width:100%; max-width:none; text-wrap:balance; }
+ html #technology > .dryer-description-closing { max-width:100%; }
+ html #technology > .dryer-description-closing > p { max-width:1280px; width:100%; text-wrap:balance; }
+ html #technology > .technology-next { flex-direction:row; max-width:none; justify-content:center; gap:28px; }
+ html #technology > .technology-next > p { margin:0; }
+ #technology .flow-figure { border:0; box-shadow:none; background:transparent; gap:clamp(24px,3vw,48px); }
+ #technology .flow-visual { background:var(--surface); border-radius:20px; overflow:hidden; align-self:center; }
+ #technology .flow-image-button, #technology .flow-caption, #technology .visualization-note { border:0; }
+ #technology .flow-caption { padding:20px 24px; }
+ #technology .flow-caption .visualization-note { padding:0; }
+ #technology .flow-description { padding:0; border:0; }
+ #technology .drying-process { gap:16px; }
+ #technology .drying-process > li { padding:clamp(16px,1.5vw,24px); background:var(--surface); border-radius:18px; border:0; }
+ #technology .drying-process > li p { margin-top:6px; line-height:1.6; }
 }
 
 /* Product cards, diagram labels and navigation */
