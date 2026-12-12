@@ -6206,26 +6206,52 @@ html #products .product-preview > svg { display:block; }
 
 /* Center desktop introductions as complete groups, with compact actions. */
 @media(min-width:1001px) {
+ :root { --desktop-gutter:max(5%,calc((100% - 1560px) / 2)); --intro-width:96ch; }
+ html header, .first-screen > .hero, main > .section, html .site-footer {
+   width:100%; max-width:none; margin-inline:0; padding-inline:var(--desktop-gutter);
+ }
+ .site-footer :is(.footer-main,.footer-meta) { max-width:none; }
+ main > :is(#technology,#about,#equipment) {
+   --inset:min(3vw,52px);
+   width:auto; margin-inline:calc(var(--desktop-gutter) - var(--inset)); padding-inline:var(--inset);
+ }
+ .first-screen { min-height:0; padding-bottom:0; }
+ .first-screen > .hero { padding-block:clamp(48px,7svh,88px); }
+ .dryer-technology .flow-figure { grid-template-columns:minmax(0,1.3fr) minmax(0,1fr); }
+ .dryer-technology .flow-description { align-self:stretch; display:flex; flex-direction:column; justify-content:center; }
+ .flow-description .drying-process { gap:clamp(24px,2vw,36px); }
+ html #technology .dryer-description-launch .description-entry-action { color:var(--foreground); background:var(--surface); border:1px solid var(--control-border); }
+ html #about > .benefits > div h3 { font-size:20px; line-height:1.4; }
+ html #products .product-preview {
+   --preview-size:clamp(76px,7.5vw,112px);
+   grid-template-columns:var(--preview-size) minmax(0,max-content) minmax(18px,1fr);
+   grid-template-rows:auto 1fr auto; gap:8px;
+ }
+ html #products .product-preview img { grid-area:1 / 1 / -1; width:var(--preview-size); height:var(--preview-size); }
+ html #products .product-preview .preview-copy { display:contents; }
+ html #products .preview-copy > :is(strong,.preview-capacity) { grid-column:2 / -1; }
+ html #products .product-preview > svg { margin:0; justify-self:start; }
  html main > :is(#dryer-benefits,#technology,#products) > .section-heading { align-items:center; justify-content:center; text-align:center; max-width:none; }
  html main > .section > .section-heading > div { max-width:none; width:100%; }
  html main > .section > .section-heading :is(.eyebrow,h2),
  html #about .about-intro > :is(.eyebrow,h2),
  html #faq > :is(.eyebrow,h2) { text-align:center; justify-content:center; }
  html #products > .section-heading > p,
- html #products > .model-comparison-context { max-width:90ch; margin-inline:auto; text-align:center; text-wrap:balance; }
+ html #products > .model-comparison-context { max-width:var(--intro-width); margin-inline:auto; text-align:center; text-wrap:balance; }
  html #about > .about-intro { max-width:1100px; text-align:center; }
- html #about .about-intro > p:not(.eyebrow) { max-width:90ch; margin-inline:auto; text-align:center; text-wrap:balance; }
+ html #about .about-intro > p:not(.eyebrow) { max-width:var(--intro-width); margin-inline:auto; text-align:center; text-wrap:balance; }
  html #about .about-overview h3 { text-align:center; }
  html #technology > :is(.dryer-description-closing,.technology-next) { width:100%; max-width:1100px; margin-inline:auto; align-items:center; text-align:center; }
  html #technology > .dryer-description-closing h3 { text-align:center; }
- html #technology :is(.dryer-description-closing,.technology-next) > p { max-width:90ch; margin-inline:auto; text-align:center; text-wrap:balance; }
+ html #technology :is(.dryer-description-closing,.technology-next) > p,
+ html #calculator .calculator-launch-card p { max-width:var(--intro-width); margin-inline:auto; text-align:center; text-wrap:balance; }
  html #calculator .calculator-launch-card { align-items:center; text-align:center; }
  html #calculator .calculator-launch-card > div { max-width:1100px; margin-inline:auto; }
  html #calculator .calculator-launch-card :is(.eyebrow,h2,p) { text-align:center; justify-content:center; margin-inline:auto; text-wrap:balance; }
  html #calculator .calculator-value-list { justify-content:center; }
  html #calculator .calculator-entry-details { margin-inline:auto; text-align:center; }
- html .hero .hero-copy > .hero-links { display:flex; flex-wrap:wrap; width:fit-content; max-width:100%; gap:12px; }
- html .hero .hero-copy > .hero-links > .button { display:inline-flex; width:auto; height:auto; min-height:48px; flex:0 1 auto; padding:12px 18px; gap:12px; }
+ html .hero .hero-copy > .hero-links { display:flex; flex-wrap:wrap; width:fit-content; max-width:100%; gap:10px; }
+ html .hero .hero-copy > .hero-links > .button { display:inline-flex; width:auto; height:auto; min-height:48px; flex:0 1 auto; padding:12px clamp(10px,calc(2vw - 16px),18px); gap:8px; font-size:14px; }
  html #about > .benefits > div:nth-child(n) { padding:24px; border:1px solid var(--border); border-radius:16px; background:var(--surface); }
  html #about > .benefits .about-directions { grid-column:2; display:grid; grid-template-columns:1fr; margin:16px 0 0; padding:0; gap:8px; }
  html #about > .benefits .about-directions li { min-height:0; padding:10px 0; border-top:1px solid var(--border); border-radius:0; background:transparent; font-size:15px; }
@@ -6233,6 +6259,17 @@ html #products .product-preview > svg { display:block; }
  html #about .about-locations { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); grid-template-rows:auto; gap:16px; }
  html #about .about-locations li { display:flex; flex-direction:column; align-items:center; text-align:center; gap:8px; }
  html #faq > .faq-groups { max-width:none; width:100%; margin-inline:0; }
+}
+
+@media(min-width:1550px) {
+ .first-screen > .hero { grid-template-columns:minmax(0,1fr) minmax(0,1.12fr); }
+}
+@media(min-width:1001px) and (max-width:1279px) {
+ header .desktop-nav { gap:16px; font-size:14px; }
+ header .brand { max-width:150px; }
+ html .hero .hero-copy > .hero-links { display:grid; grid-template-columns:auto auto; justify-items:start; }
+ html .hero .hero-copy > .hero-links > .button:first-child { grid-column:1 / -1; }
+ .dryer-technology .flow-figure { grid-template-columns:1fr 1fr; }
 }
 
 /* Consistent card content and icon alignment on the landing page. */
@@ -6252,7 +6289,7 @@ html #about .about-directions li > span { line-height:1.6; padding-top:2px; flex
  .product-benefit-grid article > svg { grid-column:1; grid-row:1; }
  .product-benefit-grid article > h3 { grid-column:2; grid-row:1; align-self:center; }
  .product-benefit-grid article > p { grid-row:2; }
- html #faq .faq-topic { display:grid; grid-row:span 2; grid-template-rows:subgrid; align-content:start; }
+ html #faq .faq-topic { display:grid; align-self:start; row-gap:8px; }
  html #faq .faq-topic > h3 { margin:0; }
  html #faq .faq-topic > .faq-list { margin-top:0; }
 }
