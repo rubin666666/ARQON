@@ -6716,3 +6716,39 @@ html #faq .faq-share { padding-bottom:10px; gap:6px 14px; }
  html .hero .hero-copy > .hero-links > .button:first-child { grid-column:auto; }
  html .hero .hero-copy .hero-technical { grid-column:1/-1; margin:0; }
 }
+
+@media screen and (max-width:760px) {
+ /* Keep the unit divider flush with the inside of the input frame. */
+ html .calculator-window .calculator-input-unit { align-self:stretch; margin:0; padding:6px 10px; }
+ .calculator-window .field-feedback:empty { min-height:0; margin-bottom:-8px; }
+ .calculator-window .field-feedback + .engineering-caption { margin-top:0; }
+ .calculator-window .calculator-progress li > button { justify-content:flex-start; padding-inline:6px; }
+ .calculator-window .calculator-progress li > button > span { margin:0; font-variant-numeric:tabular-nums; }
+ .calculator-window .calculator-wizard-footer output { white-space:nowrap; flex:none; }
+ .calculator-window .calculator-wizard-footer .button { min-width:0; text-wrap:balance; }
+ .calculator-window .engineering-result,
+ html .gallery-dialog .gallery-card .model-photo,
+ html #products .product-preview,
+ html #technology .dryer-description-launch,
+ html #calculator .calculator-launch-card {
+   background-repeat:no-repeat; background-origin:border-box; background-size:100% 100%;
+ }
+ .gallery-dialog .gallery-card { scroll-margin-top:12px; }
+ .model-drawer .model-spec-nav { background:var(--surface); }
+ html .about-topic-dialog .dryer-dialog-panel .about-modal-card {
+   padding:14px; border:1px solid var(--border); border-radius:14px; background:var(--surface);
+ }
+ .about-topic-dialog .about-modal-card:has(> .about-card-index[aria-hidden]) {
+   display:grid; grid-template-columns:auto minmax(0,1fr); align-items:center; gap:12px 10px;
+ }
+ .about-topic-dialog .about-modal-card > .about-card-index[aria-hidden],
+ .about-topic-dialog .about-modal-card > h3[data-company-part] { margin:0; }
+ .about-topic-dialog .about-modal-card > h3[data-company-part] ~ p { grid-column:1/-1; margin:0; }
+ .about-topic-dialog .about-modal-network dt { font-size:20px; line-height:1.4; margin-bottom:10px; gap:10px; }
+ .about-topic-dialog .about-modal-network { gap:12px; }
+}
+@media screen and (max-width:359px) {
+ .calculator-window .calculator-progress li > button { padding-inline:4px; gap:3px; overflow-wrap:normal; }
+ .calculator-window .calculator-wizard-footer { gap:6px; padding-inline:10px; }
+ .calculator-window .calculator-wizard-footer .button { padding-inline:8px; font-size:14px; }
+}
