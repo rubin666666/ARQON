@@ -7,10 +7,12 @@ for(const en of [false,true])test(`specification navigation and clean print ${en
  const drawer=page.locator('.model-drawer');
  const nav=drawer.locator('.model-spec-nav');
  await expect(nav.getByRole('button')).toHaveCount(3);
+ expect(await nav.evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1);
  for(const index of [2,0,1]){
   await nav.getByRole('button').nth(index).click();
   const heading=drawer.locator('.model-specification-group h3').nth(index);
   await expect(heading).toBeFocused();
+  await expect(nav.getByRole('button').nth(index)).toHaveAttribute('aria-current','location');
   await expect(heading).toBeInViewport();
   const a=await heading.boundingBox(),b=await nav.boundingBox();
   expect(a!.y).toBeGreaterThanOrEqual(b!.y+b!.height-1);
