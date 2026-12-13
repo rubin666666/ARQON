@@ -6630,3 +6630,77 @@ html .site-footer .footer-nav a svg { flex-shrink:0; width:16px; height:16px; }
  #calculator-result .engineering-primary-metrics dd { margin-top:4px; }
  #calculator-result .engineering-primary-metrics dd small { display:inline; margin:0; }
 }
+
+/* Navigation and reading rhythm */
+.menu-dialog[data-slot="dialog-content"] { gap:12px; padding:18px !important; overscroll-behavior:contain; }
+.menu-dialog [data-slot="dialog-title"] { display:flex; align-items:center; min-height:44px; margin:0; }
+.menu-dialog .menu-calculator { margin:0; min-height:46px; }
+.menu-dialog .menu-links { margin:0; }
+.menu-dialog .menu-links > div > a { min-height:46px; font-size:16px; padding:8px; border-radius:8px; border:0; }
+.menu-dialog .menu-links > div > a[aria-current] { background:color-mix(in srgb,var(--primary) 10%,var(--surface)); color:var(--primary); }
+.menu-dialog .menu-model-picker { margin:0 0 4px; padding-inline:8px; border:0; }
+.menu-dialog .menu-model-picker summary { min-height:44px; padding-block:10px; }
+.menu-dialog .menu-models { grid-template-columns:repeat(3,minmax(0,1fr)); padding:0; gap:6px; border:0; }
+.menu-dialog .menu-models a { justify-content:center; border:1px solid var(--control-border); border-radius:10px; padding:6px; min-height:44px; font-size:14px; }
+.hero .hero-copy .hero-slogan { color:var(--muted); letter-spacing:.045em; }
+.hero .hero-copy h1 em { font-weight:600; }
+.hero .hero-copy .hero-summary { text-wrap:balance; line-height:1.5; }
+.hero .hero-technical summary { color:var(--muted); font-size:14px; min-height:44px; }
+html #faq .faq-list details[open] > summary::after { background:color-mix(in srgb,var(--primary) 12%,var(--surface)); color:var(--primary); }
+html #faq .faq-list details[open] > p {
+ margin:4px 0 8px; padding:14px 18px; border-radius:0 12px 12px 0;
+ border-inline-start:3px solid var(--primary); background:color-mix(in srgb,var(--foreground) 5%,var(--surface));
+ color:var(--foreground); line-height:1.65; text-wrap:pretty;
+}
+html #faq .faq-share { padding-bottom:10px; gap:6px 14px; }
+@media (min-width:761px) and (max-width:1100px) {
+ main > .section { --intro-gap:26px; --content-gap:20px; padding-block:clamp(40px,5vw,54px); }
+ html #calculator .calculator-launch-card { padding:28px; gap:20px; }
+ main > .section > .section-heading { gap:12px; }
+}
+@media (max-width:760px) {
+ html .hero .hero-mobile-art.hero-product-art { margin-block:16px; }
+ .hero .hero-copy > .hero-links { gap:10px; }
+ html #faq .faq-list details[open] > p { padding:12px; }
+}
+@media (orientation:landscape) and (max-height:500px) {
+ html .menu-dialog[data-slot="dialog-content"] {
+   top:8px!important; right:12px!important; max-height:calc(100dvh - 16px)!important;
+   max-width:640px!important; width:calc(100vw - 24px)!important; padding:10px 16px!important;
+   gap:6px; grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);
+ }
+ html .menu-dialog .menu-calculator { width:calc(100% - 52px); margin-right:52px; font-size:14px; padding:6px; }
+ .menu-dialog .menu-links { grid-column:1/-1; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 12px; align-items:start; }
+ .menu-dialog .menu-links > div > a { font-size:14px; }
+ .menu-dialog .menu-links > div:has(.menu-model-picker) { grid-column:2; grid-row:1/span 3; }
+ html .first-screen .hero { padding-block:20px; }
+ html .hero .hero-mobile-art.hero-product-art { margin:0; grid-area:1 / 2 / 4 / 3; align-self:center; }
+ html .hero .hero-product-art img { height:clamp(145px,47dvh,230px); }
+ html .hero .hero-copy h1 { font-size:clamp(32px,5.5vw,44px); }
+ html .hero .hero-copy .hero-summary { margin-block:10px; font-size:17px; }
+ html .model-photo-viewer[data-slot="dialog-content"] {
+   grid-template-columns:minmax(0,1fr) clamp(238px,36vw,360px);
+   grid-template-rows:auto minmax(0,1fr); padding:10px!important; gap:8px 12px;
+ }
+ .model-photo-viewer .photo-heading { grid-column:1/-1; display:flex; align-items:center; gap:12px; }
+ .model-photo-viewer .photo-heading .dialog-back { flex-shrink:0; font-size:13px; }
+ html .model-photo-viewer .photo-heading [data-slot="dialog-title"] { font-size:16px; margin:0; }
+ .model-photo-viewer .photo-footer { display:flex; flex-direction:column; overflow:auto; min-height:0; gap:10px; }
+ .model-photo-viewer .photo-navigation { order:-1; gap:4px; flex-wrap:wrap; }
+ .model-photo-viewer .photo-navigation .button { padding:6px; min-width:44px; }
+ .model-photo-viewer .photo-thumbnails { gap:4px; }
+ .model-photo-viewer .photo-thumbnail { width:48px; height:44px; }
+ .model-photo-viewer .photo-navigation output { font-size:12px; }
+}
+
+@media (max-width:1000px) {
+ html .hero .hero-copy :is(h1,.hero-slogan,.hero-summary) { text-align:center; margin-inline:auto; }
+}
+@media (min-width:520px) and (max-width:1000px) and (max-height:500px) and (orientation:landscape) {
+ html .first-screen .hero .hero-copy { display:grid; grid-template-columns:minmax(0,1.2fr) minmax(0,1fr); gap:8px; width:100%; }
+ html .hero .hero-copy :is(h1,.hero-slogan,.hero-summary) { margin:0; text-align:left; }
+ html .hero .hero-copy > .hero-links { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; grid-column:1/-1; margin-top:8px; }
+ html .hero .hero-copy > .hero-links > .button { grid-column:auto; grid-row:auto; min-width:0; width:auto; font-size:14px; padding:8px; }
+ html .hero .hero-copy > .hero-links > .button:first-child { grid-column:auto; }
+ html .hero .hero-copy .hero-technical { grid-column:1/-1; margin:0; }
+}

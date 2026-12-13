@@ -1,9 +1,9 @@
 'use client';
 /* oxlint-disable jsx-a11y/no-noninteractive-tabindex, jsx-a11y/no-noninteractive-element-interactions -- The image region supports keyboard panning. */
 import {useRef,useState} from 'react';
-import Image from 'next/image';
+import StaticImage from '@/components/static-image';
 
-export function GalleryImage({src,alt,outline,en,onNavigate}:{src:string;alt:string;outline:boolean;en:boolean;onNavigate:(direction:number)=>void}){
+export function GalleryImage({src,srcSet,alt,outline,en,onNavigate}:{src:string;srcSet?:string;alt:string;outline:boolean;en:boolean;onNavigate:(direction:number)=>void}){
  const [scale,setScale]=useState(1);
  const scaleRef=useRef(1);
  const viewport=useRef<HTMLElement>(null);
@@ -31,6 +31,6 @@ export function GalleryImage({src,alt,outline,en,onNavigate}:{src:string;alt:str
  onPointerMove={event=>{const previous=pointers.current.get(event.pointerId);if(!previous)return;pointers.current.set(event.pointerId,{x:event.clientX,y:event.clientY});if(pointers.current.size===2&&pinch.current){const [a,b]=[...pointers.current.values()];if(pinch.current.distance>0)zoom(pinch.current.scale*Math.hypot(a.x-b.x,a.y-b.y)/pinch.current.distance);}else if(scaleRef.current>1){event.currentTarget.scrollLeft+=previous.x-event.clientX;event.currentTarget.scrollTop+=previous.y-event.clientY;}}}
  onPointerUp={event=>{const start=gesture.current;if(pointers.current.size===1&&start&&!start.multiple&&scaleRef.current===1&&event.pointerType==='touch'){const dx=event.clientX-start.x,dy=event.clientY-start.y;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5)onNavigate(dx<0?1:-1);}gesture.current=null;release(event.pointerId);}}
  onPointerCancel={event=>{gesture.current=null;release(event.pointerId);}} onLostPointerCapture={event=>release(event.pointerId)}>
- <div className="gallery-image-canvas" style={{width:`${scale*100}%`,height:`${scale*100}%`}}><Image src={src} alt={alt} width={1024} height={1024} draggable={false} className={outline?'series-outline':undefined}/></div>
+ <div className="gallery-image-canvas" style={{width:`${scale*100}%`,height:`${scale*100}%`}}><StaticImage src={src} srcSet={srcSet} sizes={srcSet?String(scale*100)+"vw":undefined} decoding="async" alt={alt} width={1024} height={1024} draggable={false} className={outline?'series-outline':undefined}/></div>
  </section></div>;
 }
