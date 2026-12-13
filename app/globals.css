@@ -5682,8 +5682,8 @@ html:not(.dark) .photo-thumbnail .series-outline { filter:invert(1); }
 .mobile-section-nav,.technology-stage-nav { display:none; }
 @media(pointer:coarse) and (max-width:1000px) {
  .technology-stage-nav { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; margin:0 0 12px; }
- .technology-stage-nav button { display:flex; align-items:center; justify-content:center; gap:6px; min-height:48px; padding:8px 4px; background:var(--surface); color:var(--foreground); border:1px solid var(--border); border-radius:var(--control-radius); font:inherit; font-size:12px; cursor:pointer; }
- .technology-stage-nav button > span { font-weight:700; color:var(--primary); }
+ .technology-stage-nav button { display:flex; align-items:center; justify-content:flex-start; gap:4px; min-height:48px; padding:8px clamp(5px,calc(5vw - 14.5px),12px); background:var(--surface); color:var(--foreground); border:1px solid var(--border); border-radius:var(--control-radius); font:inherit; font-size:12px; cursor:pointer; }
+ .technology-stage-nav button > span { flex:none; font-variant-numeric:tabular-nums; font-weight:700; color:var(--primary); }
  .technology-stage-nav button[aria-pressed="true"] { border-color:var(--primary); background:color-mix(in srgb,var(--primary) 10%,var(--surface)); }
 }
 @media(max-width:760px) {
@@ -5702,6 +5702,10 @@ html:not(.dark) .photo-thumbnail .series-outline { filter:invert(1); }
  .faq-topic h3 { font-size:18px; }
  .faq-groups { gap:16px; }
  .faq-topic details { padding-inline:12px; }
+}
+@media(pointer:coarse) and (max-width:389px) {
+ .technology-stage-nav { margin-inline:-10px; gap:4px; }
+ .technology-stage-nav button { flex-direction:column; justify-content:center; gap:2px; padding:6px 1px; line-height:1.35; }
 }
 .mobile-section-nav > :is(a,button):focus-visible,.technology-stage-nav button:focus-visible { outline:2px solid var(--primary); outline-offset:2px; }
 @media(max-height:450px) { .mobile-section-nav { display:none!important; } }
@@ -6046,7 +6050,15 @@ html:not(.dark) :is(.about-modal-card,.dryer-description-item,.faq-topic,.galler
  .gallery-dialog .model-choice-help { margin-block:8px 16px; }
 }
 @media(max-width:760px) {
- html .arqon-dialog :is(.about-modal-card,.dryer-description-item) { border:0; border-top:1px solid var(--border); border-radius:0; background:transparent; padding:16px 0; }
+ html .arqon-dialog .dryer-dialog-panel .dryer-description-item {
+   padding:14px; border:1px solid var(--border); border-radius:14px; background:var(--surface);
+ }
+ .dryer-dialog-panel .dryer-description-grid { gap:12px; }
+ .calculator-window fieldset.calc-group {
+   background-image:linear-gradient(125deg,transparent 0%,var(--gradient-warm) 100%);
+   background-origin:border-box; background-size:100% 100%; background-repeat:no-repeat;
+ }
+ html .arqon-dialog .about-modal-card { border:0; border-top:1px solid var(--border); border-radius:0; background:transparent; padding:16px 0; }
  .model-drawer .model-share { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
  .model-drawer .model-share > :is(button,.text-link) { width:100%; padding:8px; border:1px solid var(--border); border-radius:10px; font-size:12px; text-align:center; justify-content:center; }
  .model-drawer .model-share > .field { grid-column:1 / -1; }
