@@ -5,7 +5,13 @@ for(const en of [false,true])test(`large results fit narrow screens ${en?'EN':'U
  await page.getByRole('button',{name:en?'Next':'Далі',exact:true}).click();
  for(const [id,value] of [['dryerPrice','999999999'],['fuelPrice','99'],['electricityPrice','10'],['elevatorTariff','999']]){const field=page.locator('#eng-'+id);const section=field.locator('xpath=ancestor::details[1]');if(await section.count()&&await section.getAttribute('open')===null)await section.locator('summary').first().click();await field.click();await field.fill(value);await page.locator('#eng-'+id).press('Tab');}
  await page.getByRole('button',{name:en?'Results':'Результат',exact:true}).click();
- const overflow=await page.locator('#calculator-result dd').evaluateAll(nodes=>nodes.filter(n=>n.getClientRects().length&&n.scrollWidth>n.clientWidth+2).map(n=>({text:n.textContent,width:n.clientWidth,scroll:n.scrollWidth})));
+ const costs=page.locator('.seasonal-costs');
+ await expect(costs.locator('strong')).toHaveCount(2);
+ await expect(costs.locator('strong').last()).toContainText(en?'UAH':'грн');
+ const bars=await costs.locator('.cost-track > span').evaluateAll(items=>items.map(n=>n.getBoundingClientRect().width));
+ expect(bars[0]).toBeGreaterThan(0);
+ expect(bars[1]).toBeGreaterThan(bars[0]);
+ const overflow=await page.locator('#calculator-result dd, .seasonal-costs, .seasonal-costs strong').evaluateAll(nodes=>nodes.filter(n=>n.getClientRects().length&&n.scrollWidth>n.clientWidth+2).map(n=>({text:n.textContent,width:n.clientWidth,scroll:n.scrollWidth})));
  expect(overflow).toEqual([]);
 });
 

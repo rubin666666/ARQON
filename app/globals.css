@@ -6793,3 +6793,47 @@ html #faq .faq-share { padding-bottom:10px; gap:6px 14px; }
  html .calculator-window[data-input-viewport] .calculator-window-heading,
  html .calculator-window[data-input-viewport] .calculator-wizard-footer { padding-block:1px; }
 }
+
+/* Shared disclosure hints and seasonal cost comparison. */
+:is(.calculator-window,.model-comparison-dialog) .calculator-help > summary {
+ display:list-item; padding:10px 0; min-height:44px; font-size:15px; font-weight:600; line-height:1.55;
+}
+:is(.calculator-window,.model-comparison-dialog) .calculator-help > summary::marker { color:var(--primary); }
+:is(.calculator-window,.model-comparison-dialog) .calculator-help[open] > p {
+ padding:12px 14px; margin:4px 0 12px; border-inline-start:3px solid var(--primary);
+ border-radius:0 10px 10px 0; background:color-mix(in srgb,var(--foreground) 5%,var(--surface));
+ color:var(--foreground); font-size:14px; line-height:1.6;
+}
+.calculator-window .field .engineering-caption { font-size:14px; line-height:1.5; color:var(--muted); }
+#calculator-result .seasonal-costs { margin:20px 0; min-width:0; }
+.seasonal-costs figcaption { font-size:17px; font-weight:600; line-height:1.45; }
+.seasonal-costs > div { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:4px 16px; margin-top:14px; }
+.seasonal-costs strong { font-variant-numeric:tabular-nums; font-weight:600; overflow-wrap:anywhere; }
+.seasonal-costs .cost-track { flex:0 0 100%; height:8px; border-radius:8px; background:color-mix(in srgb,var(--foreground) 10%,transparent); overflow:hidden; }
+.cost-track > span { display:block; height:100%; background:var(--primary); border-radius:inherit; }
+.seasonal-costs > div + div .cost-track > span { background:var(--muted); }
+.faq-index { display:flex; justify-content:center; flex-wrap:wrap; gap:8px; margin:20px auto 0; }
+.faq-index a,html .site-footer .footer-top { border-radius:12px; border:1px solid var(--control-border); background:var(--surface); color:var(--foreground); }
+.faq-index a { display:flex; align-items:center; min-height:44px; padding:8px 14px; text-align:center; justify-content:center; font-size:15px; font-weight:500; }
+#faq .faq-topic > h3 { scroll-margin-top:20px; }
+#faq .faq-topic > h3:target { color:var(--primary); }
+.faq-index a:focus-visible,html .site-footer .footer-top:focus-visible { outline:2px solid var(--primary); outline-offset:3px; }
+html .site-footer .footer-top { display:grid; place-items:center; width:46px; height:46px; font-size:24px; }
+html .site-footer .footer-nav a { font-size:15px; font-weight:500; }
+html .site-footer .footer-nav a svg { color:var(--primary); }
+@media (hover:hover) {
+ .faq-index a:hover,html .site-footer .footer-top:hover { border-color:var(--primary); color:var(--primary); }
+}
+@media(max-width:760px) {
+ .faq-index { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); }
+ .faq-index a { padding:8px 4px; font-size:14px; }
+ .faq-index a:last-child:nth-child(odd) { grid-column:1/-1; }
+ html .site-footer .footer-main .footer-nav { display:grid; grid-template-columns:1fr; gap:0; }
+ html .site-footer .footer-nav a { justify-content:space-between; padding-block:10px; border-bottom:1px solid var(--border); }
+ html .site-footer .footer-meta { margin-top:12px; padding-top:8px; border:0; }
+ #calculator-result .engineering-outcomes dd { overflow-wrap:anywhere; font-variant-numeric:tabular-nums; }
+}
+@media(max-width:480px) {
+ .seasonal-costs > div { display:grid; grid-template-columns:minmax(0,1fr); }
+ .seasonal-costs strong { font-size:16px; line-height:1.5; }
+}

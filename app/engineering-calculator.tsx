@@ -288,6 +288,11 @@ export function Calculator({ en, model, onModelChange, open, onOpenChange, onBro
   function checkbox(key: 'serviceEnabled' | 'delayedSale', label: string) {
     return <label className="engineering-toggle"><input type="checkbox" checked={draft[key]} onChange={e=>set(key,e.target.checked)}/><span>{label}</span></label>;
   }
+  const seasonalCosts=result.ownSystemCost!=null && result.elevatorCost!=null
+    ? [{label:t('Власна сушарка','Own dryer'),amount:result.ownSystemCost},
+       {label:t('Елеватор','Elevator'),amount:result.elevatorCost}]
+    : [];
+  const peakCost=Math.max(0,...seasonalCosts.map(item=>item.amount));
   const metric = (label: string, value: number | null | undefined, unit: string, explanation?:string) => <div data-value-state={value == null ? "missing" : value < 0 ? "negative" : "available"}><dt>{label}</dt><dd>{unit===t('сезонів','seasons')?formatPayback(value,en):format(value)} <small>{unit}</small>{value==null&&<span className="metric-state">{t("Недостатньо даних","Insufficient data")}</span>}{explanation&&(value==null?<details className="missing-metric-help"><summary>{t("Пояснення","Explanation")}</summary><span className="metric-explanation">{explanation}</span></details>:<span className="metric-explanation">{explanation}</span>)}</dd></div>;
   const financialMetric=(label:string,value:number|null|undefined,unit:string)=>value==null?null:metric(label,value,unit);
   function chooseModel(id:string) { if(id===model)return; setEditKey(null);rememberEdit('model',true); setHasSavedScenario(true); setEditing(null); onModelChange(id); }
@@ -405,6 +410,13 @@ export function Calculator({ en, model, onModelChange, open, onOpenChange, onBro
           </dl>
           {result.status==='partial'&&<details className="calculator-help result-available"><summary>{t("Що вже розраховано","What is already calculated")}</summary><p className="calculator-step-guide">{t('Уже доступно: ','Already available: ')}{[result.own?t('баланс зерна','grain balance'):null,result.own?.hours!=null?t('час сушіння','drying time'):null,result.own?.perTonne!=null?t('собівартість сушіння','drying cost'):null,result.savings!=null?t('порівняння з елеватором','comparison with an elevator'):null].filter(Boolean).join(' · ')}. {t('Для решти показників дивіться перелік нижче.','For the remaining results, see the list below.')}</p></details>}
 
+          {seasonalCosts.length>0 && <figure className="seasonal-costs">
+            <figcaption>{t('Витрати за сезон на власне зерно','Seasonal costs for your own grain')}</figcaption>
+            {seasonalCosts.map(({label,amount})=><div key={label}>
+              <span>{label}</span><strong>{format(amount)} {t('грн','UAH')}</strong>
+              <span className="cost-track" aria-hidden="true"><span style={{width:(peakCost>0?100*amount/peakCost:0)+'%'}}/></span>
+            </div>)}
+          </figure>}
           <dl className="engineering-metrics engineering-outcomes">
           {metric(t('Собівартість сушіння','Drying cost'),result.own?.perTonne,t('грн/т','UAH/t'),t('Витрати на сушіння однієї тонни вхідного зерна за введених умов.','Drying cost for one tonne of incoming grain under your entered conditions.'))}
           {metric(t('Економія за сезон','Seasonal savings'),result.savings,t('грн/сезон','UAH/season'),t('Різниця між витратами на елеватор і власну систему для вашого обсягу. Від’ємне значення означає, що власна система дорожча.','The difference between elevator and own-system costs for your volume. A negative value means the own system costs more.'))}
