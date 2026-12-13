@@ -6837,3 +6837,39 @@ html .site-footer .footer-nav a svg { color:var(--primary); }
  .seasonal-costs > div { display:grid; grid-template-columns:minmax(0,1fr); }
  .seasonal-costs strong { font-size:16px; line-height:1.5; }
 }
+
+/* Keep the product name, useful capacity and next action prominent. */
+html .hero .hero-copy .hero-slogan { margin-bottom:12px; font-weight:500; }
+html .hero .hero-copy h1 em { letter-spacing:-.025em; }
+html #products .product-preview { background:var(--surface); box-shadow:none; }
+html #products .product-preview .capacity-bar { width:100%; margin:6px 0 4px; height:5px; }
+html #products .product-preview .capacity-bar > span { background:var(--primary); }
+html #products .product-preview:is(:hover,:focus-visible) { border-color:var(--primary); }
+.description-entry-art { display:none; }
+.pdf-reading-tip { display:none; }
+.scenario-values { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+.scenario-values > span { display:flex; align-items:baseline; gap:6px; overflow-wrap:anywhere; min-width:0; font-variant-numeric:tabular-nums; }
+.scenario-key {
+ display:inline-grid; place-items:center; width:22px; height:22px; flex:none; border-radius:6px;
+ color:var(--scenario-a); background:color-mix(in srgb,currentColor 10%,var(--surface)); font-size:13px; font-weight:600;
+}
+[data-scenario="b"] > .scenario-key { color:var(--scenario-b); }
+.scenario-table .scenario-key { display:none; }
+.scenario-table tbody tr[data-different="true"] th { color:var(--foreground); font-weight:600; }
+.scenario-table thead [data-scenario="a"] .scenario-label { color:var(--scenario-a); }
+.scenario-table thead [data-scenario="b"] .scenario-label { color:var(--scenario-b); }
+@media (max-width:760px) {
+ .pdf-preview-summary .pdf-reading-tip { display:block; color:var(--muted); font-size:14px; line-height:1.5; }
+ .scenario-table td .scenario-key { display:grid; margin-bottom:6px; }
+ .scenario-table thead th[data-scenario] { width:auto; min-width:0; }
+ .scenario-table tbody td { min-width:0; }
+ .scenario-table tbody th:first-child { font-size:14px; }
+ .scenario-values > span { flex-direction:column; }
+ .scenario-table-wrap { background:var(--surface); }
+}
+@media (max-width:760px) and (orientation:portrait) {
+ html .first-screen > .hero { padding-top:20px; }
+ html .hero .hero-copy .hero-summary { margin:12px auto 4px; max-width:34ch; }
+ html .hero .hero-mobile-art.hero-product-art { margin-block:8px 16px; }
+ html .hero .hero-product-art img { height:clamp(160px,min(61vw,28svh),300px); }
+}

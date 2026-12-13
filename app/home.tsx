@@ -2,6 +2,7 @@
 import { ModelExplorer, ModelDetails } from './model-explorer';
 import { useState, useEffect } from 'react';
 import Image from 'next/image';
+import {CapacityBar} from './model-pair-comparison';
 import StaticImage from '@/components/static-image';
 import { EnquiryForm } from './enquiry-form';
 import { Calculator } from './engineering-calculator';
@@ -253,7 +254,7 @@ export default function Home({
         <ProductBenefits en={en} />
         <section id="products" className="section">
           <div className="gallery-launch-panel">
-            <StaticImage src={asset('/images/sahara-context-v2.webp')} srcSet={`${asset('/images/sahara-context-mobile.webp')} 768w, ${asset('/images/sahara-context-v2.webp')} 1536w`} sizes="(max-width: 760px) 100vw, 90vw" decoding="async" alt={t('Сушарка SAHARA поруч із зерновим комплексом','SAHARA dryer alongside a grain facility')} width={1536} height={864} className="gallery-launch-image" loading="lazy" />
+            <StaticImage src={asset('/images/sahara-context-v2.webp')} srcSet={`${asset('/images/sahara-context-mobile.webp')} 768w, ${asset('/images/sahara-context-v2.webp')} 1536w`} sizes="90vw" decoding="async" alt={t('Сушарка SAHARA поруч із зерновим комплексом','SAHARA dryer alongside a grain facility')} width={1536} height={864} className="gallery-launch-image" loading="lazy" />
             <div className="gallery-launch-copy">
               <span className="eyebrow">{t('Серія SAHARA','SAHARA series')}</span>
               <h2>{t('Оберіть сушарку для свого сезону','Choose the dryer for your season')}</h2>
@@ -262,7 +263,7 @@ export default function Home({
               <a className="text-link" href="#calculator" aria-haspopup="dialog" onClick={event=>{event.currentTarget.focus();setCalculatorOpen(true);}}>{t('Відкрити калькулятор','Open calculator')}<ArrowUpRight size={18}/></a>
             </div>
           </div>
-          <p className="model-comparison-context">{t('Порівняйте продуктивність за однакових умов: ','Compare capacity under the same conditions: ')}{localText(site.models[0].specifications[0].label,en)}. {t('т/год — кількість висушеного зерна за годину.','t/h means the amount of dried grain per hour.')}</p><div className="product-previews">{site.models.map(m=><button key={m.id} type="button" className="product-preview" aria-label={t('Відкрити галерею продуктів: ','Open product gallery: ')+m.name} aria-expanded={galleryOpen} aria-controls="model-gallery" onClick={event=>{event.currentTarget.focus();setGalleryModel(m.id);setGalleryOpen(true);}}><Image src={asset('/sahara-preview.webp')} width={240} height={240} alt={`${m.name} — ${t('технічна ілюстрація серії','technical series illustration')}`} loading="lazy"/><span className="preview-copy"><strong>{m.name}</strong><span className="preview-capacity"><b>{localText(m.specifications[0].value,en).split(' ')[0]}</b> {localText(m.specifications[0].value,en).split(' ').slice(1).join(' ')}</span><span className="preview-action">{t('Переглянути модель','View model')}</span></span><ArrowUpRight size={18}/></button>)}</div>
+          <p className="model-comparison-context">{t('Порівняйте продуктивність за однакових умов: ','Compare capacity under the same conditions: ')}{localText(site.models[0].specifications[0].label,en)}. {t('т/год — кількість висушеного зерна за годину.','t/h means the amount of dried grain per hour.')}</p><div className="product-previews">{site.models.map(m=><button key={m.id} type="button" className="product-preview" aria-label={t('Відкрити галерею продуктів: ','Open product gallery: ')+m.name} aria-expanded={galleryOpen} aria-controls="model-gallery" onClick={event=>{event.currentTarget.focus();setGalleryModel(m.id);setGalleryOpen(true);}}><Image src={asset('/sahara-preview.webp')} width={240} height={240} alt={`${m.name} — ${t('технічна ілюстрація серії','technical series illustration')}`} loading="lazy"/><span className="preview-copy"><strong>{m.name}</strong><span className="preview-capacity"><b>{localText(m.specifications[0].value,en).split(' ')[0]}</b> {localText(m.specifications[0].value,en).split(' ').slice(1).join(' ')}<CapacityBar models={site.models} model={m} row={m.specifications[0].id}/></span><span className="preview-action">{t('Переглянути модель','View model')}</span></span><ArrowUpRight size={18}/></button>)}</div>
         </section>
         <Technology en={en} />
         <ModelDetails en={en} id={detailModel} onClose={()=>setDetailModel(null)} onCalculate={calculateModel} />
@@ -294,8 +295,8 @@ export default function Home({
         <div className="footer-main">
           <section className="footer-identity" aria-label="ARQON">
             <a className="brand footer-logo" href="#main">
-              <Image src={asset('/arqon-logo-600.webp')} width={600} height={247} alt="ARQON Engineering & Innovation" />
-              <Image className="brand-light-letters" src={asset('/arqon-logo-600.webp')} width={600} height={247} alt="" aria-hidden="true" />
+              <Image loading="lazy" src={asset('/arqon-logo-600.webp')} width={600} height={247} alt="ARQON Engineering & Innovation" />
+              <Image loading="lazy" className="brand-light-letters" src={asset('/arqon-logo-600.webp')} width={600} height={247} alt="" aria-hidden="true" />
             </a>
           </section>
           <nav className="footer-nav" aria-labelledby="footer-nav-title">
