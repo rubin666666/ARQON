@@ -45,3 +45,37 @@ test('desktop keeps menu models and calculator guidance expanded',async({page})=
  await expect(page.locator('.calculator-instructions > summary')).toBeHidden();
 });
 
+
+test('enlarged calculator text and keyboard leave the focused field visible',async({page,isMobile})=>{
+ test.skip(!isMobile,'Mobile viewport');
+ await page.setViewportSize({width:320,height:568});
+ await page.goto('./');
+ await page.locator('#calculator-launch').click();
+ const input=page.locator('#eng-dailyHours');
+ await input.focus();
+ await page.locator('.calculator-window :is(button,label,input,output,[data-slot=dialog-title])').evaluateAll(nodes=>{
+  const sizes=nodes.map(n=>parseFloat(getComputedStyle(n).fontSize));
+  nodes.forEach((n,i)=>(n as HTMLElement).style.setProperty('font-size',sizes[i]*1.3+'px','important'));
+ });
+ const resize=async(height:number)=>page.evaluate(h=>{
+  const viewport=window.visualViewport!;
+  Object.defineProperty(viewport,'height',{configurable:true,value:h});
+  viewport.dispatchEvent(new Event('resize'));
+ },height);
+ for(const [width,height,visible] of [[320,568,270],[844,390,200]]){
+  await page.setViewportSize({width,height});
+  await resize(visible);
+  await expect.poll(async()=>input.evaluate((el,h)=>{
+   const rect=el.getBoundingClientRect();
+   const area=document.querySelector('.calculator-window-body')!.getBoundingClientRect();
+   const footer=document.querySelector('.calculator-wizard-footer')!.getBoundingClientRect();
+   const label=document.querySelector('label[for="eng-dailyHours"]')!.getBoundingClientRect();
+   return label.top>=area.top-1 && rect.bottom<=area.bottom+1 && footer.bottom<=h+1;
+  },visible)).toBe(true);
+ }
+ await page.setViewportSize({width:320,height:568});
+ await resize(568);
+ await expect(page.locator('.calculator-progress')).toBeVisible();
+ await expect(page.locator('.calculator-context')).toBeVisible();
+ await expect(input).toBeFocused();
+});

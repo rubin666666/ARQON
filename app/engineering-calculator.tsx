@@ -102,24 +102,42 @@ export function Calculator({ en, model, onModelChange, open, onOpenChange, onBro
         if(!dialog)return;
         dialog.style.setProperty('--calc-viewport-height',`${viewport.height}px`);
         dialog.style.setProperty('--calc-viewport-top',`${viewport.offsetTop}px`);
+        // Soft keyboards can shrink the visual viewport without affecting media queries.
+        const short=viewport.height<=520 && viewport.scale===1;
+        dialog.toggleAttribute('data-short-viewport',short);
+        dialog.toggleAttribute('data-input-viewport',short && viewport.height<=410 && window.innerHeight-viewport.height>80);
         const field=document.activeElement;
         const body=dialog.querySelector<HTMLElement>('.calculator-window-body');
         if(!(field instanceof HTMLInputElement)||!dialog.contains(field)||!body)return;
         const rect=field.getBoundingClientRect(),area=body.getBoundingClientRect();
-        const top=Math.max(area.top,viewport.offsetTop)+12;
-        const bottom=Math.min(area.bottom,viewport.offsetTop+viewport.height)-12;
+        const inset=area.height<110?4:12;
+        const top=Math.max(area.top,viewport.offsetTop)+inset;
+        const bottom=Math.min(area.bottom,viewport.offsetTop+viewport.height)-inset;
         // Move only the obscured field, without recentering visible inputs.
         if(rect.bottom>bottom)body.scrollTop+=rect.bottom-bottom;
         else if(rect.top<top)body.scrollTop-=top-rect.top;
+        if(short){
+          const labelTop=field.labels?.[0]?.getBoundingClientRect().top;
+          if(labelTop!=null && labelTop<top && field.getBoundingClientRect().bottom-labelTop<=bottom-top)
+            body.scrollTop-=top-labelTop;
+        }
       });
     };
-    viewport.addEventListener('resize',update);
+    // Mobile browsers may pan the focused input after the first viewport event.
+    let settle=0;
+    const resize=()=>{
+      update();
+      window.clearTimeout(settle);
+      if(viewport.height<=520)settle=window.setTimeout(update,200);
+    };
+    viewport.addEventListener('resize',resize);
     viewport.addEventListener('scroll',update);
     document.addEventListener('focusin',update);
     update();
     return ()=>{
       cancelAnimationFrame(frame);
-      viewport.removeEventListener('resize',update);
+      window.clearTimeout(settle);
+      viewport.removeEventListener('resize',resize);
       viewport.removeEventListener('scroll',update);
       document.removeEventListener('focusin',update);
     };
@@ -313,7 +331,7 @@ export function Calculator({ en, model, onModelChange, open, onOpenChange, onBro
   }
   return <section id="calculator" className="section calculator-launcher">
     <div className="calculator-launch-card"><div><p className="eyebrow">{t('Калькулятор ефективності','Efficiency calculator')}</p><h2>{t('Порахуйте свій сезон','Calculate your season')}</h2><ul className="calculator-value-list">{[t('Час сушіння','Drying time'),t('Витрати на сушіння','Drying costs'),t('Порівняння з елеватором','Elevator comparison')].map(label=><li key={label}><Check size={18} aria-hidden="true"/>{label}</li>)}</ul><p className="calculator-payback-note">{t('Окупність — після введення ціни сушарки та потрібних витрат.','Payback — after entering the dryer price and required costs.')}</p><details className="calculator-entry-details"><summary>{t('Що потрібно для розрахунку','What you need to calculate')}</summary><p className="calculator-entry-guide">{t('Потрібні: модель, культура, обсяг зерна й робочий графік. Ціни можна додати пізніше. Результат: час сушіння, витрати та порівняння з елеватором; за достатніх даних — окупність. Результат можна зберегти у PDF.','You need: a model, crop, grain volume and operating schedule. Prices can be added later. Results show drying time, costs and comparison with an elevator; payback appears when enough data is available. You can save the result as a PDF.')}</p></details></div><button type="button" id="calculator-launch" className="button" onClick={event=>{event.currentTarget.focus();onOpenChange(true);}} aria-haspopup="dialog"><CalculatorIcon size={20}/>{hasSavedScenario?t('Продовжити мій розрахунок','Continue my calculation'):t('Відкрити калькулятор','Open calculator')}<ArrowUpRight size={18}/></button></div>
-    <Dialog open={open} onOpenChangeComplete={value=>{if(value){const body=document.querySelector('.calculator-window-body');if(body)body.scrollTop=savedScroll.current;}}} onOpenChange={value=>{if(!value){cancelPdf();setFocusTarget(null);setLeadInput(null);setPdfOpen(false);setClientName('');setClientContact('');}onOpenChange(value);}}><DialogContent className="engineering-calculator calculator-window calculator-wizard" showCloseButton={false}>
+    <Dialog open={open} onOpenChangeComplete={value=>{if(value){const body=document.querySelector('.calculator-window-body');if(body && !body.contains(document.activeElement))body.scrollTop=savedScroll.current;}}} onOpenChange={value=>{if(!value){cancelPdf();setFocusTarget(null);setLeadInput(null);setPdfOpen(false);setClientName('');setClientContact('');}onOpenChange(value);}}><DialogContent className="engineering-calculator calculator-window calculator-wizard" showCloseButton={false}>
       <div className="calculator-window-heading"><div><DialogTitle>{t('Калькулятор ефективності','Efficiency calculator')}</DialogTitle><DialogDescription>{t('Заповніть параметри — доступні результати оновлюються одразу.','Enter your parameters — available results update immediately.')}</DialogDescription></div><DialogClose className="modal-close" aria-label={t('Закрити калькулятор','Close calculator')}/></div>
       <ol className="calculator-progress" aria-label={t('Кроки калькулятора','Calculator steps')}>{[t('Зерно та модель','Grain and model'),t('Ціни й витрати','Prices and costs'),t('Результат','Results')].map((label,index)=><li key={label} data-complete={index<mobileStep} aria-current={mobileStep===index?'step':undefined}><button type="button" aria-current={mobileStep===index?'step':undefined} onClick={()=>{if(index===mobileStep)return;if(index===2)viewResults();else if(index===0||!revealError('#calculator-inputs [data-step="0"]'))goToStep(index);}}><span>{index<mobileStep?<Check size={16} aria-label={t('Пройдено','Completed')}/>:index+1}</span>{label}</button></li>)}</ol>
       <div className="calculator-context" aria-label={t('Обрані умови','Selected conditions')}><strong>{selected?.name}</strong><span>{data.crops.find(c=>c.id===draft.cropId)?.[en?'en':'uk']}</span><span>{format(input.volume)} {t('т','t')}</span><span>{draft.initialMoisture}% → {draft.finalMoisture}%</span></div>
