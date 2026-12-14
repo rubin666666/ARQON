@@ -21,6 +21,7 @@ test('model capacity scale and scenario columns stay aligned at narrow widths',a
  await click('Next');
  await click('Results');
  const row=page.locator('.scenario-table tbody tr[data-different="true"]').first();
+ await expect(page.locator('.scenario-table .scenario-delta').first()).toHaveText(/B vs A [−+].+ h$/);
  await expect(row.locator('td[data-scenario=a] .scenario-key')).toHaveText('A');
  await expect(row.locator('td[data-scenario=b] .scenario-key')).toHaveText('B');
  await expect(page.locator('.scenario-values')).toContainText('2,345');

@@ -20,9 +20,9 @@ import {
 } from '@/components/ui/dialog';
 import { site, asset, localText, hasContacts, canSubmit } from '@/lib/site';
 import dryerDescription from '@/config/dryer-description.json';
-import {FaqItem} from './faq-item';
+import {FaqItem,type CalculatorTarget} from './faq-item';
 import { EnquiryForm } from './enquiry-form';
-export function ContentSections({ en }: { en: boolean }) {
+export function ContentSections({ en,onCalculate }: { en: boolean; onCalculate:(target:CalculatorTarget)=>void }) {
   const t = (a: string, b: string) => (en ? b : a);
   const faqTopics=[{id:'choosing',uk:'Вибір сушарки',en:'Choosing a dryer',questions:[
  {question:{uk:'Які культури наведені в характеристиках?',en:'Which crops are listed in the specifications?'},answer:{uk:'У характеристиках наведені режими сушіння для культур: '+site.models[0].specifications.slice(0,3).map(s=>s.label.uk.split(':')[0]).join(', ')+'. Для кожної культури вказані початкова й кінцева вологість та температура повітря.',en:'The specifications list drying conditions for: '+site.models[0].specifications.slice(0,3).map(s=>s.label.en.split(':')[0]).join(', ')+'. Each crop includes incoming and final moisture and air temperature.'}},
@@ -127,7 +127,7 @@ export function ContentSections({ en }: { en: boolean }) {
           <div className="faq-groups">
             {faqTopics.map(group=>{
               const questions=group.questions;
-              return <section className="faq-topic" key={group.id} aria-labelledby={'faq-topic-'+group.id}><h3 tabIndex={-1} id={'faq-topic-'+group.id}>{en?group.en:group.uk}</h3><div className="faq-list">{questions.map(f=><FaqItem key={f.question.en} question={f.question} answer={f.answer} en={en}/>)}</div></section>;
+              return <section className="faq-topic" key={group.id} aria-labelledby={'faq-topic-'+group.id}><h3 tabIndex={-1} id={'faq-topic-'+group.id}>{en?group.en:group.uk}</h3><div className="faq-list">{questions.map(f=><FaqItem onCalculate={onCalculate} key={f.question.en} question={f.question} answer={f.answer} en={en}/>)}</div></section>;
             })}
           </div>
         </section>

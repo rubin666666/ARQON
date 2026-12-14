@@ -4922,6 +4922,7 @@ html:not(.dark) :is(.calculator-launch-card, .dryer-description-launch, .enginee
 .scenario-table thead p { margin: 8px 0; font-size: 13px; line-height: 1.6; }
 .scenario-table tbody th { color: var(--muted); font-size: 13px; line-height: 1.6; font-weight: 400; }
 .scenario-table td { font-size: 20px; line-height: 1.4; font-weight: 600; font-variant-numeric: tabular-nums; }
+.scenario-table .scenario-delta { display:block; margin-top:5px; color:var(--scenario-b); font-size:14px; line-height:1.45; font-weight:600; font-variant-numeric:tabular-nums; }
 .scenario-table tr[data-different="true"] td { background: color-mix(in srgb, var(--scenario-a) 7%, var(--surface)); }
 .scenario-table tr[data-different="true"] td[data-scenario="b"] { background: color-mix(in srgb, var(--scenario-b) 9%, var(--surface)); box-shadow: inset 3px 0 var(--scenario-b); }
 .scenario-table tbody tr:last-child > * { border-bottom: 0; }

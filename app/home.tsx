@@ -5,6 +5,7 @@ import Image from 'next/image';
 import {CapacityBar} from './model-pair-comparison';
 import StaticImage from '@/components/static-image';
 import { EnquiryForm } from './enquiry-form';
+import type {CalculatorTarget} from './faq-item';
 import { Calculator } from './engineering-calculator';
 import { CompactDisclosure } from './compact-disclosure';
 import { About } from './about';
@@ -50,6 +51,7 @@ export default function Home({
     [menu, M] = useState(false),
     [modal, O] = useState(''),
     [selectedModel, setSelectedModel] = useState(site.models[0].id),
+    [faqTarget,setFaqTarget]=useState<CalculatorTarget|null>(null),
     [calculatorOpen, setCalculatorOpen] = useState(false),
     [galleryOpen, setGalleryOpen] = useState(false),
     [galleryFromCalculator,setGalleryFromCalculator] = useState(false),
@@ -267,7 +269,7 @@ export default function Home({
         </section>
         <Technology en={en} />
         <ModelDetails en={en} id={detailModel} onClose={()=>setDetailModel(null)} onCalculate={calculateModel} />
-        <Calculator en={en} onBrowseModels={()=>{setGalleryFromCalculator(true);setCalculatorOpen(false);setGalleryModel(null);setGalleryOpen(true);}} model={selectedModel} onModelChange={setSelectedModel} open={calculatorOpen} onOpenChange={setCalculatorOpen} />
+        <Calculator en={en} faqTarget={faqTarget} clearTarget={()=>setFaqTarget(null)} onBrowseModels={()=>{setGalleryFromCalculator(true);setCalculatorOpen(false);setGalleryModel(null);setGalleryOpen(true);}} model={selectedModel} onModelChange={setSelectedModel} open={calculatorOpen} onOpenChange={setCalculatorOpen} />
         <About en={en} />
         {site.equipmentPublished && <section id="equipment" className="section">
           <p className="eyebrow">{t('Додаткове обладнання', 'Optional equipment')}</p>
@@ -289,7 +291,7 @@ export default function Home({
             ))}
           </div>
         </section>}
-        <ContentSections en={en} />
+        <ContentSections en={en} onCalculate={target=>{setFaqTarget(target);setCalculatorOpen(true);}} />
       </main>
       <footer className="site-footer">
         <div className="footer-main">
