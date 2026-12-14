@@ -6844,7 +6844,7 @@ html .site-footer .footer-nav a svg { color:var(--primary); }
  #calculator-result .engineering-outcomes dd { overflow-wrap:anywhere; font-variant-numeric:tabular-nums; }
 }
 @media(max-width:480px) {
- .seasonal-costs > div { display:grid; grid-template-columns:minmax(0,1fr); }
+ .seasonal-costs > div { gap:4px 8px; }
  .seasonal-costs strong { font-size:16px; line-height:1.5; }
 }
 
@@ -6969,4 +6969,51 @@ html .model-photo-viewer[data-slot="dialog-content"][data-expanded="true"] {
 @media screen and (max-width:760px) and (min-height:560px) {
  html [data-slot="dialog-content"] :is(.model-dialog-header,.dryer-dialog-heading,.calculator-window-heading) [data-slot="dialog-description"] { font-size:14px; }
  html .calculator-window:not([data-short-viewport]) .calculator-window-heading { padding:12px 12px 12px 16px; }
+}
+
+@media screen {
+ /* Keep anchor destinations below the visible portion of the sticky header. */
+ html { scroll-padding-top:76px; }
+ #main { scroll-margin-top:16px; }
+ html header { top:-16px; padding-top:calc(16px * var(--header-progress,0)); }
+ html header .brand { transform:scale(calc(1 - .2 * var(--header-progress,0))); transform-origin:left center; }
+ html .faq-topic details[id] { scroll-margin-top:12px; }
+ .model-drawer .model-spec-nav { background:var(--surface); }
+ .model-drawer .model-dialog-scroll > .model-photo {
+   display:flex; align-items:center; gap:12px; padding:0 46px 0 0; max-width:none;
+ }
+ .model-drawer .model-dialog-scroll > .model-photo img { width:32%; height:clamp(70px,11dvh,112px); aspect-ratio:auto; object-fit:contain; }
+ .model-drawer .model-photo .model-photo-caption { padding:0; line-height:1.45; font-size:13px; }
+ .model-drawer .model-photo .model-photo-hint { right:0; bottom:calc(50% - 20px); }
+ .model-drawer .model-share { margin-block:8px; }
+ .model-drawer .model-specification-group .model-specs > div { padding:10px 12px; align-items:baseline; border-radius:6px; }
+ .model-drawer .model-specification-group .model-specs dd { font-variant-numeric:tabular-nums; color:var(--foreground); }
+ .model-drawer .model-specification-group h3 { text-wrap:balance; border-bottom:0; padding-bottom:0; }
+ #calculator-result .season-heading { display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 12px; margin-bottom:14px; }
+ #calculator-result .season-heading > :is(h3,p) { margin:0; }
+ #calculator-result .season-heading .engineering-status { margin-inline-start:auto; }
+ #calculator-result .season-overview { display:grid; gap:16px; margin-bottom:16px; }
+ #calculator-result .season-overview > :is(dl,figure) { margin:0; min-width:0; }
+ #calculator-result .engineering-primary-metrics { padding:14px; align-content:center; }
+ #calculator-result .engineering-primary-metrics dd { overflow-wrap:anywhere; font-variant-numeric:tabular-nums; }
+ #calculator-result .seasonal-costs > div { margin-top:8px; }
+ #calculator-result .seasonal-difference { margin-top:12px; padding:10px 12px; }
+ #calculator-result .seasonal-difference b { line-height:1.25; }
+}
+@media screen and (min-width:761px) {
+ #calculator-result .engineering-outcomes dt { min-height:2.8em; }
+ #calculator-result .season-overview:has(.seasonal-costs) { grid-template-columns:minmax(0,1fr) minmax(0,1.23fr); align-items:stretch; gap:20px; }
+ .model-drawer .model-dialog-scroll { padding-block:12px; }
+ .model-drawer .model-specification-group .model-specs > div { grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); column-gap:14px; }
+}
+@media screen and (max-width:760px) {
+ html { scroll-padding-top:72px; }
+ #calculator-result .season-heading .engineering-status { flex-basis:100%; margin-inline:0; }
+}
+@media screen and (min-width:761px) and (max-height:820px) {
+ html .calculator-window .calculator-window-heading { padding-block:10px; }
+ html .calculator-window .calculator-progress { padding-block:6px; }
+ html .calculator-window .calculator-context { padding-block:6px; }
+ .model-drawer .model-dialog-header { padding-block:10px; }
+ .model-drawer .model-dialog-header .dialog-back { min-height:44px; }
 }

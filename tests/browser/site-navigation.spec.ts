@@ -94,3 +94,22 @@ for(const theme of ['light','dark'] as const) {
     expect(clipped).toEqual([]);
   });
 }
+
+test('compact header tracks sections and returns to its full height',async({page})=>{
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.goto('en/');
+  const header=page.locator('header').first();
+  const bottom=()=>header.evaluate(el=>el.getBoundingClientRect().bottom);
+  const initial=await bottom();
+  await page.locator('.hero a[href="#technology"]').click();
+  await expect.poll(bottom).toBeLessThan(initial);
+  const nav=header.locator('.desktop-nav');
+  await expect(nav.locator('a[href="#technology"]')).toHaveAttribute('aria-current','location');
+  await page.locator('#faq').evaluate(el=>el.scrollIntoView({block:'start'}));
+  await expect(nav.locator('a[href="#faq"]')).toHaveAttribute('aria-current','location');
+  await page.locator('.faq-topic summary').first().click();
+  await page.locator('.faq-topic').first().evaluate(el=>el.scrollIntoView({block:'start'}));
+  await expect(nav.locator('a[href="#faq"]')).toHaveAttribute('aria-current','location');
+  await header.locator('.brand').click();
+  await expect.poll(bottom).toBe(initial);
+});

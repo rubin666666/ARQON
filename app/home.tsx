@@ -63,12 +63,25 @@ export default function Home({
   }, [initialEnglish]);
   useEffect(()=>{
     let frame = 0;
+    const header=document.querySelector('header');
+    let inset=-1;
     const update = ()=>{
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(()=>{
-        const sections = [...document.querySelectorAll('main section[id], main div#photo, main div#video')].filter(el=>!el.hasAttribute('hidden'));
+        const sections=document.querySelectorAll('main > section[id], main div#photo, main div#video');
+        const atEnd=window.scrollY+window.innerHeight>=document.documentElement.scrollHeight-2;
+        const threshold=Math.max(108,Math.min(180,window.innerHeight*0.2));
         let current = '';
-        for (const el of sections) if(el.getBoundingClientRect().top <= 180) current = el.id;
+        for(const el of Array.from(sections)){
+          const box=el.getBoundingClientRect();
+          if(box.height && (atEnd || box.top<=threshold))current=el.id;
+        }
+        // Keep the header's space in the document while its top edge scrolls away.
+        const nextInset=Math.min(16,Math.max(0,window.scrollY));
+        if(nextInset!==inset){
+          inset=nextInset;
+          header?.style.setProperty('--header-progress',String(inset/16));
+        }
         setActiveSection(current);
       });
     };
