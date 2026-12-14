@@ -15,19 +15,15 @@ export function ModelExplorer({en,onCalculate,open: controlledOpen,onOpenChange,
   const rememberPosition=()=>{if(scrollBody.current)scrollPosition.current=scrollBody.current.scrollTop;};
   const restorePosition=()=>{requestAnimationFrame(()=>{if(scrollBody.current)scrollBody.current.scrollTop=scrollPosition.current;});};
   const selectedCard=useRef<HTMLElement|null>(null);
-  const [compareIds,setCompareIds]=useState<string[]>([]);
-  const [selectionLoaded,setSelectionLoaded]=useState(false);
-  useEffect(()=>{
-    const frame=requestAnimationFrame(()=>{
+  // The gallery mounts on first open. Restore before the first interactive frame.
+  const [compareIds,setCompareIds]=useState<string[]>(()=>{
     try{
       const saved:unknown=JSON.parse(readPreference('arqon-model-comparison')??'[]');
-      if(Array.isArray(saved))setCompareIds([...new Set(saved.filter((id):id is string=>typeof id==='string'&&site.models.some(model=>model.id===id)))].slice(0,3));
+      if(Array.isArray(saved))return [...new Set(saved.filter((id):id is string=>typeof id==='string'&&site.models.some(model=>model.id===id)))].slice(0,3);
     }catch{/* Ignore invalid saved selections. */}
-    setSelectionLoaded(true);
-    });
-    return ()=>cancelAnimationFrame(frame);
-  },[]);
-  useEffect(()=>{if(selectionLoaded)writePreference('arqon-model-comparison',JSON.stringify(compareIds));},[compareIds,selectionLoaded]);
+    return [];
+  });
+  useEffect(()=>{writePreference('arqon-model-comparison',JSON.stringify(compareIds));},[compareIds]);
   const jumpToModel=(id:string)=>{
     const card=document.getElementById('gallery-'+id);
     card?.scrollIntoView({block:'start',behavior:'instant'});
