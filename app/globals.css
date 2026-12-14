@@ -5262,6 +5262,13 @@ img[data-unavailable] { object-fit:contain!important; background:rgba(128,128,12
 .capacity-picker button[aria-pressed="true"] { color:white; background:var(--action-fill); border-color:var(--action-fill); }
 .capacity-picker p { margin:12px 16px; color:var(--muted); font-size:14px; line-height:1.5; }
 .capacity-picker .capacity-shortcuts { grid-template-columns:repeat(6,minmax(0,1fr)); }
+.capacity-picker > .harvest-guide { grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr)); margin-top:14px; }
+.harvest-guide label { display:flex; flex-direction:column; justify-content:flex-end; gap:6px; font-size:14px; font-weight:500; }
+.harvest-guide input { min-height:44px; width:100%; min-width:0; padding:8px 12px; border-radius:10px; border:1px solid var(--control-border); background:var(--surface); color:var(--foreground); font-size:16px; }
+.harvest-guide input[aria-invalid="true"] { border-color:var(--primary); }
+.harvest-time { display:block; margin-top:8px; font-weight:600; }
+.capacity-shortcuts .harvest-time strong { font-size:13px; margin:4px 0 0; color:var(--muted); }
+.capacity-shortcuts .harvest-time strong[data-fit="true"] { color:var(--primary); }
 .capacity-shortcuts button { text-align:left; line-height:1.45; font-variant-numeric:tabular-nums; }
 .capacity-shortcuts strong { display:block; margin-bottom:4px; font-size:18px; }
 .capacity-picker button:focus-visible { outline:2px solid var(--primary); outline-offset:2px; }
@@ -6813,22 +6820,17 @@ html #faq .faq-share { padding-bottom:10px; gap:6px 14px; }
 .seasonal-costs .cost-track { flex:0 0 100%; height:8px; border-radius:8px; background:color-mix(in srgb,var(--foreground) 10%,transparent); overflow:hidden; }
 .cost-track > span { display:block; height:100%; background:var(--primary); border-radius:inherit; }
 .seasonal-costs > div + div .cost-track > span { background:var(--muted); }
-.faq-index { display:flex; justify-content:center; flex-wrap:wrap; gap:8px; margin:20px auto 0; }
-.faq-index a,html .site-footer .footer-top { border-radius:12px; border:1px solid var(--control-border); background:var(--surface); color:var(--foreground); }
-.faq-index a { display:flex; align-items:center; min-height:44px; padding:8px 14px; text-align:center; justify-content:center; font-size:15px; font-weight:500; }
+html .site-footer .footer-top { border-radius:12px; border:1px solid var(--control-border); background:var(--surface); color:var(--foreground); }
 #faq .faq-topic > h3 { scroll-margin-top:20px; }
 #faq .faq-topic > h3:target { color:var(--primary); }
-.faq-index a:focus-visible,html .site-footer .footer-top:focus-visible { outline:2px solid var(--primary); outline-offset:3px; }
+html .site-footer .footer-top:focus-visible { outline:2px solid var(--primary); outline-offset:3px; }
 html .site-footer .footer-top { display:grid; place-items:center; width:46px; height:46px; font-size:24px; }
 html .site-footer .footer-nav a { font-size:15px; font-weight:500; }
 html .site-footer .footer-nav a svg { color:var(--primary); }
 @media (hover:hover) {
- .faq-index a:hover,html .site-footer .footer-top:hover { border-color:var(--primary); color:var(--primary); }
+ html .site-footer .footer-top:hover { border-color:var(--primary); color:var(--primary); }
 }
 @media(max-width:760px) {
- .faq-index { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); }
- .faq-index a { padding:8px 4px; font-size:14px; }
- .faq-index a:last-child:nth-child(odd) { grid-column:1/-1; }
  html .site-footer .footer-main .footer-nav { display:grid; grid-template-columns:1fr; gap:0; }
  html .site-footer .footer-nav a { justify-content:space-between; padding-block:10px; border-bottom:1px solid var(--border); }
  html .site-footer .footer-meta { margin-top:12px; padding-top:8px; border:0; }
@@ -6885,3 +6887,31 @@ html #products .product-preview:is(:hover,:focus-visible) { border-color:var(--p
 .seasonal-difference[data-loss="true"] b { color:var(--danger); }
 html[lang="en"] :is(.hero-summary,.section-heading h2,.faq-topic h3,.dryer-description-item h4,.calculator-launch-card h2) { text-wrap:balance; }
 html[lang="en"] :is(.engineering-caption,.dryer-description-body p,.faq-list p,.about-modal-card p) { text-wrap:pretty; }
+
+.model-photo-viewer .photo-heading { padding-right:104px; }
+.photo-expand { position:absolute; top:max(12px,env(safe-area-inset-top)); right:66px; z-index:2; width:44px; height:44px; display:grid; place-items:center; color:var(--foreground); background:var(--surface-raised); border:1px solid var(--control-border); border-radius:12px; cursor:pointer; }
+.photo-expand:focus-visible { outline:2px solid var(--primary); outline-offset:2px; }
+html .model-photo-viewer[data-slot="dialog-content"][data-expanded="true"] {
+ inset:0 !important; width:100% !important; height:100dvh !important; border-radius:0 !important;
+ padding:max(12px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left)) !important;
+ grid-template-columns:minmax(0,1fr); grid-template-rows:minmax(0,1fr) auto; gap:6px;
+}
+.model-photo-viewer[data-expanded="true"] :is(.photo-heading,.photo-explanation,.photo-thumbnails,.gallery-zoom span) { display:none; }
+.model-photo-viewer[data-expanded="true"] .gallery-zoom { padding-right:112px; }
+.model-photo-viewer[data-expanded="true"] .photo-footer { margin:0; padding:0; }
+@media(max-width:370px) {
+ .model-photo-viewer[data-expanded="true"] .gallery-zoom { gap:2px; }
+ .model-photo-viewer[data-expanded="true"] .gallery-fit { display:none; }
+}
+
+@media(max-width:600px) and (orientation:portrait) {
+ .model-photo-viewer .photo-heading { padding-right:0; }
+ .model-photo-viewer .photo-heading .dialog-back { max-width:calc(100% - 100px); min-height:44px; }
+ .model-photo-viewer .photo-explanation { max-height:22dvh; overflow-y:auto; overscroll-behavior:contain; }
+ .model-photo-viewer .gallery-zoom { column-gap:4px; }
+ .model-photo-viewer .gallery-fit { padding-inline:4px; }
+}
+@media(max-width:380px) and (max-height:650px) {
+ .model-photo-viewer .gallery-zoom span { display:none; }
+ .model-photo-viewer .photo-explanation { max-height:18dvh; }
+}

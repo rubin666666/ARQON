@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import {groupSpecifications} from '@/lib/model-specification-groups';
 import {ModelPrint} from './model-print';
 import { ModelSpecifications } from './model-specifications';
-import {CapacityBar, ModelPairComparison, specificationsDiffer} from './model-pair-comparison';
+import {CapacityBar, cropRate, ModelPairComparison, specificationsDiffer} from './model-pair-comparison';
 import { ModelPhoto } from './model-photo';
 import { Dialog, DialogContent, DialogTitle, DialogDescription, DialogClose } from '@/components/ui/dialog';
 import { site, asset, localText, readPreference, writePreference } from '@/lib/site';
@@ -42,8 +42,16 @@ export function ModelExplorer({en,onCalculate,open: controlledOpen,onOpenChange,
   const differentRows=comparisonRows.filter(spec=>specificationsDiffer(compared,spec.id,en));
   const visibleRows=differencesOnly?differentRows:comparisonRows;
   const crops=site.models[0].specifications.slice(0,3);
+  const [harvest,setHarvest]=useState('');
+  const [hours,setHours]=useState('');
   const [cropRow,setCropRow]=useState(crops[0].id);
   const crop=crops.find(spec=>spec.id===cropRow)??crops[0];
+  // Gallery specifications can use different moisture regimes from the calculator.
+  const regime=crop.label.en.match(/(\d+)%\s*→\s*(\d+)%/);
+  const positive=(raw:string)=>/^\d{1,9}(?:[.,]\d+)?$/.test(raw.trim())?Number(raw.replace(',','.')):0;
+  const tonnes=positive(harvest),budget=positive(hours);
+  const dried=regime?tonnes*(100-Number(regime[1]))/(100-Number(regime[2])):0;
+  const invalid=!!((harvest&&!tonnes)||(hours&&!budget));
   const [detailId,setDetailId]=useState<string|null>(null);
   const [localOpen,setLocalOpen]=useState(false);
   const open=controlledOpen ?? localOpen;
@@ -57,19 +65,29 @@ export function ModelExplorer({en,onCalculate,open: controlledOpen,onOpenChange,
       </div><div className="model-dialog-scroll" ref={scrollBody} onClickCapture={rememberPosition}><p className="engineering-caption">{t("Оберіть 2–3 моделі для порівняння на картках нижче.","Select 2–3 models to compare using the cards below.")}</p>
       <details className="calculator-help model-choice-help"><summary>{t('Чим відрізняються моделі?','How do the models differ?')}</summary><p>{t('Почніть із продуктивності: скільки висушеного зерна модель видає за годину. Порівнюйте той самий рядок культури, вологості та температури на різних картках. Більша продуктивність не визначає окупність сама по собі — для цього відкрийте розрахунок зі своїм обсягом і цінами.','Start with capacity: how much dried grain the model produces per hour. Compare the same crop, moisture and temperature row across cards. Higher capacity alone does not determine payback — use your volume and prices in the calculator.')}</p></details>
       <details className="capacity-picker">
-        <summary>{t('Підібрати модель за культурою','Find a model by crop')}</summary>
+        <summary>{t('Підібрати модель за культурою та обсягом','Find a model by crop and volume')}</summary>
         <fieldset aria-label={t('Культура для огляду','Crop to preview')}>
           {crops.map(spec=><button type="button" key={spec.id} aria-pressed={spec.id===cropRow}
             onClick={()=>setCropRow(spec.id)}>{localText(spec.label,en).split(':')[0]}</button>)}
         </fieldset>
-        <p aria-live="polite">{localText(crop.label,en)}. {t('Оберіть модель, щоб перейти до її картки.','Choose a model to jump to its card.')}</p>
+        <div className="harvest-guide">
+          <label>{t('Зерно до сушіння, т','Incoming grain, t')}<input inputMode="decimal" value={harvest} aria-invalid={!!harvest&&!tonnes} onChange={e=>setHarvest(e.target.value)}/></label>
+          <label>{t('Доступні години (необов’язково)','Available hours (optional)')}<input inputMode="decimal" value={hours} aria-invalid={!!hours&&!budget} onChange={e=>setHours(e.target.value)}/></label>
+        </div>
+        <p aria-live="polite">{localText(crop.label,en)}. {invalid?t('Введіть додатне число до 9 цифр перед комою.','Enter a positive number with up to 9 digits before the decimal point.'):dried>0?t('Орієнтовний час без простоїв за умовами цієї таблиці.','Estimated running time without downtime under the conditions shown.'):t('Введіть обсяг, щоб побачити час сушіння.','Enter a volume to see drying time.')}  {t('Оберіть модель, щоб перейти до її картки.','Choose a model to jump to its card.')}</p>
         <div className="capacity-shortcuts">
           {site.models.map(m=>{
             const rate=m.specifications.find(spec=>spec.id===crop.id);
+            const capacity=cropRate(m,crop.id);
+            const duration=capacity>0&&dried>0&&!invalid?dried/capacity:null;
             return <button type="button" key={m.id} onClick={()=>jumpToModel(m.id)}>
               <strong>{m.name}</strong>
               {rate?localText(rate.value,en):'—'}
               <CapacityBar models={site.models} model={m} row={crop.id}/>
+              {duration!==null&&<span className="harvest-time">
+                ≈ {duration<0.05?t('< 0,1','< 0.1'):duration.toLocaleString(en?'en-GB':'uk-UA',{maximumFractionDigits:1})} {t('год','h')}
+                {budget>0&&<strong data-fit={duration<=budget}>{duration<=budget?t('✓ Встигає','✓ Within time'):t('Понад ліміт','Over time')}</strong>}
+              </span>}
             </button>;
           })}
         </div>

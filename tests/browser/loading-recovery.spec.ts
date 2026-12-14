@@ -73,7 +73,7 @@ test('unavailable hero keeps its dimensions and uses a placeholder',async({page}
 
 
 test('a valid photo still displays after an unavailable gallery image',async({page})=>{
- await page.route('**/sahara-hero.webp',route=>route.abort());
+ await page.route('**/sahara-hero*.webp',route=>route.abort());
  await page.goto('en/');
  await page.getByRole('button',{name:'Open model gallery',exact:true}).click();
  await page.getByRole('button',{name:'Enlarge image S10',exact:true}).click();

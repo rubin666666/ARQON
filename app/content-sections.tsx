@@ -121,9 +121,6 @@ export function ContentSections({ en,onCalculate }: { en: boolean; onCalculate:(
         <section className="section faq-section" id="faq">
           <p className="eyebrow">FAQ</p>
           <h2>{t('Питання та відповіді', 'Questions and answers')}</h2>
-          <nav className="faq-index" aria-label={t('Теми запитань','Question topics')}>
-            {faqTopics.map(group=><a key={group.id} href={'#faq-topic-'+group.id}>{en?group.en:group.uk}</a>)}
-          </nav>
           <div className="faq-groups">
             {faqTopics.map(group=>{
               const questions=group.questions;

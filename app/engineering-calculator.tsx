@@ -240,6 +240,9 @@ export function Calculator({ en, model, onModelChange, open, onOpenChange, onBro
       : t('Повна ціна сушіння однієї тонни вхідного зерна. Різниця вологості вже врахована в тарифі.','Full price for drying one tonne of incoming grain, including the entire moisture reduction.'),
     serviceTariff:t('Виручка за тонну стороннього зерна. Чистий прибуток визначається після віднімання витрат на сушіння.','Revenue per tonne of service grain. Net profit subtracts drying costs.'),
     dryerPrice:t('Ціна обраної сушарки для розрахунку окупності.','Selected dryer price for the payback calculation.'),
+    ambientTemperature:t('Температура повітря на вулиці під час сушіння. Не вводьте температуру нагріву сушарки.','Outdoor air temperature during drying. Use the ambient reading, not the dryer setting.'),
+    electricityPrice:t('Скільки ви сплачуєте за 1 кВт·год за рахунком постачальника.','The amount you pay for one kWh on your electricity bill.'),
+    truckPayloadTonnes:t('Маса зерна за один рейс без ваги автомобіля.','Grain carried per trip, excluding the vehicle weight.'),
     availableHours:t('Фактичні робочі години за сезон, за вирахуванням простоїв.','Available operating hours for the season, excluding downtime.'),
   };
   function fieldError(key:NumericKey,required=false) {

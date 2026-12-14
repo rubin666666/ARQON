@@ -1,13 +1,14 @@
 import {localText,type SiteConfig} from '@/lib/site';
 import {groupSpecifications} from '@/lib/model-specification-groups';
 type Model=SiteConfig['models'][number];
+export function cropRate(model:Model,row:string){
+  const value=model.specifications.slice(0,3).find(spec=>spec.id===row)?.value.en;
+  return Number(value?.match(/^(\d+(?:[.,]\d+)?)\s+t\/h\b/)?.[1].replace(',','.'));
+}
 export function CapacityBar({models,model,row}:{models:Model[];model:Model;row:string}) {
   // Only compare the three crop rows, never numbers embedded in dimensions or ranges.
   if(!model.specifications.slice(0,3).some(spec=>spec.id===row))return null;
-  const rates=models.map(m=>{
-    const value=m.specifications.find(spec=>spec.id===row)?.value.en;
-    return Number(value?.match(/^(\d+(?:[.,]\d+)?)\s+t\/h\b/)?.[1].replace(',','.'));
-  });
+  const rates=models.map(m=>cropRate(m,row));
   const max=Math.max(...rates);
   if(!Number.isFinite(max)||max<=0)return null;
   return <span className="capacity-bar" aria-hidden="true"><span style={{width:`${100*rates[models.indexOf(model)]/max}%`}}/></span>;

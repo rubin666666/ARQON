@@ -42,6 +42,7 @@ for(const en of [false,true])test(`site clarity, original FAQ and calculator con
  await page.locator('.about-topic-dialog .dialog-back').click();
  await expect(page.locator('.about-mobile-links button').first()).toBeFocused();
  await expect(page.locator('#faq .faq-topic')).toHaveCount(3);
+ await expect(page.locator('#faq a[href^="#faq-topic-"]')).toHaveCount(0);
  for(const faq of config.faq){
   const details=page.locator('#faq details').filter({has:page.getByText(faq.question[en?'en':'uk'],{exact:true})});
   await details.locator('summary').click();
