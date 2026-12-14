@@ -8,6 +8,15 @@ for(const en of [false,true])test(`${en?'EN':'UA'} introduction explains the pro
  expect(order.indexOf('dryer-benefits')).toBeLessThan(order.indexOf('products'));
  expect(order.indexOf('products')).toBeLessThan(order.indexOf('technology'));
  await expect(page.locator('.product-preview')).toHaveCount(6);
+ if((page.viewportSize()?.width??0)===390){
+   await page.evaluate(()=>document.fonts.ready);
+   const cards=await page.locator('.product-preview').evaluateAll(nodes=>nodes.map(el=>({
+     top:Math.round(el.getBoundingClientRect().top),height:el.clientHeight,overflow:el.scrollWidth-el.clientWidth
+   })));
+   expect(new Set(cards.map(card=>card.top)).size).toBe(3);
+   expect(new Set(cards.map(card=>card.height)).size).toBe(1);
+   expect(cards.every(card=>card.overflow<=1)).toBe(true);
+ }
  await expect(page.locator('.product-benefit-grid article')).toHaveCount(3);
  expect(order.indexOf('products')).toBeLessThan(order.indexOf('about'));
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
