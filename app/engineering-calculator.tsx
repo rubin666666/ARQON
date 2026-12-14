@@ -349,7 +349,10 @@ export function Calculator({ en, model, onModelChange, open, onOpenChange, onBro
         {mobileStep===0&&<p className="calculator-step-guide">{t('Почніть із зерна та графіка роботи. На наступному кроці додайте відомі вам ціни.','Start with your grain and operating schedule. Add the prices you know on the next step.')}</p>}
         </CompactDisclosure>
         <fieldset className="calc-group" data-step="0" hidden={mobileStep!==0}><legend><Wheat size={18}/>{t('01 — Зерно та модель','01 — Grain and model')}</legend><div className="fields">
-          {select('calc-model',t('Модель сушарки','Dryer model'),model,data.models.map(m=>({value:m.id,label:m.name})),chooseModel)}
+          {select('calc-model',t('Модель сушарки','Dryer model'),model,data.models.map(m=>{
+            const rate=comparison(m).capacity;
+            return {value:m.id,label:rate==null?m.name:m.name+' · '+format(rate)+t(' т/год',' t/h')};
+          }),chooseModel)}
           {select('calc-crop',t('Культура','Crop'),draft.cropId,data.crops.map(c=>({value:c.id,label:c[en?'en':'uk']})),applyReference)}
           {numeric('dailyHours',t('Робочих годин на добу','Operating hours per day'),true)}
           {numeric('volume',t('Прогнозований урожай за сезон, т','Forecast total seasonal harvest, t'),true)}
@@ -416,6 +419,10 @@ export function Calculator({ en, model, onModelChange, open, onOpenChange, onBro
               <span>{label}</span><strong>{format(amount)} {t('грн','UAH')}</strong>
               <span className="cost-track" aria-hidden="true"><span style={{width:(peakCost>0?100*amount/peakCost:0)+'%'}}/></span>
             </div>)}
+            {result.savings!=null && <p className="seasonal-difference" data-loss={result.savings<0}>
+              {result.savings===0?t('Витрати однакові','Costs are equal'):result.savings>0?t('Економія з власною сушаркою','Savings with your own dryer'):t('Додаткові витрати з власною сушаркою','Extra cost with your own dryer')}
+              <b>{format(Math.abs(result.savings))} {t('грн','UAH')}</b>
+            </p>}
           </figure>}
           <dl className="engineering-metrics engineering-outcomes">
           {metric(t('Собівартість сушіння','Drying cost'),result.own?.perTonne,t('грн/т','UAH/t'),t('Витрати на сушіння однієї тонни вхідного зерна за введених умов.','Drying cost for one tonne of incoming grain under your entered conditions.'))}

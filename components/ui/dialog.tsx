@@ -38,6 +38,25 @@ function DialogOverlay({
   );
 }
 
+// Route native platform dismiss requests through the same handler as a close
+// button. Mount inside the portal so closed dialogs never consume Back.
+function PlatformDismiss() {
+  const button = React.useRef<HTMLButtonElement>(null);
+  React.useEffect(() => {
+    const Watcher = (window as Window & {
+      CloseWatcher?: new () => EventTarget & { destroy(): void };
+    }).CloseWatcher;
+    if (!Watcher || !window.matchMedia('(pointer: coarse)').matches) return;
+    const watcher = new Watcher();
+    watcher.addEventListener('close', () => {
+      if (button.current?.closest('[data-slot="dialog-content"]')?.hasAttribute('data-open'))
+        button.current.click();
+    });
+    return () => watcher.destroy();
+  }, []);
+  return <DialogPrimitive.Close hidden tabIndex={-1} aria-hidden="true" ref={button} />;
+}
+
 function DialogContent({
   className,
   children,
@@ -58,6 +77,7 @@ function DialogContent({
         {...props}
       >
         {children}
+        <PlatformDismiss />
         {showCloseButton && (
           <DialogPrimitive.Close
             data-slot="dialog-close"
