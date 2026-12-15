@@ -4539,8 +4539,8 @@ html:not(.dark) body {
 .model-photo > img, .model-photo:hover > img, .model-photo:active > img { scale:none; transform:none; transition:none; animation:none; }
 
 /* Light theme: distinct page, reading surfaces and action areas. */
+html:not(.dark) :is(header,.site-footer) { background:#fffcf8; color:var(--foreground); }
 html:not(.dark) header {
-  background: #fffcf8;
   border-bottom: 1px solid var(--border);
 }
 html:not(.dark) :is(.arqon-dialog, .dryer-description-dialog, .calculator-window, .engineering-lead-dialog, .menu-dialog)[data-slot="dialog-content"] {
@@ -4587,7 +4587,7 @@ html:not(.dark) .engineering-model-card[data-selected="true"] {
 html:not(.dark) .engineering-comparison thead { background: #e5e8eb; color: #111318; }
 html:not(.dark) .dryer-dialog-tablist { background: #eceff1; border-color: #858c96; }
 html:not(.dark) .dryer-dialog-tablist [aria-selected="true"] { background: #a6380b; color: #fff; }
-html:not(.dark) :is(.engineering-calculator .result, .site-footer) {
+html:not(.dark) .engineering-calculator .result {
   --background: #22262b;
   --surface: #30363d;
   --surface-raised: #30363d;
@@ -4612,13 +4612,7 @@ html:not(.dark) .engineering-result .button:hover:not(:disabled) {
   background: #f6e3d4;
   color: #22262b;
 }
-html:not(.dark) .site-footer .brand .brand-light-letters {
-  display: block;
-  position: absolute;
-  inset: 0;
-  filter: brightness(0) invert(1);
-  clip-path: polygon(25% 0, 100% 0, 100% 100%, 0 100%, 0 67%, 25% 67%);
-}
+
 
 /* Calculator headline results and readable numeric inputs. */
 .engineering-result .engineering-outcomes { grid-template-columns:1fr; gap:0; margin:16px 0 24px; border:1px solid var(--border); border-radius:14px; padding:0 16px; }
@@ -5309,7 +5303,7 @@ img[data-unavailable] { object-fit:contain!important; background:rgba(128,128,12
 .dryer-technology .flow-image-stage img { display:block; height:auto; max-height:none; width:100%; }
 .drying-markers { position:absolute; inset:0; pointer-events:none; }
 .drying-marker { position:absolute; display:grid; place-items:center; width:34px; height:34px; border:2px solid white; border-radius:50%; background:#a63608; color:white; font-size:17px; font-weight:700; transform:translate(-50%,-50%); box-shadow:0 2px 8px #0007; }
-.stage-loading { left:14%; top:14%; }
+.stage-loading { left:14%; top:14%; background:#19704f; }
 .stage-drying { left:50%; top:38%; }
 .stage-cooling { left:22%; top:60%; background:#175b7a; }
 .drying-process { list-style:none; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:24px; margin:24px 0 32px; padding:0; }
@@ -6086,9 +6080,6 @@ html:not(.dark) :is(.about-modal-card,.dryer-description-item,.faq-topic,.galler
  .model-drawer .model-share > .field { grid-column:1 / -1; }
 }
 /* Follow-up mobile audit: prioritize useful content over repeated controls. */
-.company-contents { display:flex; flex-wrap:wrap; gap:8px; margin:16px 0; }
-.company-contents button { min-height:44px; padding:8px 14px; border:1px solid var(--control-border); border-radius:10px; background:var(--surface); color:var(--foreground); font:inherit; font-size:14px; cursor:pointer; }
-.company-contents button:focus-visible { outline:2px solid var(--primary); outline-offset:2px; }
 .about-modal-card h3[data-company-part] { scroll-margin-top:16px; }
 .about-modal-card p + p { margin-top:16px; }
 html .gallery-dialog .gallery-capacity > div .spec-amount { color:var(--foreground); font-size:26px; }
@@ -6948,8 +6939,6 @@ html .model-photo-viewer[data-slot="dialog-content"][data-expanded="true"] {
  html .hero .hero-product-art img { height:clamp(460px,34vw,644px); }
 }
 @media screen and (min-width:1001px) {
- #technology .drying-process > li .process-number { background:#a63608; color:white; border:0; font-weight:600; }
- #technology .drying-process > li:nth-child(3) .process-number { background:#175b7a; }
  #technology .flow-caption .flow-legend { display:flex; flex-wrap:wrap; gap:10px 24px; }
  #technology .flow-caption .flow-legend li { width:auto; max-width:100%; }
 
@@ -7026,4 +7015,38 @@ html .model-photo-viewer[data-slot="dialog-content"][data-expanded="true"] {
  html .calculator-window .calculator-context { padding-block:6px; }
  .model-drawer .model-dialog-header { padding-block:10px; }
  .model-drawer .model-dialog-header .dialog-back { min-height:44px; }
+}
+
+/* Shared diagram and description colours. */
+.drying-process > li:first-child { --stage-color:#19704f; }
+.drying-process > li:nth-child(2) { --stage-color:#a63608; }
+.drying-process > li:nth-child(3) { --stage-color:#175b7a; }
+.drying-process > li > .process-number,
+.drying-process > li[aria-current="step"] > .process-number {
+ background:var(--stage-color); color:white; border:0; font-weight:600;
+}
+.about-dialog .company-summary-panel:not([hidden]) { display:flex; flex-direction:column; }
+.about-dialog .company-summary-panel > * { flex:none; }
+.about-dialog .company-summary-panel > .about-modal-closing { margin-top:auto; }
+.about-dialog .company-summary-panel > :nth-last-child(2) { margin-bottom:20px; }
+.gallery-launch-panel > picture { display:contents; }
+.flow-image-stage picture { display:block; }
+.model-comparison-dialog .pair-jump {
+ display:block; width:100%; min-width:0; max-width:100%; min-height:44px;
+ padding:8px 10px; border:1px solid var(--control-border); border-radius:12px;
+ background:var(--surface); color:var(--foreground); font:inherit; font-size:16px;
+}
+.model-comparison-dialog .model-pair-comparison :is(h3,.pair-actions button) { scroll-margin-top:56px; }
+.model-comparison-dialog .pair-spec h4 { font-size:15px; line-height:1.4; }
+.model-comparison-dialog .pair-spec dd { font-size:15px; }
+.model-comparison-dialog .pair-actions .button { min-height:48px; font-size:14px; }
+#calculator-result .engineering-outcomes > [data-value-state="missing"] dd { margin:6px 0 0; }
+#calculator-result .engineering-outcomes .metric-state { color:var(--muted); font-size:14px; line-height:1.45; }
+#calculator-result .missing-metric-help summary { min-height:44px; align-content:center; font-size:14px; }
+@media(max-width:760px) {
+ #calculator-result .engineering-outcomes { padding:0; background:transparent; border:0; gap:12px; }
+ #calculator-result .engineering-outcomes > [data-value-state="missing"] { padding:12px 0 0; border-top:1px solid var(--border); }
+ #calculator-result .engineering-outcomes > [data-value-state="missing"] dd { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:0 12px; }
+ #calculator-result .missing-metric-help[open] { flex-basis:100%; }
+ #calculator-result .engineering-outcomes dt { font-size:16px; }
 }

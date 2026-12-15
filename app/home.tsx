@@ -269,7 +269,7 @@ export default function Home({
         <ProductBenefits en={en} />
         <section id="products" className="section">
           <div className="gallery-launch-panel">
-            <StaticImage src={asset('/images/sahara-context-v2.webp')} srcSet={`${asset('/images/sahara-context-mobile.webp')} 768w, ${asset('/images/sahara-context-v2.webp')} 1536w`} sizes="90vw" decoding="async" alt={t('Сушарка SAHARA поруч із зерновим комплексом','SAHARA dryer alongside a grain facility')} width={1536} height={864} className="gallery-launch-image" loading="lazy" />
+            <picture><source media="(max-width: 600px)" srcSet={asset('/images/sahara-context-mobile.webp')}/><StaticImage src={asset('/images/sahara-context-v2.webp')} srcSet={`${asset('/images/sahara-context-mobile.webp')} 768w, ${asset('/images/sahara-context-v2.webp')} 1536w`} sizes="90vw" decoding="async" alt={t('Сушарка SAHARA поруч із зерновим комплексом','SAHARA dryer alongside a grain facility')} width={1536} height={864} className="gallery-launch-image" loading="lazy" /></picture>
             <div className="gallery-launch-copy">
               <span className="eyebrow">{t('Серія SAHARA','SAHARA series')}</span>
               <h2>{t('Оберіть сушарку для свого сезону','Choose the dryer for your season')}</h2>

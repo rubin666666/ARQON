@@ -18,6 +18,9 @@ for(const size of [{width:1440,height:900},{width:320,height:568}])test(`compari
  await scroller.evaluate(el=>{el.scrollLeft=el.scrollWidth;});
  if(size.width<=680){
   await expect(scroller.locator('.pair-model-names')).toContainText('S12');
+  await scroller.locator('.pair-jump').selectOption('calculate');
+  await expect(scroller.locator('.pair-actions button').first()).toBeFocused();
+  await expect(scroller.locator('.pair-actions button').first()).toBeInViewport();
   expect(await scroller.evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBe(true);
  }else await expect(scroller.getByRole('columnheader',{name:'S12',exact:true})).toBeInViewport();
  await page.screenshot({path:`work/comparison-sticky-${size.width}-${info.project.name}.png`});

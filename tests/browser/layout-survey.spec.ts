@@ -19,8 +19,13 @@ test('FAQ is the final desktop navigation link and highlights are touch-only',as
  test.skip(isMobile,'Desktop navigation and mouse pointer appearance.');
  await page.goto('./');
  const faq=page.locator('.desktop-nav a').last();await expect(faq).toHaveText('FAQ');await faq.click();await expect(page).toHaveURL(/#faq$/);
- const marker=page.locator('.flow-image-stage .stage-loading');
- await expect(marker).toHaveCSS('background-color','rgb(166, 54, 8)');
+ const markers=page.locator('.flow-image-stage .drying-marker');
+ const numbers=page.locator('#technology .flow-description .process-number');
+ const colors=['rgb(25, 112, 79)','rgb(166, 54, 8)','rgb(23, 91, 122)'];
+ for(const [i,color] of colors.entries()){
+  await expect(markers.nth(i)).toHaveCSS('background-color',color);
+  await expect(numbers.nth(i)).toHaveCSS('background-color',color);
+ }
 });
 test('touch screens retain the active stage highlight',async({browser,browserName})=>{
  test.skip(browserName==='firefox','Firefox does not emulate mobile contexts.');
