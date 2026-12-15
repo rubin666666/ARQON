@@ -18,6 +18,7 @@ test('model capacities, prices and seasonal difference survive reload',async({pa
  await click('Results');
  const diff=page.locator('.seasonal-difference');
  await expect(diff).toContainText('Savings with your own dryer');
+ await expect(diff.locator('.seasonal-rate')).toContainText('% less than the elevator cost');
  const before=await diff.locator('b').innerText();
  await page.reload();await launch();
  await expect(models).toHaveValue('sahara-s10');
@@ -28,6 +29,11 @@ test('model capacities, prices and seasonal difference survive reload',async({pa
  await page.locator('.calculator-progress button').nth(1).click();
  await fill('elevatorTariff','1');await click('Results');
  await expect(diff).toContainText('Extra cost with your own dryer');
+ await expect(diff.locator('.seasonal-rate')).toContainText('% more than the elevator cost');
+ await page.locator('.calculator-progress button').nth(1).click();
+ await fill('elevatorTariff','0');await click('Results');
+ await expect(diff).toBeVisible();
+ await expect(diff.locator('.seasonal-rate')).toHaveCount(0);
 });
 
 test('native mobile dismiss closes the top dialog only',async({page,isMobile,browserName})=>{

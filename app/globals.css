@@ -7086,3 +7086,56 @@ html #faq .faq-share .text-link {
 html #faq .faq-share .text-link:hover,html #faq .faq-share .text-link:focus-visible { color:var(--primary); }
 html #faq .faq-share output { flex-basis:100%; font-size:14px; color:var(--foreground); }
 html #faq .faq-share .button { max-width:100%; white-space:normal; padding-inline:12px; }
+
+/* Keep action labels and their icons together, including on touch screens. */
+html main :is(.hero-links,.gallery-launch-copy,.technology-next,.calculator-launch-card,.faq-share) .button,
+html main .description-entry-action,
+html .gallery-dialog .model-card-actions > .button,
+html .model-drawer .model-detail-actions > .button {
+ min-height:48px; padding-block:11px; line-height:1.4; gap:10px;
+}
+html :is(main,.arqon-dialog,.calculator-window) :is(.button,.text-link,.description-entry-action) > svg {
+ width:18px; height:18px; flex:none; stroke-width:1.75;
+}
+@media(min-width:1400px) and (max-width:1599px) {
+ html .first-screen > .hero { grid-template-columns:minmax(0,1.2fr) minmax(0,1fr); }
+}
+@media(min-width:1440px) {
+ html .hero .hero-copy h1 { font-size:clamp(62px,4.55vw,88px); line-height:1.06; }
+ html .hero .hero-copy > .hero-summary { font-size:clamp(20px,1.2vw,23px); margin-block:20px 28px; }
+ html .hero .hero-copy > .hero-slogan,html .hero .hero-technical summary { font-size:16px; }
+ html .hero .hero-copy > .hero-links > .button { font-size:15px; padding-inline:16px; }
+ html .first-screen > .hero {
+   background:radial-gradient(ellipse 30% 48% at 75% 50%,color-mix(in srgb,var(--primary) 8%,transparent),transparent);
+ }
+}
+@media(min-width:761px) and (max-width:1000px) and (min-height:501px) {
+ html .hero .hero-copy > .hero-slogan { display:flex; width:100%; justify-content:center; }
+ html .hero .hero-copy > .hero-technical summary { text-align:center; margin-inline:auto; }
+ html .hero .hero-copy > .hero-links {
+   display:flex; flex-flow:row wrap; justify-content:center; width:100%; max-width:none; gap:10px;
+ }
+ html .hero .hero-copy > .hero-links > .button { display:inline-flex; width:auto; height:auto; padding:11px 14px; font-size:14px; }
+ html .hero .hero-copy h1 { font-size:clamp(48px,6.6vw,64px); }
+ html .hero .hero-mobile-art.hero-product-art { margin-block:16px; }
+ html .hero .hero-product-art img { height:clamp(260px,32svh,390px); }
+ html #about .about-intro > p:not(.eyebrow),html #technology :is(.dryer-description-closing,.technology-next) > p {
+   text-align:center; text-wrap:balance;
+ }
+ html #calculator .calculator-launch-card summary { width:fit-content; margin-inline:auto; }
+ html #about .about-mobile-links { grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
+ html #about .about-mobile-links button { gap:8px; padding-inline:12px; min-height:56px; }
+}
+@media(min-width:761px) and (max-width:1100px) {
+ html #calculator-result .season-overview:has(.seasonal-costs) { grid-template-columns:1fr; gap:0; }
+ html #calculator-result .engineering-primary-metrics { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+html:not(.dark) .gallery-launch-copy .text-link { color:var(--foreground); }
+html:not(.dark) .gallery-launch-copy .eyebrow { color:#903207; }
+#calculator-result .seasonal-costs .cost-track { height:10px; }
+#calculator-result .seasonal-costs strong { font-size:17px; }
+#calculator-result .seasonal-rate { flex-basis:100%; color:var(--foreground); font-size:15px; line-height:1.5; }
+#calculator-result .seasonal-difference { border-inline-start:3px solid var(--primary); text-wrap:pretty; }
+#calculator-result .seasonal-difference[data-loss="true"] {
+ border-color:var(--danger); background:color-mix(in srgb,var(--danger) 7%,var(--surface));
+}

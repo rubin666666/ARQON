@@ -332,6 +332,8 @@ export function Calculator({ en, model, onModelChange, open, onOpenChange, onBro
        {label:t('Елеватор','Elevator'),amount:result.elevatorCost}]
     : [];
   const peakCost=Math.max(0,...seasonalCosts.map(item=>item.amount));
+  const relativeCostChange = result.elevatorCost != null && result.elevatorCost > 0 && result.savings != null
+    ? Math.abs(result.savings / result.elevatorCost) * 100 : null;
   const metric = (label: string, value: number | null | undefined, unit: string, explanation?:string) => <div data-value-state={value == null ? "missing" : value < 0 ? "negative" : "available"}><dt>{label}</dt><dd>{value!=null ? <>{unit===t('сезонів','seasons')?formatPayback(value,en):format(value)} <small>{unit}</small></> : <span className="metric-state">{t("Недостатньо даних","Insufficient data")}</span>}{explanation&&(value==null?<details className="missing-metric-help"><summary>{t("Пояснення","Explanation")}</summary><span className="metric-explanation">{explanation}</span></details>:<span className="metric-explanation">{explanation}</span>)}</dd></div>;
   const financialMetric=(label:string,value:number|null|undefined,unit:string)=>value==null?null:metric(label,value,unit);
   function chooseModel(id:string) { if(id===model)return; setEditKey(null);rememberEdit('model',true); setHasSavedScenario(true); setEditing(null); onModelChange(id); }
@@ -469,6 +471,13 @@ export function Calculator({ en, model, onModelChange, open, onOpenChange, onBro
             {result.savings!=null && <p className="seasonal-difference" data-loss={result.savings<0}>
               {result.savings===0?t('Витрати однакові','Costs are equal'):result.savings>0?t('Економія з власною сушаркою','Savings with your own dryer'):t('Додаткові витрати з власною сушаркою','Extra cost with your own dryer')}
               <b>{format(Math.abs(result.savings))} {t('грн','UAH')}</b>
+              {relativeCostChange != null && relativeCostChange > 0 && Number.isFinite(relativeCostChange) &&
+                <span className="seasonal-rate">
+                  {relativeCostChange < 0.1 ? '< '+format(0.1,1) : format(relativeCostChange,1)}%{' '}
+                  {result.savings > 0
+                    ? t('менше порівняно з елеватором','less than the elevator cost')
+                    : t('більше порівняно з елеватором','more than the elevator cost')}
+                </span>}
             </p>}
           </figure>}
           </div>
