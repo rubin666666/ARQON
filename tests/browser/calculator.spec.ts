@@ -47,6 +47,26 @@ test('model and crop selection reach a partial result without invented prices', 
   await expect(page.locator('#calculator-inputs input:focus')).toBeVisible();
 });
 
+test('partial results link directly to each missing price and allow closing from the first step', async ({page}) => {
+  const footer = page.locator('.calculator-wizard-footer');
+  await footer.getByText('Next').click();
+  await footer.getByText('Results').click();
+  await expect(page.locator('summary').filter({hasText:'What is needed for a complete calculation'})).toHaveCount(1);
+  const items = page.locator('.missing-inputs li');
+  await expect(items.filter({hasText:'Fuel price'})).toHaveCount(1);
+  await items.filter({hasText:'Electricity price'}).getByRole('button').click();
+  const price = page.locator('#eng-electricityPrice');
+  await expect(price).toBeFocused();
+  await price.fill('5');
+  await footer.getByText('Results').click();
+  await expect(items.filter({hasText:'Electricity price'})).toHaveCount(0);
+  await items.filter({hasText:'Fuel price'}).getByRole('button').click();
+  await expect(page.locator('#eng-fuelPrice')).toBeFocused();
+  await footer.getByText('Back').click();
+  await footer.getByText('Close').click();
+  await expect(footer).toBeHidden();
+});
+
 test('Tab order, Enter, Escape and focus return', async ({ page }) => {
   const hours = page.locator('#eng-dailyHours');
   const volume = page.locator('#eng-volume');

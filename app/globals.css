@@ -3601,8 +3601,8 @@ html {
 
 /* Shared dialog motion preserves each window's positioning. */
 @keyframes dialog-fade { from { opacity:0; } to { opacity:1; } }
-html :is(.arqon-dialog,.model-photo-viewer,.calculator-window)[data-open] { animation:dialog-fade 150ms ease-out both !important; }
-html :is(.arqon-dialog,.model-photo-viewer,.calculator-window)[data-closed] { animation:dialog-fade 100ms ease-in reverse both !important; }
+html :is(.arqon-dialog,.model-photo-viewer,.calculator-window)[data-open] { animation:dialog-fade 75ms ease-out both !important; }
+html :is(.arqon-dialog,.model-photo-viewer,.calculator-window)[data-closed] { animation:dialog-fade 70ms ease-in reverse both !important; }
 .modal-close, .model-photo-close { display: grid; place-items: center; width: 44px; height: 44px; top: max(12px, env(safe-area-inset-top)); right: 14px; padding: 0; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); color: var(--foreground); font-size: 0; z-index: 2; box-shadow: 0 3px 12px #0000000a; transition: background .18s ease, border-color .18s ease, color .18s ease, scale .18s ease; }
 .modal-close::before, .modal-close::after, .model-photo-close::before, .model-photo-close::after { content: ''; position: absolute; width: 18px; height: 2px; border-radius: 2px; background: currentColor; transform: rotate(45deg); }
 .modal-close::after, .model-photo-close::after { transform: rotate(-45deg); }
@@ -4167,15 +4167,6 @@ html:not(.dark) :is(.company-grid article, .products article, .engineering-calcu
     animation: arqon-result-in var(--motion-standard) var(--ease-standard) both;
   }
 
-  .menu-dialog[data-open] .menu-calculator,
-  .menu-dialog[data-open] .menu-links > div {
-    animation: arqon-detail-in var(--motion-standard) var(--ease-standard) both;
-  }
-
-  .menu-dialog[data-open] .menu-links > div:nth-child(2) { animation-delay: 45ms; }
-  .menu-dialog[data-open] .menu-links > div:nth-child(3) { animation-delay: 90ms; }
-  .menu-dialog[data-open] .menu-links > div:nth-child(4) { animation-delay: 135ms; }
-
   .button svg,
   .text-link svg {
     transition: transform var(--motion-fast) var(--ease-standard);
@@ -4636,7 +4627,24 @@ html:not(.dark) .site-footer .brand .brand-light-letters {
 .engineering-result .engineering-outcomes dd { text-align:right; margin:0; font-size:24px; }
 .engineering-result .engineering-outcomes dt { max-width:48%; }
 .engineering-result .engineering-outcomes .engineering-no-payback { font-size:17px; }
-.engineering-result .engineering-details li .text-link { display:block; margin:6px 0 12px; }
+.engineering-result .missing-inputs ul { padding:0; list-style:none; font-size:15px; line-height:1.45; }
+.engineering-result .missing-inputs li { display:flex; align-items:center; justify-content:space-between; gap:4px 12px; padding-block:6px; }
+.engineering-result .missing-inputs li + li { border-top:1px solid var(--border); }
+.engineering-result .missing-inputs li:has(p) { display:block; }
+@media(max-width:420px) {
+ .engineering-result .missing-inputs li { flex-wrap:wrap; }
+ .engineering-result .missing-inputs li > span { width:max-content; max-width:100%; }
+ #calculator-result .missing-inputs li .text-link { margin-inline-start:auto; color:var(--primary); }
+ html .calculator-window:not([data-short-viewport]) .calculator-progress li > button {
+   display:grid; grid-template-columns:minmax(0,1fr); grid-template-rows:22px auto;
+   justify-items:start; align-items:start; align-content:start; text-align:left; height:100%;
+ }
+}
+.engineering-result .missing-inputs li .text-link { margin:0; min-height:44px; padding-inline:6px; flex:none; }
+@media(max-width:760px) and (min-height:560px) {
+ html .calculator-window .calculator-wizard-footer .button { min-height:48px; }
+ html .calculator-window .calculator-wizard-footer .button:last-child { flex:1; max-width:50%; }
+}
 .engineering-calculator input[inputmode="decimal"] { font-variant-numeric:tabular-nums; }
 
 /* One shared three-step flow; the footer stays outside the scrolling content. */
@@ -6838,8 +6846,10 @@ html .site-footer .footer-nav a svg { color:var(--primary); }
  html .site-footer .footer-top:hover { border-color:var(--primary); color:var(--primary); }
 }
 @media(max-width:760px) {
- html .site-footer .footer-main .footer-nav { display:grid; grid-template-columns:1fr; gap:0; }
- html .site-footer .footer-nav a { justify-content:space-between; padding-block:10px; border-bottom:1px solid var(--border); }
+ html .site-footer .footer-main .footer-nav { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 16px; }
+ html .site-footer .footer-nav :is(.footer-caption,a:last-child:nth-of-type(odd)) { grid-column:1/-1; }
+ html .site-footer .footer-nav a:last-child:nth-of-type(odd) { justify-content:center; }
+ html .site-footer .footer-nav a { justify-content:space-between; width:100%; margin:0; padding-block:10px; border-bottom:1px solid var(--border); }
  html .site-footer .footer-meta { margin-top:12px; padding-top:8px; border:0; }
  #calculator-result .engineering-outcomes dd { overflow-wrap:anywhere; font-variant-numeric:tabular-nums; }
 }
