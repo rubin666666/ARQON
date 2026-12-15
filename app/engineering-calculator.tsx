@@ -434,7 +434,12 @@ export function Calculator({ en, model, onModelChange, open, onOpenChange, onBro
             const rate=comparison(m).capacity;
             return {value:m.id,label:rate==null?m.name:m.name+' · '+format(rate)+t(' т/год',' t/h')};
           }),chooseModel)}
-          {select('calc-crop',t('Культура','Crop'),draft.cropId,data.crops.map(c=>({value:c.id,label:c[en?'en':'uk']})),applyReference)}
+          {select('calc-crop',t('Культура','Crop'),draft.cropId,data.crops.map(c=>{
+            const regime=selected?.reference.find(row=>row.cropId===c.id);
+            const cropName=c[en?'en':'uk'];
+            const label=regime ? cropName+' · '+(c.maxIncomingMoisture ?? regime.input)+'% → '+regime.output+'%' : cropName;
+            return {value:c.id,label};
+          }),applyReference)}
           {numeric('dailyHours',t('Робочих годин на добу','Operating hours per day'),true)}
           {numeric('volume',t('Прогнозований урожай за сезон, т','Forecast total seasonal harvest, t'),true)}
         </div>{reference && <div className="engineering-reference"><p>{data.crops.find(c=>c.id===draft.cropId)?.[en?'en':'uk']}: <b>{draft.initialMoisture}% → {draft.finalMoisture}%</b></p><p className="engineering-caption">{t('Початкова → кінцева вологість. Режим змінюється автоматично разом із культурою.','Incoming → final moisture. The regime changes automatically with the crop.')}</p><details className="calculator-help"><summary>{t('Що означають вологість і т/год?','What do moisture and t/h mean?')}</summary><p>{t('Вхідна вологість — частка води в зерні до сушіння; кінцева — після сушіння. т/год висушеного зерна — маса продукту після сушіння за одну годину, а не маса вологого зерна на вході.','Incoming moisture is the water content before drying; final moisture is the water content after drying. t/h dried grain is the mass produced after drying per hour, not the incoming wet grain mass.')}</p></details>{result.capacity!==null&&<p>{t('Продуктивність за даними виробника','Manufacturer capacity')}: <b>{result.capacity} {t('т/год висушеного зерна','t/h dried grain')}</b></p>}{result.missing.includes('CAPACITY_CURVE')&&<p>{t('Продуктивність для оновленої вологості ще уточнюється. Баланс зерна розраховано; час, повна собівартість та окупність з’являться після підтвердження даних виробником.','Capacity for the updated moisture is pending confirmation. Grain balance is calculated; duration, full cost and payback will be available once manufacturer data is confirmed.')}</p>}</div>}</fieldset>

@@ -5830,9 +5830,9 @@ html:not(.dark) {
 }
 html.dark {
  --background:#17191b; --surface:#202326; --surface-raised:#282c30; --surface-input:#1b1e21;
- --foreground:#f5f4f1; --muted:#c1c7cd; --border:#444a50; --primary:#ff7a3d;
- --section-surface:#1c1f22; --control-border:#7e8791;
- --ui-text:#f5f4f1; --ui-muted:#c1c7cd; --ui-panel:#202326; --ui-input:#1b1e21; --ui-border:#444a50;
+ --foreground:#f5f4f1; --muted:#c6cbd0; --border:#3c4248; --primary:#ff7a3d;
+ --section-surface:#1d2023; --control-border:#7e8791;
+ --ui-text:#f5f4f1; --ui-muted:#c6cbd0; --ui-panel:#202326; --ui-input:#1b1e21; --ui-border:#3c4248;
 }
 :root { --action-fill:#ac3b0b; --action-hover:#923108; --control-radius:12px; --radius-card:16px; --type-section:clamp(28px,2.8vw,42px); }
 main .section h2 { font-weight:500; letter-spacing:-.025em; line-height:1.2; }
@@ -7186,4 +7186,37 @@ html :is(.calculator-window,.model-comparison-dialog,.gallery-dialog) .calculato
  .calculator-print-sheet td { text-align:right; font-variant-numeric:tabular-nums; }
  .calculator-print-sheet p { break-inside:avoid; }
  .calculator-print-sheet p:last-child { padding-top:8px; border-top:1px solid #a6380b; font-size:9pt; line-height:1.45; }
+}
+
+/* Match the leading headings, including the title inside the product banner. */
+html main :is(#products .gallery-launch-copy,#about .about-intro,#calculator .calculator-launch-card,#technology .section-heading,#dryer-benefits .section-heading,#faq) h2 {
+ font-size:var(--type-section); font-weight:500; line-height:1.2; letter-spacing:-.025em; text-wrap:balance;
+}
+html main .gallery-launch-copy { min-width:0; }
+html main :is(.faq-topic,.product-benefit-grid article,.about-overview > section) {
+ border-color:transparent; box-shadow:none;
+}
+html.dark main :is(.faq-topic,.product-benefit-grid article,.about-overview > section) { background:var(--surface); }
+html.dark .model-drawer .model-spec-nav { background:var(--background); }
+html .model-drawer .model-specification-group { border:0; padding-block:14px; }
+html .model-drawer .model-specification-group h3 { font-weight:600; line-height:1.35; margin-bottom:12px; }
+html .model-drawer .model-specification-group .model-specs { display:grid; gap:5px; margin:0; }
+html .model-drawer .model-specification-group .model-specs > div {
+ border:0; border-radius:10px; padding:11px 12px; gap:3px 14px; background:transparent;
+}
+html .model-drawer .model-specification-group .model-specs > div:nth-child(odd) {
+ background:color-mix(in srgb,var(--foreground) 5%,transparent);
+}
+html .model-drawer .model-specification-group .model-specs[data-group="performance"] > div:nth-child(-n+3) {
+ background:color-mix(in srgb,var(--primary) 7%,var(--surface)); padding-block:13px;
+}
+html .model-drawer .model-specification-group .model-specs[data-group="performance"] > div:nth-child(-n+3) dd {
+ color:var(--primary); font-size:16px;
+}
+html .model-drawer .model-specification-group .model-specs dt { line-height:1.5; text-wrap:pretty; }
+html .model-drawer .model-specification-group .model-specs dd { margin:0; font-variant-numeric:tabular-nums; }
+html .calculator-window #calc-crop { cursor:pointer; font-variant-numeric:tabular-nums; }
+html .calculator-window #calc-crop:focus-visible { outline:2px solid var(--primary); outline-offset:3px; }
+@media(max-width:360px) {
+ html .calculator-window #calc-crop { padding-inline:8px; }
 }

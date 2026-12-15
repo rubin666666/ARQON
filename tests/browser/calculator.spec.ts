@@ -32,6 +32,9 @@ test('model and crop selection reach a partial result without invented prices', 
   await expect(models.locator('option[value="sahara-s10"]')).toHaveText(/^S10 · \d+(?:\.\d+)? t\/h$/);
   await models.selectOption('sahara-s10');
   await expect(models).toHaveValue('sahara-s10');
+  await expect(page.locator('#calc-crop option')).toHaveText([
+    'Corn · 25% → 15%', 'Sunflower · 14% → 7%', 'Rapeseed · 12% → 9%',
+  ]);
   await page.getByRole('combobox', { name: 'Crop', exact: true }).selectOption('sunflower');
   await expect(page.locator('.engineering-reference')).toContainText('14% → 7%');
   await page.getByRole('combobox', { name: 'Crop', exact: true }).selectOption('rapeseed');
