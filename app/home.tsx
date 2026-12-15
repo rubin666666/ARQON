@@ -332,7 +332,7 @@ export default function Home({
           </nav>}
         </div>
       </footer>
-      <Dialog open={!!modal} onOpenChange={(v) => !v && O('')}>
+      {process.env.NEXT_PUBLIC_FAQ_ONLY !== 'true' && <Dialog open={!!modal} onOpenChange={(v) => !v && O('')}>
         <DialogContent className="arqon-dialog" showCloseButton={false}>
           <DialogClose
             className="modal-close"
@@ -352,7 +352,7 @@ export default function Home({
             {t('Зрозуміло', 'Got it')}
           </button>
         </DialogContent>
-      </Dialog>
+      </Dialog>}
       <nav className="mobile-section-nav" aria-label={t('Швидкі переходи','Quick navigation')} data-visible={!!activeSection&&activeSection!=='technology'}>
         <a href="#technology" aria-current={activeSection==='technology'?'location':undefined}>{t('Технологія','Technology')}</a>
         <a href="#products" aria-current={activeSection==='products'?'location':undefined}>{t('Моделі','Models')}</a>

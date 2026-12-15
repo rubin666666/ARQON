@@ -7050,3 +7050,39 @@ html .model-photo-viewer[data-slot="dialog-content"][data-expanded="true"] {
  #calculator-result .missing-metric-help[open] { flex-basis:100%; }
  #calculator-result .engineering-outcomes dt { font-size:16px; }
 }
+
+/* Align dialog surfaces while keeping photo viewers and compact screens usable. */
+html [data-slot="dialog-content"]:is(.arqon-dialog,.calculator-window,.engineering-lead-dialog,.menu-dialog):not(.model-photo-viewer) {
+ background-color:var(--background);
+ color:var(--foreground);
+ border-color:var(--border);
+}
+html:not(.dark) [data-slot="dialog-content"]:is(.arqon-dialog,.calculator-window,.engineering-lead-dialog,.menu-dialog):not(.model-photo-viewer) {
+ background-color:var(--surface);
+}
+@media (min-width:761px) {
+ html [data-slot="dialog-content"]:is(.arqon-dialog,.calculator-window,.engineering-lead-dialog,.menu-dialog):not(.model-photo-viewer) { border-radius:24px; }
+}
+html [data-slot="dialog-content"] :is(.model-dialog-header,.dryer-dialog-heading,.calculator-window-heading) {
+ background-color:inherit; border-bottom:1px solid var(--border);
+}
+html #faq .faq-list details[open] > :is(p,.faq-share) {
+ background:color-mix(in srgb,var(--foreground) 5%,var(--surface));
+ border-inline-start:3px solid var(--primary);
+ padding-inline:clamp(12px,1vw,18px);
+}
+html #faq .faq-list details[open] > p {
+ margin:4px 0 0; padding-block:14px 6px; border-radius:0 12px 0 0;
+ font-weight:400; line-height:1.65;
+}
+html #faq .faq-list details[open] > .faq-share {
+ margin:0 0 14px; padding-block:6px 10px; border-radius:0 0 12px 0;
+ gap:6px 14px; align-items:center;
+}
+html #faq .faq-share .text-link {
+ display:inline-flex; align-items:center; gap:8px; text-align:left; white-space:normal;
+ color:var(--muted); font-size:14px; line-height:1.45; max-width:100%;
+}
+html #faq .faq-share .text-link:hover,html #faq .faq-share .text-link:focus-visible { color:var(--primary); }
+html #faq .faq-share output { flex-basis:100%; font-size:14px; color:var(--foreground); }
+html #faq .faq-share .button { max-width:100%; white-space:normal; padding-inline:12px; }

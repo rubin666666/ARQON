@@ -22,13 +22,32 @@ import { site, asset, localText, hasContacts, canSubmit } from '@/lib/site';
 import dryerDescription from '@/config/dryer-description.json';
 import {FaqItem,type CalculatorTarget} from './faq-item';
 import { EnquiryForm } from './enquiry-form';
-export function ContentSections({ en,onCalculate }: { en: boolean; onCalculate:(target:CalculatorTarget)=>void }) {
+function FaqSection({ en,onCalculate }: { en: boolean; onCalculate:(target:CalculatorTarget)=>void }) {
   const t = (a: string, b: string) => (en ? b : a);
   const faqTopics=[{id:'choosing',uk:'Вибір сушарки',en:'Choosing a dryer',questions:[
  {question:{uk:'Які культури наведені в характеристиках?',en:'Which crops are listed in the specifications?'},answer:{uk:'У характеристиках наведені режими сушіння для культур: '+site.models[0].specifications.slice(0,3).map(s=>s.label.uk.split(':')[0]).join(', ')+'. Для кожної культури вказані початкова й кінцева вологість та температура повітря.',en:'The specifications list drying conditions for: '+site.models[0].specifications.slice(0,3).map(s=>s.label.en.split(':')[0]).join(', ')+'. Each crop includes incoming and final moisture and air temperature.'}},
  {question:{uk:'Чим відрізняються моделі SAHARA?',en:'How do SAHARA models differ?'},answer:{uk:site.productIntro.uk+' У галереї можна порівняти характеристики 2–3 моделей за однакових умов сушіння.',en:site.productIntro.en+' In the gallery, compare the specifications of 2–3 models under the same drying conditions.'}},
  {question:{uk:'Що потрібно знати про монтаж?',en:'What should I know about installation?'},answer:dryerDescription.benefits[1].paragraphs[0]}
  ]},{id:'technology',uk:'Технологія сушіння',en:'Drying technology',questions:site.faq.slice(0,1)},{id:'calculation',uk:'Розрахунок і збереження',en:'Calculation and saving',questions:site.faq.slice(1)}].map(group=>({...group,questions:group.questions.filter(f=>localText(f.question,en)&&localText(f.answer,en))})).filter(group=>group.questions.length);
+  return site.faq.some(f => localText(f.question, en) && localText(f.answer, en)) ? (
+        <section className="section faq-section" id="faq">
+          <p className="eyebrow">FAQ</p>
+          <h2>{t('Питання та відповіді', 'Questions and answers')}</h2>
+          <div className="faq-groups">
+            {faqTopics.map(group=>{
+              const questions=group.questions;
+              return <section className="faq-topic" key={group.id} aria-labelledby={'faq-topic-'+group.id}><h3 tabIndex={-1} id={'faq-topic-'+group.id}>{en?group.en:group.uk}</h3><div className="faq-list">{questions.map(f=><FaqItem onCalculate={onCalculate} key={f.question.en} question={f.question} answer={f.answer} en={en}/>)}</div></section>;
+            })}
+          </div>
+        </section>
+      ) : null;
+}
+export function ContentSections({ en,onCalculate }: { en: boolean; onCalculate:(target:CalculatorTarget)=>void }) {
+  if (process.env.NEXT_PUBLIC_FAQ_ONLY === 'true') return <FaqSection en={en} onCalculate={onCalculate}/>;
+  return <FullSections en={en} onCalculate={onCalculate}/>;
+}
+function FullSections({ en,onCalculate }: { en: boolean; onCalculate:(target:CalculatorTarget)=>void }) {
+  const t = (a: string, b: string) => (en ? b : a);
   const [photo, setPhoto] = useState<number | null>(null),
     [playing, setPlaying] = useState<string | null>(null),
     [showMap, setShowMap] = useState(false);
@@ -117,18 +136,7 @@ export function ContentSections({ en,onCalculate }: { en: boolean; onCalculate:(
           )}
         </div>}
       </section>}
-      {site.faq.some(f => localText(f.question, en) && localText(f.answer, en)) && (
-        <section className="section faq-section" id="faq">
-          <p className="eyebrow">FAQ</p>
-          <h2>{t('Питання та відповіді', 'Questions and answers')}</h2>
-          <div className="faq-groups">
-            {faqTopics.map(group=>{
-              const questions=group.questions;
-              return <section className="faq-topic" key={group.id} aria-labelledby={'faq-topic-'+group.id}><h3 tabIndex={-1} id={'faq-topic-'+group.id}>{en?group.en:group.uk}</h3><div className="faq-list">{questions.map(f=><FaqItem onCalculate={onCalculate} key={f.question.en} question={f.question} answer={f.answer} en={en}/>)}</div></section>;
-            })}
-          </div>
-        </section>
-      )}
+      <FaqSection en={en} onCalculate={onCalculate}/>
       {hasContacts(en) && <section id="contacts" className="section contacts">
         <div>
           <p className="eyebrow">{t('Контакти в Україні', 'Contacts in Ukraine')}</p>

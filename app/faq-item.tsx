@@ -1,4 +1,5 @@
 'use client';
+import {Copy,Check} from 'lucide-react';
 import {useEffect,useRef,useState} from 'react';
 import {localText,localeUrl,type Localized} from '@/lib/site';
 
@@ -27,5 +28,5 @@ export function FaqItem({question,answer,en,onCalculate}:{onCalculate:(target:Ca
   let copied=false;try{await navigator.clipboard.writeText(url.href);copied=true;}catch{/* Keep the URL available for manual copying. */}
   setShared({url:url.href,copied});
  }
- return <details id={id} ref={details}><summary>{localText(question,en)}</summary><p>{localText(answer,en)}</p><div className="faq-share">{action&&<button type="button" className="button button-secondary" aria-haspopup="dialog" onClick={()=>onCalculate(action[0])}>{action[en?2:1]} <span aria-hidden="true">↗</span></button>}<button type="button" className="text-link" onClick={()=>{void share();}}>{en?'Copy link to question':'Скопіювати посилання на запитання'}</button>{shared&&<><output>{shared.copied?(en?'Link copied':'Посилання скопійовано'):(en?'Copy this link':'Скопіюйте посилання')}</output>{!shared.copied&&<input readOnly aria-label={en?'Question link':'Посилання на запитання'} value={shared.url} onFocus={event=>event.currentTarget.select()}/>}</>}</div></details>;
+ return <details id={id} ref={details}><summary>{localText(question,en)}</summary><p>{localText(answer,en)}</p><div className="faq-share">{action&&<button type="button" className="button button-secondary" aria-haspopup="dialog" onClick={()=>onCalculate(action[0])}>{action[en?2:1]} <span aria-hidden="true">↗</span></button>}<button type="button" className="text-link" onClick={()=>{void share();}}>{shared?.copied?<Check aria-hidden="true" size={16}/>:<Copy aria-hidden="true" size={16}/>}{en?'Copy link to question':'Скопіювати посилання на запитання'}</button>{shared&&<><output>{shared.copied?(en?'Link copied':'Посилання скопійовано'):(en?'Copy this link':'Скопіюйте посилання')}</output>{!shared.copied&&<input readOnly aria-label={en?'Question link':'Посилання на запитання'} value={shared.url} onFocus={event=>event.currentTarget.select()}/>}</>}</div></details>;
 }

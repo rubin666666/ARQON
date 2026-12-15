@@ -1,3 +1,4 @@
+import { isFaqOnly } from './pages-features.mjs';
 import { build } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/postcss';
@@ -7,6 +8,9 @@ import { pathToFileURL } from 'node:url';
 const base = (process.env.PAGES_BASE_PATH ?? '/ARQON').replace(/\/$/, '');
 if (base && !/^\/[A-Za-z0-9._/-]+$/.test(base))
   throw new Error('Invalid Pages base path');
+// Omit unpublished sections and their forms from the initial Pages bundle.
+const config = JSON.parse(fs.readFileSync('config/site.json', 'utf8'));
+const faqOnly = isFaqOnly(config);
 const shared = {
   configFile: false,
   base: base + '/',
@@ -17,7 +21,10 @@ const shared = {
       'next/image': path.resolve('components/static-image.tsx'),
     },
   },
-  define: { 'process.env.NEXT_PUBLIC_BASE_PATH': JSON.stringify(base) },
+  define: {
+    'process.env.NEXT_PUBLIC_BASE_PATH': JSON.stringify(base),
+    'process.env.NEXT_PUBLIC_FAQ_ONLY': JSON.stringify(String(faqOnly)),
+  },
   css: { postcss: { plugins: [tailwindcss()] } },
 };
 await build({

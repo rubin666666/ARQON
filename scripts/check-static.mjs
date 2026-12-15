@@ -1,3 +1,4 @@
+import { isFaqOnly } from './pages-features.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import assert from 'node:assert/strict';
@@ -17,14 +18,13 @@ while (pending.length) {
   staticDependencies.add(key);
   pending.push(...(manifest[key]?.imports ?? []));
 }
-assert.ok(
-  !(entry.dynamicImports ?? []).includes('_fontkit.es-X_Tjfain.js'),
-  'PDF fontkit must not be loaded directly by the page entry',
-);
-assert.ok(
-  (entry.dynamicImports ?? []).some((key) => /engineering-report/.test(key)) &&
-    (entry.dynamicImports ?? []).some((key) => /lib\/report/.test(key)),
-  'PDF generators must remain lazy-loaded',
+const lazyModules = entry.dynamicImports ?? [];
+assert.ok(!lazyModules.some(key => /fontkit/.test(key)), 'Only PDF modules should import fontkit');
+assert.ok(lazyModules.some(key => /engineering-report/.test(key)), 'Calculator PDF must remain lazy-loaded');
+assert.equal(
+  lazyModules.some(key => /lib\/report/.test(key)),
+  !isFaqOnly(site),
+  'Only builds with the enquiry form should include its lazy PDF module',
 );
 assert.ok(
   ![...staticDependencies].some((key) => /fontkit|engineering-report|lib\/report/.test(key)),
