@@ -64,3 +64,35 @@ for(const en of [false,true])test(`FAQ links open the exact answer ${en?'EN':'UK
   await page.goto(en?'en/':'./');
  }
 });
+
+for(const en of [false,true])test('season print summary '+(en?'EN':'UK'),async({page,browserName})=>{
+  await page.goto(en?'en/':'./');
+  await page.locator('.hero-calculator').click();
+  const next=page.locator('.calculator-wizard-footer .button').last();
+  await next.click();
+  if(en){
+    for(const [id,value] of [['fuelPrice','70'],['electricityPrice','8'],['dryerPrice','2000000'],['elevatorTariff','150']]){
+      await page.locator('#eng-'+id).fill(value);
+    }
+  }
+  await next.click();
+  const sheet=page.locator('.calculator-print-sheet');
+  await expect(sheet).toHaveCount(1);
+  await expect(sheet).toBeHidden();
+  await page.evaluate(()=>{window.print=()=>document.body.setAttribute('data-print-called','true');});
+  await page.getByRole('button',{name:en?'Print summary':'Друкувати підсумок',exact:true}).click();
+  await expect(page.locator('body')).toHaveAttribute('data-print-called','true');
+  await page.emulateMedia({media:'print'});
+  await expect(sheet).toBeVisible();
+  await expect(sheet).toContainText(en?'Preliminary estimate':'Бракує даних');
+  await expect(sheet.locator('h1')).toContainText('S9');
+  await expect(sheet.locator('table')).toHaveCount(2);
+  await expect(page.locator('.calculator-window')).toBeHidden();
+  if(browserName==='chromium'){
+    const pdf=await PDFDocument.load(await page.pdf({format:'A4',preferCSSPageSize:true}));
+    expect(pdf.getPageCount()).toBe(1);
+  }
+  await page.emulateMedia({media:'screen'});
+  await page.keyboard.press('Escape');
+  await expect(sheet).toHaveCount(0);
+});

@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import {createPortal} from 'react-dom';
 import {formatPayback} from '@/lib/payback-format.mjs';
 import { CompactDisclosure } from './compact-disclosure';
 import { Check, Wheat, Fuel, Calculator as CalculatorIcon, ArrowUpRight, Download, RotateCcw } from 'lucide-react';
@@ -375,8 +376,41 @@ export function Calculator({ en, model, onModelChange, open, onOpenChange, onBro
     const r: EngineeringResult = comparison(m);
     return <tr key={m.id} aria-current={m.id===model ? 'true':undefined}><th scope="row">{m.name}{m.id===model && <small>{t('Обрана','Selected')}</small>}</th><td>{format(r.capacity)}</td><td>{format(r.totalHours)}</td><td>{format(r.own?.perTonne)}</td><td>{r.warnings.includes('NO_PAYBACK')?t('Не досягається','Not reached'):formatPayback(r.paybackSeasons,en)}</td><td>{seasonFit(r)}</td><td><button type="button" className="text-link" onClick={()=>chooseModel(m.id)}>{t('Обрати','Select')} {m.name}</button></td></tr>;
   }
+  const scopeNote = t('Попередня сценарна оцінка, не комерційна пропозиція. Окупність враховує лише ціну сушарки; монтаж, підключення, додаткове обладнання й амортизація не включені. Сервісний резерв 1% ціни за сезон потребує підтвердження. Витрата палива є розрахунковою, не паспортною.','Preliminary scenario estimate, not a commercial offer. Payback uses the dryer price only; installation, connections, additional equipment, and depreciation are excluded. The 1% per-season service allowance needs confirmation. Fuel consumption is calculated, not a rated specification.');
+  const currency=t('грн','UAH');
+  const printValue=(value:number|null|undefined,unit:string)=>value==null?'—':format(value)+' '+unit;
+  const printSummary = open && mobileStep===2 && result.status!=='invalid' && typeof document!=='undefined';
   return <section id="calculator" className="section calculator-launcher">
     <div className="calculator-launch-card"><div><p className="eyebrow">{t('Калькулятор ефективності','Efficiency calculator')}</p><h2>{t('Порахуйте свій сезон','Calculate your season')}</h2><ul className="calculator-value-list">{[t('Час сушіння','Drying time'),t('Витрати на сушіння','Drying costs'),t('Порівняння з елеватором','Elevator comparison')].map(label=><li key={label}><Check size={18} aria-hidden="true"/>{label}</li>)}</ul><p className="calculator-payback-note">{t('Окупність — після введення ціни сушарки та потрібних витрат.','Payback — after entering the dryer price and required costs.')}</p><details className="calculator-entry-details"><summary>{t('Що потрібно для розрахунку','What you need to calculate')}</summary><p className="calculator-entry-guide">{t('Потрібні: модель, культура, обсяг зерна й робочий графік. Ціни можна додати пізніше. Результат: час сушіння, витрати та порівняння з елеватором; за достатніх даних — окупність. Результат можна зберегти у PDF.','You need: a model, crop, grain volume and operating schedule. Prices can be added later. Results show drying time, costs and comparison with an elevator; payback appears when enough data is available. You can save the result as a PDF.')}</p></details></div><button type="button" id="calculator-launch" className="button" onClick={event=>{event.currentTarget.focus();onOpenChange(true);}} aria-haspopup="dialog"><CalculatorIcon size={20}/>{hasSavedScenario?t('Продовжити мій розрахунок','Continue my calculation'):t('Відкрити калькулятор','Open calculator')}<ArrowUpRight size={18}/></button></div>
+    {printSummary && createPortal(
+      <article className="model-print-sheet calculator-print-sheet">
+        <p>ARQON · SAHARA</p>
+        <h1>{t('Ваш сезон','Your season')} · {selected?.name} · {data.crops.find(c=>c.id===draft.cropId)?.[en?'en':'uk']}</h1>
+        <p>{result.status==='ready'?t('Попередня оцінка','Preliminary estimate'):t('Доступний частковий розрахунок','Partial calculation available')}</p>
+        <h2>{t('Умови цього розрахунку','Conditions for this calculation')}</h2>
+        <table><tbody>{[
+          [t('Обсяг зерна','Grain volume'),printValue(input.volume,t('т','t'))],
+          [t('Вологість до → після','Moisture before → after'),draft.initialMoisture+'% → '+draft.finalMoisture+'%'],
+          [t('Робочий графік','Operating schedule'),draft.dailyHours+' '+t('год/добу','h/day')],
+          [fuel[en?'en':'uk'],printValue(input.fuelPrice,currency+'/'+fuelUnit)],
+          [t('Електроенергія','Electricity'),printValue(input.electricityPrice,currency+t('/кВт·год','/kWh'))],
+          [labels.ELEVATOR_TARIFF,printValue(input.elevatorTariff,draft.elevatorBasis==='tonne-point'?t('грн/т-%','UAH/t-%'):t('грн/т','UAH/t'))],
+          [labels.INVESTMENT,printValue(input.dryerPrice,currency)],
+        ].map(([label,value])=><tr key={label}><th scope="row">{label}</th><td>{value}</td></tr>)}</tbody></table>
+        <h2>{t('Результати','Results')}</h2>
+        <table><tbody>{[
+          [t('Продуктивність за висушеним зерном','Dried grain capacity'),printValue(result.capacity,t('т/год','t/h'))],
+          [t('Тривалість власного сушіння','Own drying duration'),printValue(result.own?.days,t('діб','days'))],
+          [t('Собівартість сушіння','Drying cost'),printValue(result.own?.perTonne,t('грн/т','UAH/t'))],
+          [t('Власна сушарка','Own dryer'),printValue(result.ownSystemCost,currency)],
+          [t('Елеватор','Elevator'),printValue(result.elevatorCost,currency)],
+          [t('Економія за сезон','Seasonal savings'),printValue(result.savings,currency)],
+          [t('Окупність','Payback'),result.warnings.includes('NO_PAYBACK')?t('Не досягається','Not reached'):result.paybackSeasons==null?'—':formatPayback(result.paybackSeasons,en)+' '+t('сезонів','seasons')],
+        ].map(([label,value])=><tr key={label}><th scope="row">{label}</th><td>{value}</td></tr>)}</tbody></table>
+        {missingItems.length>0&&<p>{t('Бракує даних','Missing information')} · {missingItems.map(item=>item.label).join(' · ')}</p>}
+        {result.warnings.map(code=><p key={code}>{warnings[code]}</p>)}
+        <p>{scopeNote}</p>
+      </article>, document.body)}
     <Dialog open={open} onOpenChangeComplete={value=>{if(value&&faqTarget){
         clearTarget();
         if(faqTarget==='calc-share')setMobileStep(2);
@@ -519,7 +553,7 @@ export function Calculator({ en, model, onModelChange, open, onOpenChange, onBro
 
           <details className="calculator-help"><summary>{t('Припущення та обмеження розрахунку','Calculation assumptions and limitations')}</summary><p className="engineering-caption">{t('Окупність враховує лише ціну сушарки; монтаж, підключення та додаткове обладнання не включені. Обслуговування: 1% ціни сушарки за сезон. Амортизація не враховується. Зарплата оператора включається лише за наявності введеного тарифу. Маса розрахована без втрат сухої речовини. Продуктивність доступна лише для наданих виробником режимів. Прочерк означає відсутні дані, а не нульові витрати.','Payback uses the dryer price only; installation, connections and additional equipment are excluded. Maintenance: 1% of dryer price per season. Depreciation is excluded. Operator wages are included only when a rate is entered. Mass assumes no dry-matter loss. Capacity is available only for manufacturer-supplied regimes. A dash means missing data, not zero costs.')}</p></details>
 
-          <p className="engineering-caption engineering-scope-note" role="note">{t('Попередня сценарна оцінка, не комерційна пропозиція. Окупність враховує лише ціну сушарки; монтаж, підключення, додаткове обладнання й амортизація не включені. Сервісний резерв 1% ціни за сезон потребує підтвердження. Витрата палива є розрахунковою, не паспортною.','Preliminary scenario estimate, not a commercial offer. Payback uses the dryer price only; installation, connections, additional equipment, and depreciation are excluded. The 1% per-season service allowance needs confirmation. Fuel consumption is calculated, not a rated specification.')}</p>
+          <p className="engineering-caption engineering-scope-note" role="note">{scopeNote}</p>
           <details className="engineering-details"><summary>{t('Матеріальний баланс та енергія','Material balance and energy')}</summary><dl className="engineering-metrics">
             {metric(t('Суха речовина','Dry matter'),result.own?.dryMatterKg,t('кг','kg'))}{metric(t('Енергія палива з урахуванням ККД','Fuel energy including efficiency'),result.own?.burnerMJ,t('МДж','MJ'))}
             {metric(t('Паливо для власного зерна','Fuel for own grain'),result.own?.fuelQuantity,fuelUnit)}{metric(t('Електроенергія для власного зерна','Electricity for own grain'),result.own?.electricityKwh,t('кВт·год','kWh'))}
@@ -534,7 +568,8 @@ export function Calculator({ en, model, onModelChange, open, onOpenChange, onBro
       {pdfBusy && <output className="engineering-pdf-status" aria-live="polite">{t('Готуємо PDF…','Preparing PDF…')}</output>}
       </aside>
     </div>
-    <div className="scenario-tools" hidden={mobileStep!==2}><button id="calc-share" type="button" className="button button-secondary" onClick={share} disabled={result.status==='invalid'||shareBusy} aria-busy={shareBusy}>{shareBusy?t('Копіюємо…','Copying…'):t('Поділитися сценарієм','Share scenario')}</button><CalculationBrief input={input} en={en} modelName={selected?.name||model} cropName={data.crops.find(c=>c.id===draft.cropId)?.[en?'en':'uk']||draft.cropId} fuelName={fuel[en?'en':'uk']} fuelUnit={fuelUnit} disabled={result.status==='invalid'}/><button type="button" className="text-link" onClick={()=>setResetOpen(true)}><RotateCcw size={16}/>{t('Скинути','Reset')}</button></div>
+    <div className="scenario-tools" hidden={mobileStep!==2}>
+      <button type="button" className="button button-secondary" disabled={!printSummary} onClick={()=>window.print()}>{t('Друкувати підсумок','Print summary')}</button><button id="calc-share" type="button" className="button button-secondary" onClick={share} disabled={result.status==='invalid'||shareBusy} aria-busy={shareBusy}>{shareBusy?t('Копіюємо…','Copying…'):t('Поділитися сценарієм','Share scenario')}</button><CalculationBrief input={input} en={en} modelName={selected?.name||model} cropName={data.crops.find(c=>c.id===draft.cropId)?.[en?'en':'uk']||draft.cropId} fuelName={fuel[en?'en':'uk']} fuelUnit={fuelUnit} disabled={result.status==='invalid'}/><button type="button" className="text-link" onClick={()=>setResetOpen(true)}><RotateCcw size={16}/>{t('Скинути','Reset')}</button></div>
     <p className="engineering-caption scenario-storage-note" role="note">{t('Параметри зберігаються лише в цьому браузері. Спільне посилання містить введені параметри розрахунку та ціни моделей, але не контакти для PDF. Скидання очищає збережений сценарій і повертає початкові значення.','Inputs are stored only in this browser. A shared link includes calculation inputs and model prices, but not PDF contact details. Reset clears the saved scenario and restores the initial values.')}</p>
     {notice && <output>{notice==='copied'?t('Посилання скопійовано.','Link copied.'):notice==='reset'?t('Параметри скинуто.','Parameters reset.'):notice==='legacy'?t('Відновлено основні параметри старого сценарію. Логістику, ціни продажу та нові поля перевірте окремо.','Restored core values from your previous scenario. Review logistics, sale prices and new fields separately.'):notice==='pdf-error'?t('Не вдалося сформувати PDF. Спробуйте ще раз.','Could not generate PDF. Please retry.'):t('Не вдалося відновити сценарій із посилання.','Unable to restore the linked scenario.')}</output>}
     {link && <label className="field">{t('Скопіюйте посилання','Copy the link')}<input readOnly value={link} onFocus={e=>e.currentTarget.select()}/></label>}

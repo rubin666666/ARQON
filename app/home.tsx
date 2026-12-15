@@ -26,6 +26,7 @@ import {
 import {
   ArrowUpRight,
   ArrowRight,
+  Boxes, Cog, Building2, CircleHelp, Calculator as CalculatorIcon,
   Menu,
   X,
   Sun,
@@ -63,16 +64,18 @@ export default function Home({
   }, [initialEnglish]);
   useEffect(()=>{
     let frame = 0;
+    let lastSection = '';
+    const sections = Array.from(document.querySelectorAll('main > section[id], main div#photo, main div#video'));
     const header=document.querySelector('header');
     let inset=-1;
     const update = ()=>{
-      cancelAnimationFrame(frame);
+      if (frame) return;
       frame = requestAnimationFrame(()=>{
-        const sections=document.querySelectorAll('main > section[id], main div#photo, main div#video');
+        frame = 0;
         const atEnd=window.scrollY+window.innerHeight>=document.documentElement.scrollHeight-2;
         const threshold=Math.max(108,Math.min(180,window.innerHeight*0.2));
         let current = '';
-        for(const el of Array.from(sections)){
+        for(const el of sections){
           const box=el.getBoundingClientRect();
           if(box.height && (atEnd || box.top<=threshold))current=el.id;
         }
@@ -82,7 +85,7 @@ export default function Home({
           inset=nextInset;
           header?.style.setProperty('--header-progress',String(inset/16));
         }
-        setActiveSection(current);
+        if (current!==lastSection) { lastSection=current; setActiveSection(current); }
       });
     };
     update(); window.addEventListener('scroll',update,{passive:true}); window.addEventListener('resize',update);
@@ -140,6 +143,7 @@ export default function Home({
       : 'Arqon — інженерно-технологічна компанія: промислова автоматизація, інтелектуальне обладнання та промислове ПЗ. Зерносушарки SAHARA та калькулятор окупності.');
     document.querySelector('link[rel="canonical"]')?.setAttribute('href', site.origin + localeUrl(en));
   }, [en]);
+  const menuIcons:Record<string,typeof Cog> = {products:Boxes, technology:Cog, about:Building2, faq:CircleHelp};
   const nav = [
     ['products', t('Продукти', 'Products')],
     ['technology', t('Технологія', 'Technology')],
@@ -208,13 +212,15 @@ export default function Home({
             >
               ×
             </DialogClose>
-            <a className="button menu-calculator" href="#calculator" onClick={()=>{M(false);setCalculatorOpen(true);}}>{t('Відкрити калькулятор','Open calculator')} <ArrowUpRight size={18}/></a>
+            <a className="button menu-calculator" href="#calculator" onClick={()=>{M(false);setCalculatorOpen(true);}}><CalculatorIcon size={18} aria-hidden="true"/>{t('Відкрити калькулятор','Open calculator')} <ArrowUpRight size={18}/></a>
             <nav className="menu-links">
-              {nav.filter(([id])=>id!=="calculator").map(([id, label]) => (
-                <div key={id}>
+              {nav.filter(([id])=>id!=="calculator").map(([id, label]) => {
+                const Icon=menuIcons[id];
+                return <div key={id}>
                   <a href={'#' + id} aria-current={activeSection===id?'location':undefined} onClick={() => M(false)}>
+                    {Icon&&<Icon aria-hidden="true" size={20}/>}
                     {label}
-                    <ArrowUpRight size={17} />
+                    <ArrowUpRight aria-hidden="true" size={17} />
                   </a>
                   {id === 'products' && (
                     <CompactDisclosure className="menu-model-picker" label={t('Моделі SAHARA','SAHARA models')}><div className="menu-models">
@@ -229,8 +235,8 @@ export default function Home({
                       ))}
                     </div></CompactDisclosure>
                   )}
-                </div>
-              ))}
+                </div>;
+              })}
             </nav>
           </DialogContent>
         </Dialog>
