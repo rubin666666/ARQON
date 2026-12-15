@@ -287,7 +287,12 @@ export default function Home({
           <p className="model-comparison-context">{t('Порівняйте продуктивність за однакових умов: ','Compare capacity under the same conditions: ')}{localText(site.models[0].specifications[0].label,en)}. {t('т/год — кількість висушеного зерна за годину.','t/h means the amount of dried grain per hour.')} <span>{t('Оберіть модель, щоб відкрити її в галереї.','Select a model to open it in the gallery.')}</span></p><div className="product-previews">{site.models.map(m=><button key={m.id} type="button" className="product-preview" aria-label={t('Відкрити галерею продуктів: ','Open product gallery: ')+m.name} aria-expanded={galleryOpen} aria-controls="model-gallery" onClick={event=>{event.currentTarget.focus();setGalleryModel(m.id);setGalleryOpen(true);}}><Image src={asset('/sahara-preview.webp')} width={240} height={240} alt={`${m.name} — ${t('технічна ілюстрація серії','technical series illustration')}`} loading="lazy"/><span className="preview-copy"><strong>{m.name}</strong><span className="preview-capacity"><b>{localText(m.specifications[0].value,en).split(' ')[0]}</b> {localText(m.specifications[0].value,en).split(' ').slice(1).join(' ')}<CapacityBar models={site.models} model={m} row={m.specifications[0].id}/></span></span><ArrowUpRight aria-hidden="true" size={18}/></button>)}</div>
         </section>
         <Technology en={en} />
-        <ModelDetails en={en} id={detailModel} onClose={()=>setDetailModel(null)} onCalculate={calculateModel} />
+        <ModelDetails en={en} id={detailModel} onSwitch={id=>{
+          setDetailModel(id);
+          const url=new URL(location.href);
+          url.searchParams.set('model',id);
+          history.replaceState(history.state,'',url);
+        }} onClose={()=>setDetailModel(null)} onCalculate={calculateModel} />
         <Calculator en={en} faqTarget={faqTarget} clearTarget={()=>setFaqTarget(null)} onBrowseModels={()=>{setGalleryFromCalculator(true);setCalculatorOpen(false);setGalleryModel(null);setGalleryOpen(true);}} model={selectedModel} onModelChange={setSelectedModel} open={calculatorOpen} onOpenChange={setCalculatorOpen} />
         <About en={en} />
         {site.equipmentPublished && <section id="equipment" className="section">

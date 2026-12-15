@@ -7220,3 +7220,58 @@ html .calculator-window #calc-crop:focus-visible { outline:2px solid var(--prima
 @media(max-width:360px) {
  html .calculator-window #calc-crop { padding-inline:8px; }
 }
+
+.harvest-overview,.price-progress {
+ display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between;
+ gap:8px 18px; padding:12px 14px; border-radius:12px; margin-block:12px;
+ background:color-mix(in srgb,var(--primary) 7%,var(--surface));
+ color:var(--foreground); font-size:15px; line-height:1.45;
+}
+.harvest-overview strong { font-weight:600; text-wrap:pretty; }
+.capacity-picker .capacity-shortcuts button[data-best-fit="true"] {
+ border-color:var(--primary); box-shadow:inset 0 0 0 1px var(--primary);
+ background:color-mix(in srgb,var(--primary) 10%,var(--surface));
+}
+.price-progress { margin:0 0 16px; font-variant-numeric:tabular-nums; }
+.price-progress progress { accent-color:var(--primary); height:12px; flex:1 1 140px; min-width:0; max-width:100%; }
+.model-detail-actions .detail-model-switch {
+ border:1px solid var(--control-border); border-radius:12px; min-height:48px;
+ padding:8px 12px; flex:0 0 100px; background:var(--surface-input);
+ color:var(--foreground); font:inherit; font-size:16px; font-weight:600; cursor:pointer;
+}
+.model-detail-actions select:focus-visible { outline:2px solid var(--primary); outline-offset:2px; }
+@media(max-width:760px) {
+ .model-drawer .model-detail-actions { gap:10px; padding-inline:12px; }
+ .model-drawer .detail-model-switch { flex-basis:82px; padding-inline:8px; }
+ .model-drawer .model-detail-actions .button { min-width:0; padding-inline:10px; white-space:normal; }
+ .scenario-table :is(td,th),.pair-spec :is(dt,dd),.capacity-picker .capacity-shortcuts button {
+   min-width:0; white-space:normal; overflow-wrap:anywhere; font-variant-numeric:tabular-nums;
+ }
+ .scenario-table .scenario-delta { text-wrap:pretty; }
+ .scenario-table tbody td { padding:10px; line-height:1.45; }
+ .scenario-table tbody tr[data-different="true"] > td { border-radius:8px; }
+ .scenario-table tbody tr { gap:4px 8px; padding-block:6px; }
+ .scenario-table tbody th:first-child { padding-bottom:0; }
+ .capacity-picker .capacity-shortcuts button { padding:10px 8px; }
+}
+@media(max-width:380px) {
+ .scenario-table tbody td { padding-inline:6px; }
+ .model-comparison-dialog .pair-spec dl { gap:8px; }
+ .model-comparison-dialog .pair-spec { padding-inline:10px; }
+ .model-comparison-dialog .model-pair-comparison[data-count="3"] .pair-spec dl > div { grid-template-columns:3em minmax(0,1fr); gap:6px; }
+}
+
+.price-progress progress { appearance:none; border:0; border-radius:8px; overflow:hidden; background:var(--border); height:8px; }
+.price-progress progress::-webkit-progress-bar { background:var(--border); }
+.price-progress progress::-webkit-progress-value { background:var(--primary); border-radius:8px; }
+.price-progress progress::-moz-progress-bar { background:var(--primary); border-radius:8px; }
+@media(max-width:760px) {
+ html .dryer-description-launch .dryer-description-label { grid-template-columns:minmax(0,1fr); }
+ html .dryer-description-launch .dryer-description-label > * { min-width:0; overflow-wrap:anywhere; white-space:normal; }
+}
+
+@media (max-width:380px) {
+ .model-comparison-dialog .comparison-filter { grid-template-columns:minmax(0,1.1fr) minmax(0,1fr); gap:4px 6px; }
+ .model-comparison-dialog .comparison-filter output { min-width:0; max-width:none; overflow-wrap:anywhere; }
+ .model-comparison-dialog .comparison-filter label { min-width:0; overflow-wrap:anywhere; padding-inline:5px; gap:5px; }
+}

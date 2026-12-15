@@ -13,8 +13,11 @@ test('harvest estimate uses dried grain and the selected model reaches PDF', asy
   const time=page.locator('.harvest-time').first();
   await expect(time).toContainText('125 h');
   await expect(time).toContainText('Within time');
+  await expect(page.locator('.harvest-overview')).toContainText('750 t');
+  await expect(page.locator('.harvest-overview')).toContainText('S9');
   await page.locator('.harvest-guide input').last().fill('124');
   await expect(time).toContainText('Over time');
+  await expect(page.locator('.harvest-overview')).toContainText('S10');
   await page.locator('.capacity-shortcuts button').first().click();
   await click('Calculate S9');
   await expect(page.locator('#calc-model')).toHaveValue('sahara-s9');

@@ -219,6 +219,8 @@ export function Calculator({ en, model, onModelChange, open, onOpenChange, onBro
     SERVICE_TARIFF:t('Тариф послуги сушіння','Drying service tariff'),
     INVESTMENT:t('Вартість сушарки','Dryer price'),
   };
+  const priceKeys=['fuelPrice','electricityPrice','elevatorTariff','dryerPrice'] as const;
+  const priceCount=priceKeys.filter(key=>input[key]!=null && !fieldError(key)).length;
   const missingCodes=result.missing.filter(code=>code!=='OPERATING_RATES'||!result.missing.includes('INVESTMENT'));
   const missingGroups: Record<string, [keyof typeof input, string][]> = {
     ENERGY_PRICES: [
@@ -443,7 +445,12 @@ export function Calculator({ en, model, onModelChange, open, onOpenChange, onBro
           {numeric('dailyHours',t('Робочих годин на добу','Operating hours per day'),true)}
           {numeric('volume',t('Прогнозований урожай за сезон, т','Forecast total seasonal harvest, t'),true)}
         </div>{reference && <div className="engineering-reference"><p>{data.crops.find(c=>c.id===draft.cropId)?.[en?'en':'uk']}: <b>{draft.initialMoisture}% → {draft.finalMoisture}%</b></p><p className="engineering-caption">{t('Початкова → кінцева вологість. Режим змінюється автоматично разом із культурою.','Incoming → final moisture. The regime changes automatically with the crop.')}</p><details className="calculator-help"><summary>{t('Що означають вологість і т/год?','What do moisture and t/h mean?')}</summary><p>{t('Вхідна вологість — частка води в зерні до сушіння; кінцева — після сушіння. т/год висушеного зерна — маса продукту після сушіння за одну годину, а не маса вологого зерна на вході.','Incoming moisture is the water content before drying; final moisture is the water content after drying. t/h dried grain is the mass produced after drying per hour, not the incoming wet grain mass.')}</p></details>{result.capacity!==null&&<p>{t('Продуктивність за даними виробника','Manufacturer capacity')}: <b>{result.capacity} {t('т/год висушеного зерна','t/h dried grain')}</b></p>}{result.missing.includes('CAPACITY_CURVE')&&<p>{t('Продуктивність для оновленої вологості ще уточнюється. Баланс зерна розраховано; час, повна собівартість та окупність з’являться після підтвердження даних виробником.','Capacity for the updated moisture is pending confirmation. Grain balance is calculated; duration, full cost and payback will be available once manufacturer data is confirmed.')}</p>}</div>}</fieldset>
-        <div data-step="1" hidden={mobileStep!==1}><div className="calculator-price-grid"><fieldset className="calc-group"><legend><Fuel size={18}/>{t('Енергоносії','Energy')}</legend><div className="fields">
+        <div data-step="1" hidden={mobileStep!==1}>
+          <label className="price-progress">
+            <span>{t('Основні ціни й тарифи','Key prices and rates')} · {priceCount}/{priceKeys.length}</span>
+            <progress value={priceCount} max={priceKeys.length}/>
+          </label>
+          <div className="calculator-price-grid"><fieldset className="calc-group"><legend><Fuel size={18}/>{t('Енергоносії','Energy')}</legend><div className="fields">
           {select('eng-fuel',t('Паливо для розрахунку','Scenario fuel'),draft.fuelId,data.fuels.map(f=>({value:f.id,label:f[en?'en':'uk']})),value=>{setEditKey(null);rememberEdit('fuel',true);setHasSavedScenario(true);setDraft(d=>({...d,fuelId:value,fuelPrice:''}));})}
           {numeric('fuelPrice',`${t('Ціна палива','Fuel price')}, ${t('грн','UAH')}/${fuelUnit}`,true)}
           {numeric('ambientTemperature',t('Температура довкілля, °C','Ambient temperature, °C'),true)}

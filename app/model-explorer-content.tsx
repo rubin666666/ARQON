@@ -48,6 +48,13 @@ export function ModelExplorer({en,onCalculate,open: controlledOpen,onOpenChange,
   const tonnes=positive(harvest),budget=positive(hours);
   const dried=regime?tonnes*(100-Number(regime[1]))/(100-Number(regime[2])):0;
   const invalid=!!((harvest&&!tonnes)||(hours&&!budget));
+  const estimates=site.models.map(model=>{
+    const capacity=cropRate(model,crop.id);
+    const duration=capacity>0&&dried>0&&!invalid?dried/capacity:null;
+    return {model,capacity,duration};
+  });
+  const fits=estimates.filter(({duration})=>duration!==null&&duration<=budget)
+    .sort((a,b)=>a.capacity-b.capacity);
   const [detailId,setDetailId]=useState<string|null>(null);
   const [localOpen,setLocalOpen]=useState(false);
   const open=controlledOpen ?? localOpen;
@@ -71,12 +78,18 @@ export function ModelExplorer({en,onCalculate,open: controlledOpen,onOpenChange,
           <label>{t('Доступні години (необов’язково)','Available hours (optional)')}<input inputMode="decimal" value={hours} aria-invalid={!!hours&&!budget} onChange={e=>setHours(e.target.value)}/></label>
         </div>
         <p aria-live="polite">{localText(crop.label,en)}. {invalid?t('Введіть додатне число до 9 цифр перед комою.','Enter a positive number with up to 9 digits before the decimal point.'):dried>0?t('Орієнтовний час без простоїв за умовами цієї таблиці.','Estimated running time without downtime under the conditions shown.'):t('Введіть обсяг, щоб побачити час сушіння.','Enter a volume to see drying time.')}  {t('Оберіть модель, щоб перейти до її картки.','Choose a model to jump to its card.')}</p>
+        {dried>0&&!invalid&&<output className="harvest-overview">
+          <span>{t('Після сушіння','After drying')} ≈ {dried<0.05?t('< 0,1','< 0.1'):dried.toLocaleString(en?'en-GB':'uk-UA',{maximumFractionDigits:1})} {t('т','t')}</span>
+          {budget>0&&<strong>{fits.length
+            ? t('Найменша модель, що встигає','Smallest model within the time limit')+' · '+fits[0].model.name
+            : t('Жодна модель не вкладається у вказаний час.','No model fits the available time.')}</strong>}
+        </output>}
         <div className="capacity-shortcuts">
-          {site.models.map(m=>{
+          {estimates.map(({model:m,duration})=>{
             const rate=m.specifications.find(spec=>spec.id===crop.id);
-            const capacity=cropRate(m,crop.id);
-            const duration=capacity>0&&dried>0&&!invalid?dried/capacity:null;
-            return <button type="button" key={m.id} onClick={()=>jumpToModel(m.id)}>
+
+
+            return <button data-best-fit={m.id===fits[0]?.model.id} type="button" key={m.id} onClick={()=>jumpToModel(m.id)}>
               <strong>{m.name}</strong>
               {rate?localText(rate.value,en):'—'}
               <CapacityBar models={site.models} model={m} row={crop.id}/>
@@ -95,9 +108,9 @@ export function ModelExplorer({en,onCalculate,open: controlledOpen,onOpenChange,
         </article>)}
       </div>
       </div><div className="gallery-comparison-bar" data-empty={compareIds.length===0}><div><strong>{t('Обрані моделі','Selected models')} ({compareIds.length}/3)</strong><div className="comparison-chips">{compared.length?compared.map(m=><span className="comparison-chip" key={m.id}><button type="button" aria-label={t("Перейти до ","Go to ")+m.name} onClick={()=>jumpToModel(m.id)}>{m.name}</button><button type="button" aria-label={t('Прибрати ','Remove ')+m.name} onClick={()=>setCompareIds(ids=>ids.filter(id=>id!==m.id))}>×</button></span>):<span>{t('Позначте 2–3 моделі для порівняння','Select 2–3 models to compare')}</span>}</div><output className="model-selection-hint">{compareIds.length===1?t("Оберіть ще одну модель","Select one more model"):compareIds.length===3?t("Максимум 3 моделі. Зніміть вибір, щоб обрати іншу.","Maximum 3 models. Deselect one to choose another."):compareIds.length===2?t("Можна порівняти або додати третю","Compare now or add a third model"):null}</output></div><button type="button" className="button" disabled={compareIds.length<2} onClick={()=>{rememberPosition();setComparisonScrolled(false);setComparisonOpen(true);}}>{t('Порівняти характеристики','Compare specifications')}</button></div><Dialog open={comparisonOpen} onOpenChange={setComparisonOpen} onOpenChangeComplete={value=>{if(!value)restorePosition();}}><DialogContent className="arqon-dialog model-comparison-dialog" data-compact-comparison="true" showCloseButton={false}><div className="model-dialog-header"><DialogClose className="modal-close" aria-label={t('Закрити порівняння','Close comparison')}>×</DialogClose><DialogTitle>{t('Порівняння моделей','Model comparison')}</DialogTitle><DialogDescription>{t('Характеристики виробника для зазначених режимів сушіння. Виділено рядки з відмінностями.','Manufacturer specifications for the stated drying regimes. Rows with differences are highlighted.')}</DialogDescription></div><div className="model-dialog-scroll"><div className="comparison-filter"><button type="button" className="text-link comparison-change-models" onClick={()=>setComparisonOpen(false)}>← {t("Змінити моделі","Change models")}</button><label><input type="checkbox" checked={differencesOnly} onChange={event=>setDifferencesOnly(event.target.checked)}/>{t('Тільки відмінності','Only differences')}</label><output aria-live="polite">{t('Характеристик показано','Specifications shown')}: {visibleRows.length} / {comparisonRows.length}{!differencesOnly&&<span className="difference-count">{t('Відмінностей','Differences')} · {differentRows.length}</span>}</output></div>{differencesOnly&&visibleRows.length===0&&<p className="comparison-empty">{t('У наведених характеристиках обраних моделей відмінностей немає. Вимкніть «Тільки відмінності», щоб переглянути всі значення.','The listed specifications of the selected models have no differences. Turn off “Only differences” to view all values.')}</p>}<p className="comparison-swipe-hint" aria-hidden={comparisonScrolled} style={{visibility:comparisonScrolled?'hidden':undefined}}>{t("Гортайте таблицю вправо, щоб побачити інші моделі →","Scroll the table right to see more models →")}</p><section tabIndex={0} onScroll={event=>{if(event.currentTarget.scrollLeft>12)setComparisonScrolled(true);}} className="spec-comparison-scroll" aria-label={t('Таблиця характеристик','Specifications table')}>{<ModelPairComparison models={compared} rows={visibleRows} en={en} onCalculate={id=>{setComparisonOpen(false);setOpen(false);onCalculate(id);}}/>}<table><thead><tr><th>{t('Характеристика','Specification')}</th>{compared.map(m=><th key={m.id}>{m.name}</th>)}</tr></thead>{groupSpecifications(visibleRows).map(group=><tbody key={group.id} data-spec-group={group.id}><tr className="comparison-group-heading"><th scope="rowgroup" colSpan={compared.length+1}><span>{en?group.en:group.uk}</span></th></tr>{group.rows.map(spec=><tr key={spec.id} data-spec-id={spec.id} data-different={specificationsDiffer(compared,spec.id,en)}><th scope="row">{localText(spec.label,en)}</th>{compared.map(m=><td key={m.id}>{localText(m.specifications.find(s=>s.id===spec.id)?.value??{uk:'—',en:'—'},en)}<CapacityBar models={compared} model={m} row={spec.id}/></td>)}</tr>)}</tbody>)}<tbody><tr><th>{t('Розрахунок сезону','Season calculation')}</th>{compared.map(m=><td key={m.id}><button className="button" type="button" onClick={()=>{setComparisonOpen(false);setOpen(false);onCalculate(m.id);}}>{t('Розрахувати','Calculate')} {m.name}</button></td>)}</tr></tbody></table><details className="calculator-help"><summary>{t('Як читати продуктивність?','How to read capacity?')}</summary><p>{t('т/год сухого зерна — маса зерна після сушіння за одну годину. Порівнюйте моделі для однакової культури, початкової та кінцевої вологості й температури повітря, зазначених у рядку.','t/h dried grain is the mass after drying per hour. Compare models at the same crop, incoming and final moisture, and air temperature stated in the row.')}</p></details></section></div></DialogContent></Dialog>
-    <ModelDetails en={en} onReturn={restorePosition} id={detailId} onClose={()=>setDetailId(null)} onCalculate={id=>{setDetailId(null);setOpen(false);onCalculate(id);}}/></DialogContent></Dialog></>;
+    <ModelDetails en={en} onReturn={restorePosition} onSwitch={setDetailId} id={detailId} onClose={()=>setDetailId(null)} onCalculate={id=>{setDetailId(null);setOpen(false);onCalculate(id);}}/></DialogContent></Dialog></>;
 }
-export function ModelDetails({en,id,onClose,onCalculate,onReturn}:{en:boolean;id:string|null;onClose:()=>void;onCalculate:(id:string)=>void;onReturn?:()=>void}) {
+export function ModelDetails({en,id,onClose,onCalculate,onReturn,onSwitch}:{onSwitch:(id:string)=>void;en:boolean;id:string|null;onClose:()=>void;onCalculate:(id:string)=>void;onReturn?:()=>void}) {
   const [sharedLink,setSharedLink]=useState<{id:string;url:string;copied:boolean}|null>(null);
   async function shareModel() {
     if(!id)return;
@@ -116,5 +129,9 @@ export function ModelDetails({en,id,onClose,onCalculate,onReturn}:{en:boolean;id
     <details className="calculator-help model-preparation"><summary>{t('Що підготувати для підбору сушарки?','What should I prepare for dryer selection?')}</summary><ul><li>{t('Культура та обсяг вхідного зерна за сезон.','Crop and incoming grain volume per season.')}</li><li>{t('Бажана кількість робочих годин на добу та доступний час сезону.','Desired operating hours per day and available seasonal time.')}</li><li>{t('Доступне паливо та відомі ціни на енергоносії.','Available fuel and any known energy prices.')}</li><li>{t('Відома ціна сушарки й тариф елеватора — для порівняння витрат.','Any known dryer price and elevator tariff for cost comparison.')}</li></ul><p>{t('Кнопка «Розрахувати для» відкриє калькулятор з цією моделлю. Невідомі ціни можна залишити порожніми, а результат зберегти у PDF чи скопіювати основні параметри.','Calculate for opens the calculator with this model. Leave unknown prices blank, then save the result as a PDF or copy the basic parameters.')}</p></details>
     {m.datasheet && <a className="button button-secondary" href={asset(m.datasheet)} target="_blank" rel="noreferrer">{t('Технічний PDF','Technical PDF')}</a>}
     </>}
-  </div>{m&&<div className="model-detail-actions"><strong>{m.name}</strong><button className="button" onClick={()=>{onClose();onCalculate(m.id);}}>{t('Розрахувати для','Calculate for')} {m.name}</button></div>}</DialogContent></Dialog>;
+  </div>{m&&<div className="model-detail-actions">
+    <select className="detail-model-switch" value={m.id} aria-label={t('Змінити модель','Switch model')} onChange={event=>{
+      setSharedLink(null);
+      onSwitch(event.target.value);
+    }}>{site.models.map(model=><option key={model.id} value={model.id}>{model.name}</option>)}</select><button className="button" onClick={()=>{onClose();onCalculate(m.id);}}>{t('Розрахувати для','Calculate for')} {m.name}</button></div>}</DialogContent></Dialog>;
 }
