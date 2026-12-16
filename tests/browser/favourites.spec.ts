@@ -8,12 +8,16 @@ test('saved models survive reload independently of comparison', async ({page})=>
   await save.click();
   await expect(save).toHaveAttribute('aria-pressed','true');
   await page.reload();
+  await page.locator('.hero-favourites button').filter({hasText:'S10'}).click();
+  await expect(page.locator('.model-drawer [data-slot="dialog-title"]')).toHaveText('S10');
+  await page.getByRole('button',{name:'Close details'}).click();
   await gallery.click();
   await expect(page.locator('.gallery-card input:checked')).toHaveCount(0);
-  await page.locator('.saved-models button').click();
+  await page.locator('.gallery-dialog .saved-models button').click();
   await expect(page.locator('#gallery-sahara-s10 h3')).toBeFocused();
   await save.click();
   await expect(page.locator('.saved-models')).toHaveCount(0);
+  await expect(page.locator('.hero-favourites')).toHaveCount(0);
 });
 
 test('short landscape view leaves room for specifications',async({page})=>{

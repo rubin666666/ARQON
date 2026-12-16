@@ -8,6 +8,8 @@ for(const en of [false,true])test(`large results fit narrow screens ${en?'EN':'U
  const costs=page.locator('.seasonal-costs');
  await expect(costs.locator('strong')).toHaveCount(2);
  await expect(costs.locator('strong').last()).toContainText(en?'UAH':'грн');
+ await expect(costs.locator('.cost-per-tonne')).toHaveCount(2);
+ await expect(costs.locator('[data-cheaper="true"] .cost-label small')).toHaveText(en?'Lower cost':'Дешевше');
  const bars=await costs.locator('.cost-track > span').evaluateAll(items=>items.map(n=>n.getBoundingClientRect().width));
  expect(bars[0]).toBeGreaterThan(0);
  expect(bars[1]).toBeGreaterThan(bars[0]);

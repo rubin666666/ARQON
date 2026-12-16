@@ -10,20 +10,22 @@ import { ModelPhoto } from './model-photo';
 import { Dialog, DialogContent, DialogTitle, DialogDescription, DialogClose } from '@/components/ui/dialog';
 import { site, asset, localText, readPreference, writePreference } from '@/lib/site';
 
-export function ModelExplorer({en,onCalculate,open: controlledOpen,onOpenChange,initialModelId,onResume}: {onResume?:()=>void;en:boolean;onCalculate:(id:string)=>void;open?:boolean;onOpenChange?: (open:boolean)=>void;initialModelId?:string|null}) {
+export function readFavourites():string[]{
+    try {
+      const ids:unknown=JSON.parse(readPreference('arqon-favourites')??'[]');
+      if(Array.isArray(ids))return site.models.filter(m=>ids.includes(m.id)).map(m=>m.id);
+    }catch{/* Ignore malformed local data. */}
+    return [];
+}
+
+export function ModelExplorer({en,savedIds,setSavedIds,onCalculate,open: controlledOpen,onOpenChange,initialModelId,onResume}: {savedIds:string[];setSavedIds:(ids:string[])=>void;onResume?:()=>void;en:boolean;onCalculate:(id:string)=>void;open?:boolean;onOpenChange?: (open:boolean)=>void;initialModelId?:string|null}) {
   const scrollBody=useRef<HTMLDivElement|null>(null);
   const scrollPosition=useRef(0);
   const rememberPosition=()=>{if(scrollBody.current)scrollPosition.current=scrollBody.current.scrollTop;};
   const restorePosition=()=>{requestAnimationFrame(()=>{if(scrollBody.current)scrollBody.current.scrollTop=scrollPosition.current;});};
   const selectedCard=useRef<HTMLElement|null>(null);
   // The gallery mounts on first open. Restore before the first interactive frame.
-  const [savedIds,setSavedIds]=useState<string[]>(()=>{
-    try {
-      const ids:unknown=JSON.parse(readPreference('arqon-favourites')??'[]');
-      if(Array.isArray(ids))return site.models.filter(m=>ids.includes(m.id)).map(m=>m.id);
-    }catch{/* Ignore malformed local data. */}
-    return [];
-  });
+
   const [sessionOnly,setSessionOnly]=useState(false);
   function toggleSaved(id:string){
     const next=savedIds.includes(id)?savedIds.filter(key=>key!==id):[...savedIds,id];

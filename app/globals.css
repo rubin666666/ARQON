@@ -7343,3 +7343,37 @@ main > section[tabindex="-1"]:focus-visible h2:first-of-type { text-decoration:u
  .model-drawer .model-dialog-header :is(.dialog-back,h2) { flex:none; }
  .model-drawer .model-dialog-header p { font-size:13px; line-height:1.35; }
 }
+
+.hero .hero-favourites { grid-column:1/-1; margin:16px 0 0; max-width:100%; }
+.hero-favourites strong { font-size:14px; color:var(--muted); }
+.hero-favourites button { padding-inline:12px; }
+@media(max-width:1000px) { .hero .hero-favourites { justify-content:center; } }
+@media(min-width:1001px) {
+ html .first-screen > .hero:has(.hero-favourites) { grid-template-rows:1fr auto auto auto auto 1fr; }
+ html .hero .hero-copy:has(.hero-favourites) > .hero-product-art { grid-row-end:7; }
+ .hero .hero-favourites { grid-column:1; }
+}
+.seasonal-costs .cost-label { display:flex; align-items:center; flex-wrap:wrap; gap:6px 10px; }
+.seasonal-costs .cost-label small {
+ color:var(--primary); background:color-mix(in srgb,var(--primary) 9%,var(--surface));
+ font-size:13px; font-weight:600; border-radius:8px; padding:2px 8px;
+}
+.seasonal-costs .cost-per-tonne { color:var(--muted); font-size:14px; line-height:1.5; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
+.seasonal-costs > div[data-cheaper="true"] .cost-track > span { background:var(--primary); }
+.seasonal-costs > div[data-cheaper="false"] .cost-track > span { background:var(--muted); }
+.calculator-window .field-feedback .engineering-field-error {
+ display:flex; align-items:flex-start; gap:8px; padding:8px 10px; font-size:14px; line-height:1.45;
+}
+.engineering-field-error .error-mark { flex:none; margin-top:1px; color:var(--danger); }
+html .calculator-window .calculator-input-wrap input[aria-invalid="true"] { outline:none; border:0; }
+.calculator-window .field:has(input[aria-invalid="true"]) > label { color:var(--danger); font-weight:600; }
+.calculator-window input[aria-invalid="true"] { scroll-margin-block:24px 96px; }
+
+@media(min-width:761px) and (min-height:601px) and (max-height:820px) {
+ html :is(.gallery-dialog,.model-drawer) .model-dialog-header,
+ html .dryer-description-dialog .dryer-dialog-heading,
+ html .calculator-window:not([data-short-viewport]) .calculator-window-heading { padding-block:16px; }
+}
+@media(min-height:601px) {
+ html .calculator-window:not([data-short-viewport]) .calculator-window-heading .modal-close { align-self:flex-start; }
+}

@@ -1,5 +1,5 @@
 'use client';
-import { ModelExplorer, ModelDetails } from './model-explorer';
+import { ModelExplorer, ModelDetails, readFavourites } from './model-explorer';
 import { useState, useEffect } from 'react';
 import Image from 'next/image';
 import {CapacityBar} from './model-pair-comparison';
@@ -57,6 +57,7 @@ export default function Home({
     [galleryOpen, setGalleryOpen] = useState(false),
     [galleryFromCalculator,setGalleryFromCalculator] = useState(false),
     [galleryModel, setGalleryModel] = useState<string|null>(null),
+    [savedIds,setSavedIds] = useState<string[]>([]),
     [detailModel, setDetailModel] = useState<string|null>(null),
     [activeSection, setActiveSection] = useState('');
   useEffect(() => {
@@ -125,11 +126,19 @@ export default function Home({
           matchMedia('(prefers-color-scheme: dark)').matches),
     );
     setThemeReady(true);
+    setSavedIds(readFavourites());
+    const syncSaved=(event:StorageEvent)=>{
+      if(event.key==='arqon-favourites'||event.key===null)setSavedIds(readFavourites());
+    };
+    window.addEventListener('storage',syncSaved);
     if (new URLSearchParams(location.search).get('lang') === 'en') E(true);
     const syncLocale = () =>
       E(location.pathname.replace(/\/$/, '').endsWith('/en'));
     window.addEventListener('popstate', syncLocale);
-    return () => window.removeEventListener('popstate', syncLocale);
+    return () => {
+      window.removeEventListener('popstate', syncLocale);
+      window.removeEventListener('storage',syncSaved);
+    };
   }, []);
   /* oxlint-enable react/react-compiler */
   useEffect(() => {
@@ -269,6 +278,13 @@ export default function Home({
               </a>
               <button type="button" className="button button-secondary hero-calculator" aria-haspopup="dialog" onClick={event=>{event.currentTarget.focus();setCalculatorOpen(true);}}>{t('Відкрити калькулятор','Open calculator')}<ArrowRight size={18}/></button>
             </div>
+            {savedIds.length>0&&<div className="saved-models hero-favourites">
+              <strong>{t('Обране','Favourites')}</strong>
+              {site.models.filter(m=>savedIds.includes(m.id)).map(m=>
+                <button key={m.id} type="button" aria-haspopup="dialog" onClick={event=>{event.currentTarget.focus();setDetailModel(m.id);}}>
+                  {m.name}<ArrowUpRight size={15} aria-hidden="true"/>
+                </button>)}
+            </div>}
             <details className="hero-technical"><summary>{t('Технічний опис сушарки','Technical dryer description')}</summary><p className="hero-description">{localText(dryerDescription.intro,en)}</p></details>
           </div>
         </section>
@@ -282,7 +298,7 @@ export default function Home({
               <span className="eyebrow">{t('Серія SAHARA','SAHARA series')}</span>
               <h2>{t('Оберіть сушарку для свого сезону','Choose the dryer for your season')}</h2>
               <p className="engineering-caption">{t('У галереї: фото, характеристики та порівняння 2–3 моделей.','Inside the gallery: photos, specifications and comparison of 2–3 models.')}</p>
-              <ModelExplorer en={en} onResume={galleryFromCalculator?()=>{setGalleryOpen(false);setGalleryFromCalculator(false);setCalculatorOpen(true);}:undefined} open={galleryOpen} initialModelId={galleryModel} onOpenChange={value=>{setGalleryOpen(value);if(!value){setGalleryModel(null);setGalleryFromCalculator(false);}}} onCalculate={calculateModel} />
+              <ModelExplorer savedIds={savedIds} setSavedIds={setSavedIds} en={en} onResume={galleryFromCalculator?()=>{setGalleryOpen(false);setGalleryFromCalculator(false);setCalculatorOpen(true);}:undefined} open={galleryOpen} initialModelId={galleryModel} onOpenChange={value=>{setGalleryOpen(value);if(!value){setGalleryModel(null);setGalleryFromCalculator(false);}}} onCalculate={calculateModel} />
               <a className="text-link" href="#calculator" aria-haspopup="dialog" onClick={event=>{event.currentTarget.focus();setCalculatorOpen(true);}}>{t('Відкрити калькулятор','Open calculator')}<ArrowUpRight size={18}/></a>
             </div>
           </div>
@@ -292,6 +308,7 @@ export default function Home({
         <ModelDetails en={en} id={detailModel} onSwitch={id=>{
           setDetailModel(id);
           const url=new URL(location.href);
+          if(!url.searchParams.has('model'))return;
           url.searchParams.set('model',id);
           history.replaceState(history.state,'',url);
         }} onClose={()=>setDetailModel(null)} onCalculate={calculateModel} />
