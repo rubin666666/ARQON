@@ -90,7 +90,7 @@ export function ModelExplorer({en,savedIds,setSavedIds,onCalculate,open: control
         {savedIds.map(id=><button type="button" key={id} onClick={()=>jumpToModel(id)}>{site.models.find(m=>m.id===id)?.name}</button>)}
       </div>}
       {sessionOnly&&<output>{t('Браузер не зберіг зміни в обраному. Вони діють до оновлення сторінки.','Your browser could not save favourites. Changes will last until you reload.')}</output>}
-      <details className="calculator-help model-choice-help"><summary>{t('Чим відрізняються моделі?','How do the models differ?')}</summary><p>{t('Почніть із продуктивності: скільки висушеного зерна модель видає за годину. Порівнюйте той самий рядок культури, вологості та температури на різних картках. Більша продуктивність не визначає окупність сама по собі — для цього відкрийте розрахунок зі своїм обсягом і цінами.','Start with capacity: how much dried grain the model produces per hour. Compare the same crop, moisture and temperature row across cards. Higher capacity alone does not determine payback — use your volume and prices in the calculator.')}</p></details>
+
       <details className="capacity-picker">
         <summary>{t('Підібрати модель за культурою та обсягом','Find a model by crop and volume')}</summary>
         <fieldset aria-label={t('Культура для огляду','Crop to preview')}>
@@ -99,8 +99,9 @@ export function ModelExplorer({en,savedIds,setSavedIds,onCalculate,open: control
         </fieldset>
         <div className="harvest-guide">
           <label>{t('Зерно до сушіння, т','Incoming grain, t')}<input inputMode="decimal" value={harvest} aria-invalid={!!harvest&&!tonnes} onChange={e=>setHarvest(e.target.value)}/></label>
-          <label>{t('Доступні години (необов’язково)','Available hours (optional)')}<input inputMode="decimal" value={hours} aria-invalid={!!hours&&!budget} onChange={e=>setHours(e.target.value)}/></label>
+          <label>{t('Доступні години (необов’язково)','Available hours (optional)')}<input aria-describedby="harvest-hours-help" inputMode="decimal" value={hours} aria-invalid={!!hours&&!budget} onChange={e=>setHours(e.target.value)}/></label>
         </div>
+        <span id="harvest-hours-help">{t('Щоб отримати рекомендацію, вкажіть доступний час. Наприклад, 10 днів по 12 годин — це 120 годин.','Enter the time available for a recommendation. For example, 10 days at 12 hours a day gives you 120 hours.')}</span>
         <p aria-live="polite">{localText(crop.label,en)}. {invalid?t('Введіть додатне число до 9 цифр перед комою.','Enter a positive number with up to 9 digits before the decimal point.'):dried>0?t('Орієнтовний час без простоїв за умовами цієї таблиці.','Estimated running time without downtime under the conditions shown.'):t('Введіть обсяг, щоб побачити час сушіння.','Enter a volume to see drying time.')}  {t('Оберіть модель, щоб перейти до її картки.','Choose a model to jump to its card.')}</p>
         {dried>0&&!invalid&&<output className="harvest-overview">
           <span>{t('Після сушіння','After drying')} ≈ {dried<0.05?t('< 0,1','< 0.1'):dried.toLocaleString(en?'en-GB':'uk-UA',{maximumFractionDigits:1})} {t('т','t')}</span>
@@ -108,6 +109,9 @@ export function ModelExplorer({en,savedIds,setSavedIds,onCalculate,open: control
             ? t('Найменша модель, що встигає','Smallest model within the time limit')+' · '+fits[0].model.name
             : t('Жодна модель не вкладається у вказаний час.','No model fits the available time.')}</strong>}
         </output>}
+        {recommended&&<button className="recommended-jump" type="button" onClick={()=>jumpToModel(recommended.model.id)}>
+          {t('Перейти до моделі','View model')} {recommended.model.name} <span aria-hidden="true">↓</span>
+        </button>}
         <div className="capacity-shortcuts">
           {estimates.map(({model:m,duration})=>{
             const rate=m.specifications.find(spec=>spec.id===crop.id);
@@ -131,6 +135,7 @@ export function ModelExplorer({en,savedIds,setSavedIds,onCalculate,open: control
           })}
         </div>
       </details>
+      <details className="calculator-help model-choice-help"><summary>{t('Чим відрізняються моделі?','How do the models differ?')}</summary><p>{t('Почніть із продуктивності: скільки висушеного зерна модель видає за годину. Порівнюйте той самий рядок культури, вологості та температури на різних картках. Більша продуктивність не визначає окупність сама по собі — для цього відкрийте розрахунок зі своїм обсягом і цінами.','Start with capacity: how much dried grain the model produces per hour. Compare the same crop, moisture and temperature row across cards. Higher capacity alone does not determine payback — use your volume and prices in the calculator.')}</p></details>
       <div className="gallery-grid">
         {site.models.map(m=><article id={"gallery-"+m.id} className="gallery-card" data-selected={compareIds.includes(m.id)} key={m.id} ref={m.id===initialModelId?selectedCard:undefined}>
           <ModelPhoto name={m.name} src={m.image} en={en} onReturn={restorePosition} />

@@ -21,6 +21,8 @@ test('harvest estimate uses dried grain and the selected model reaches PDF', asy
   await expect(page.locator('.capacity-shortcuts [data-best-fit="true"] .harvest-delta')).toHaveText('Recommended');
   await expect(page.locator('.harvest-delta').nth(2)).toContainText('faster than S10');
   await expect(page.locator('.harvest-overview')).toContainText('S10');
+  await page.locator('.recommended-jump').click();
+  await expect(page.locator('#gallery-sahara-s10 h3')).toBeFocused();
   await page.locator('.capacity-shortcuts button').first().click();
   await click('Calculate S9');
   await expect(page.locator('#calc-model')).toHaveValue('sahara-s9');

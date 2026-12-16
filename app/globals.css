@@ -1870,28 +1870,6 @@ footer a:hover {
   border-color: var(--primary);
   background: var(--surface);
 }
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .section-heading,
-    .technology-heading,
-    .technology-topic,
-    .photo-grid {
-      animation: section-enter linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 22%;
-    }
-  }
-}
-@keyframes section-enter {
-  from {
-    opacity: 0.65;
-    transform: translateY(14px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
 @media (max-width: 800px) {
   .technology-detail,
   .media-grid {
@@ -4048,25 +4026,6 @@ html:not(.dark) :is(.company-grid article, .products article, .engineering-calcu
  .calculator-window .field input,.calculator-window .field select {scroll-margin-block:20px;}
  .calculator-window .calc-fields > .button {width:100%;}
  .calculator-window .engineering-hint > summary,.calculator-window .engineering-details > summary {min-height:44px;align-content:center;}
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .hero-copy > *,
-  .hero-art,
-  .benefits > div {
-    animation: arqon-reveal var(--motion-standard) var(--ease-standard) both;
-  }
-
-  .hero-copy > *:nth-child(2) { animation-delay: 60ms; }
-  .hero-copy > *:nth-child(3) { animation-delay: 120ms; }
-  .hero-copy > *:nth-child(4) { animation-delay: 180ms; }
-  .benefits > div:nth-child(2) { animation-delay: 70ms; }
-  .benefits > div:nth-child(3) { animation-delay: 140ms; }
-}
-
-@keyframes arqon-reveal {
-  from { opacity: 0; transform: translateY(10px); }
-  to { opacity: 1; transform: translateY(0); }
 }
 
 /* Final design pass: clearer hierarchy, shared surfaces, and visible states. */
@@ -7376,4 +7335,36 @@ html .calculator-window .calculator-input-wrap input[aria-invalid="true"] { outl
 }
 @media(min-height:601px) {
  html .calculator-window:not([data-short-viewport]) .calculator-window-heading .modal-close { align-self:flex-start; }
+}
+
+/* Model selection and calculator results */
+.gallery-dialog .capacity-picker {
+ border:1px solid color-mix(in srgb,var(--primary) 55%,var(--border));
+ background:color-mix(in srgb,var(--primary) 5%,var(--surface));
+ margin-bottom:8px;
+}
+.gallery-dialog .capacity-picker > summary { font-size:16px; font-weight:650; padding:14px 16px; }
+.gallery-dialog .model-dialog-scroll .model-choice-help { background:transparent; margin-bottom:8px; }
+#harvest-hours-help { display:block; margin:8px 16px; font-size:14px; line-height:1.5; color:var(--muted); }
+.capacity-picker .recommended-jump {
+ display:flex; align-items:center; justify-content:center; gap:10px; margin:8px 12px 16px;
+ max-width:calc(100% - 24px); padding:10px 18px; background:var(--action-fill); border-color:var(--action-fill); color:white; font-weight:600;
+}
+.capacity-picker .recommended-jump:hover { background:var(--action-hover); }
+.calculator-window .calculator-actions-row { display:flex; flex-wrap:wrap; align-items:center; gap:0 20px; margin-bottom:8px; }
+.calculator-window .calculator-actions-row :is(.calculator-tools,.calculator-browse-models) { margin:0; }
+.calculator-window .calculator-actions-row .calculator-tools:empty { display:none; }
+.calculator-window:not([data-short-viewport]) .season-heading .result-model { display:none; }
+#calculator-result .season-heading { display:flex; flex-wrap:wrap; gap:4px 12px; align-items:center; margin-bottom:12px; }
+#calculator-result .season-heading .result-label { font-size:20px; font-weight:600; color:var(--foreground); margin:0; }
+#calculator-result .season-heading .engineering-status { flex:0 1 auto; margin:0 0 0 auto; }
+#calculator-result .season-overview .seasonal-costs > div { align-items:baseline; }
+#calculator-result .season-overview .seasonal-costs strong { margin-inline-start:auto; }
+@media(max-width:600px) {
+ #calculator-result .season-overview .seasonal-costs { margin:16px 0; }
+ #calculator-result .season-overview .seasonal-costs > div { display:grid; grid-template-columns:minmax(0,1fr); gap:4px; margin-top:14px; }
+ #calculator-result .season-overview .seasonal-costs strong { margin-inline-start:0; font-size:19px; line-height:1.35; }
+ #calculator-result .season-overview .cost-track { margin-block:2px; }
+ #calculator-result .season-heading .engineering-status { margin-inline-start:0; }
+ .capacity-picker .recommended-jump { width:calc(100% - 24px); }
 }
