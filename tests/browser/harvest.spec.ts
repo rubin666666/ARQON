@@ -32,6 +32,7 @@ test('harvest estimate uses dried grain and the selected model reaches PDF', asy
   await click('Next');
   for(const [id,value] of [['dryerPrice','3500000'],['fuelPrice','72'],['electricityPrice','9'],['elevatorTariff','150']])await fill(id,value);
   await click('Results');
+  await expect(page.locator('.season-recovery progress')).toBeVisible();
   await click('Download detailed PDF');
   await page.locator('.engineering-lead-dialog input').first().fill('Test farm');
   await page.locator('.engineering-lead-dialog input').last().fill('test@example.com');

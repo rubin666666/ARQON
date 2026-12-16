@@ -66,6 +66,8 @@ export default function Home({
     let frame = 0;
     let lastSection = '';
     const sections = Array.from(document.querySelectorAll('main > section[id], main div#photo, main div#video'));
+    // Native fragment navigation puts keyboard focus at the destination.
+    for(const section of sections)section.setAttribute('tabindex','-1');
     const header=document.querySelector('header');
     let inset=-1;
     const update = ()=>{
@@ -73,7 +75,7 @@ export default function Home({
       frame = requestAnimationFrame(()=>{
         frame = 0;
         const atEnd=window.scrollY+window.innerHeight>=document.documentElement.scrollHeight-2;
-        const threshold=Math.max(108,Math.min(180,window.innerHeight*0.2));
+        const threshold=Math.max((header?.getBoundingClientRect().bottom??76)+24,Math.min(180,window.innerHeight*0.2));
         let current = '';
         for(const el of sections){
           const box=el.getBoundingClientRect();

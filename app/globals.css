@@ -7306,3 +7306,40 @@ html:not(.dark) .calculator-window .field .engineering-caption { color:#39424c; 
  }
  .capacity-picker .harvest-guide input { min-height:48px; }
 }
+
+.saved-models,.save-model,.saved-models button {
+ display:flex; align-items:center; gap:8px;
+}
+.saved-models { flex-wrap:wrap; margin-bottom:16px; }
+.saved-models strong { margin-inline-end:6px; }
+.save-model,.saved-models button {
+ justify-content:center; min-height:44px; padding:8px 14px; font:inherit;
+ font-weight:600; font-size:14px; border-radius:var(--control-radius);
+ color:var(--foreground); background:var(--surface); border:1px solid var(--control-border); cursor:pointer;
+}
+.save-model { grid-column:1/-1; }
+.save-model[aria-pressed="true"],.saved-models button:hover,.save-model:hover {
+ color:var(--primary); border-color:var(--primary); background:color-mix(in srgb,var(--primary) 7%,var(--surface));
+}
+.model-load-notice { max-width:min(90vw,420px); padding:24px; }
+.season-recovery {
+ display:grid; grid-template-columns:1fr auto; gap:10px 16px; align-items:center;
+ margin-block:16px; padding:16px; border-radius:14px; background:var(--surface-raised); font-size:15px; line-height:1.5;
+}
+.season-recovery strong { font-variant-numeric:tabular-nums; font-size:20px; color:var(--primary); }
+.season-recovery progress { grid-column:1/-1; width:100%; height:12px; accent-color:var(--action-fill); }
+main > section[tabindex="-1"]:focus { outline:none; }
+main > section[tabindex="-1"]:focus-visible h2:first-of-type { text-decoration:underline; text-decoration-color:var(--primary); text-underline-offset:.2em; text-decoration-thickness:2px; }
+@media(max-width:420px) { .season-recovery { padding:12px; gap:8px; font-size:14px; } }
+
+@media (orientation:landscape) and (max-height:500px) and (min-width:520px) {
+ html .model-drawer[data-slot="dialog-content"] { max-height:100dvh; }
+ .model-drawer .model-dialog-header {
+   display:flex; gap:14px; align-items:center; min-height:56px;
+   padding:6px 68px 6px 14px;
+ }
+ .model-drawer .model-dialog-header .modal-close { top:6px; right:10px; }
+ .model-drawer .model-dialog-header :is(.dialog-back,h2,p) { margin:0; }
+ .model-drawer .model-dialog-header :is(.dialog-back,h2) { flex:none; }
+ .model-drawer .model-dialog-header p { font-size:13px; line-height:1.35; }
+}
