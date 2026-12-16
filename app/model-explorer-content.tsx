@@ -55,6 +55,7 @@ export function ModelExplorer({en,onCalculate,open: controlledOpen,onOpenChange,
   });
   const fits=estimates.filter(({duration})=>duration!==null&&duration<=budget)
     .sort((a,b)=>a.capacity-b.capacity);
+  const recommended=fits[0];
   const [detailId,setDetailId]=useState<string|null>(null);
   const [localOpen,setLocalOpen]=useState(false);
   const open=controlledOpen ?? localOpen;
@@ -87,6 +88,8 @@ export function ModelExplorer({en,onCalculate,open: controlledOpen,onOpenChange,
         <div className="capacity-shortcuts">
           {estimates.map(({model:m,duration})=>{
             const rate=m.specifications.find(spec=>spec.id===crop.id);
+            const delta=duration!==null&&recommended?.duration!=null?duration-recommended.duration:null;
+            const hoursApart=delta===null?'':Math.abs(delta)<0.05?t('< 0,1','< 0.1'):Math.abs(delta).toLocaleString(en?'en-GB':'uk-UA',{maximumFractionDigits:1});
 
 
             return <button data-best-fit={m.id===fits[0]?.model.id} type="button" key={m.id} onClick={()=>jumpToModel(m.id)}>
@@ -96,6 +99,10 @@ export function ModelExplorer({en,onCalculate,open: controlledOpen,onOpenChange,
               {duration!==null&&<span className="harvest-time">
                 ≈ {duration<0.05?t('< 0,1','< 0.1'):duration.toLocaleString(en?'en-GB':'uk-UA',{maximumFractionDigits:1})} {t('год','h')}
                 {budget>0&&<strong data-fit={duration<=budget}>{duration<=budget?t('✓ Встигає','✓ Within time'):t('Понад ліміт','Over time')}</strong>}
+                {delta!==null&&<span className="harvest-delta">{m.id===recommended.model.id
+                  ? t('Рекомендовано','Recommended')
+                  : delta===0?t('Такий самий час, як у ','Same time as ')+recommended.model.name
+                  : hoursApart+t(' год ',' h ')+(delta<0?t('швидше за ','faster than '):t('довше за ','slower than '))+recommended.model.name}</span>}
               </span>}
             </button>;
           })}

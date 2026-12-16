@@ -7275,3 +7275,34 @@ html .calculator-window #calc-crop:focus-visible { outline:2px solid var(--prima
  .model-comparison-dialog .comparison-filter output { min-width:0; max-width:none; overflow-wrap:anywhere; }
  .model-comparison-dialog .comparison-filter label { min-width:0; overflow-wrap:anywhere; padding-inline:5px; gap:5px; }
 }
+
+.capacity-shortcuts button { align-content:start; }
+.harvest-delta {
+ display:block; margin-top:6px; font-size:13px; line-height:1.45;
+ font-weight:500; color:var(--muted); text-wrap:pretty;
+}
+[data-best-fit="true"] .harvest-delta { color:var(--foreground); font-weight:700; }
+.calculator-window .field .engineering-caption {
+ font-size:max(14px,.9rem); line-height:1.55; max-width:55ch;
+ margin:6px 0 0; overflow-wrap:anywhere;
+}
+.calculator-window .field .calculator-help[open] .engineering-caption {
+ padding-inline-start:12px; border-inline-start:3px solid var(--primary);
+}
+html:not(.dark) .calculator-window .field .engineering-caption { color:#39424c; }
+@media(max-width:760px) {
+ .mobile-section-nav[data-visible="true"] {
+  grid-template-columns:1fr .85fr 1.2fr;
+  padding-inline:max(8px,env(safe-area-inset-left)) max(8px,env(safe-area-inset-right));
+ }
+ .mobile-section-nav > :is(a,button) {
+  min-width:0; min-height:48px; font-size:clamp(12px,3.55vw,15px); font-weight:600;
+  overflow-wrap:anywhere; text-align:center; touch-action:manipulation;
+ }
+ .mobile-section-nav > :is(a,button):active { box-shadow:inset 0 0 0 2px currentColor; }
+ .calculator-window .field .calculator-help summary,
+ .gallery-dialog .capacity-picker > summary {
+  min-height:48px; padding-block:12px; line-height:1.5; font-size:15px;
+ }
+ .capacity-picker .harvest-guide input { min-height:48px; }
+}
