@@ -33,7 +33,13 @@ await build({
     outDir: 'dist/client',
     emptyOutDir: true,
     manifest: true,
-    rolldownOptions: { input: 'scripts/pages-client.tsx' },
+    // Cache React across site edits while keeping all dialogs available offline.
+    rolldownOptions: {
+      input: 'scripts/pages-client.tsx',
+      output: { codeSplitting: { groups: [
+        { name: 'react-runtime', test: /[\\/]node_modules[\\/](react|react-dom|scheduler)[\\/]/ },
+      ] } },
+    },
   },
 });
 await build({
@@ -54,6 +60,9 @@ const manifest = JSON.parse(
 );
 const entry = Object.values(manifest).find((item) => item.isEntry);
 if (!entry) throw new Error('Pages entry missing');
+const preload = (entry.imports ?? [])
+  .map(key => `<link rel="modulepreload" href="${base}/${manifest[key].file}">`)
+  .join('');
 const escape = (value) =>
   String(value)
     .replaceAll('&', '&amp;')
@@ -65,7 +74,7 @@ for (const en of [false, true]) {
   const lang = en ? 'en' : 'uk';
   const origin = metadata.metadataBase.toString().replace(/\/$/, '');
   const head = `<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${escape(metadata.title)}</title><meta name="description" content="${escape(metadata.description)}"><meta name="robots" content="${metadata.robots.index ? 'index,follow' : 'noindex,nofollow'}"><link rel="canonical" href="${origin}${metadata.alternates.canonical}"><link rel="alternate" hreflang="uk" href="${origin}${base}/"><link rel="alternate" hreflang="en" href="${origin}${base}/en/"><link rel="alternate" hreflang="x-default" href="${origin}${base}/"><link rel="icon" href="${base}/favicon.svg"><link rel="preload" as="image" fetchpriority="high" media="(max-width: 680px), (max-resolution: 1dppx)" href="${base}/sahara-hero-mobile.webp"><link rel="preload" as="image" fetchpriority="high" media="(width > 680px) and (resolution > 1dppx)" href="${base}/sahara-hero.webp"><link rel="preload" href="${base}/fonts/NotoSans.woff2" as="font" type="font/woff2" crossorigin><meta property="og:title" content="${escape(metadata.openGraph.title)}"><meta property="og:type" content="website"><meta property="og:locale" content="${metadata.openGraph.locale}"><meta property="og:url" content="${origin}${metadata.alternates.canonical}">${(entry.css || []).map((css) => `<link rel="stylesheet" href="${base}/${css}">`).join('')}`;
-  const html = `<!doctype html><html lang="${lang}"><head>${head}<script>try{var t=localStorage.getItem('arqon-theme');document.documentElement.classList.toggle('dark',t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches))}catch(e){}</script><script type="module" src="${base}/${entry.file}"></script></head><body><div id="arqon-root">${body}</div></body></html>`;
+  const html = `<!doctype html><html lang="${lang}"><head>${head}${preload}<script>try{var t=localStorage.getItem('arqon-theme');document.documentElement.classList.toggle('dark',t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches))}catch(e){}</script><script type="module" src="${base}/${entry.file}"></script></head><body><div id="arqon-root">${body}</div></body></html>`;
   const destination = en
     ? 'dist/client/en/index.html'
     : 'dist/client/index.html';
