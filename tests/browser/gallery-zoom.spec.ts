@@ -41,3 +41,17 @@ test('touch pinch zooms and dragging does not switch images',async({page,browser
  await expect(page.locator('.photo-navigation output')).toHaveText('2 / 2');
  await client.detach();
 });
+
+test('compact full screen keeps the small outline until zoom',async({page})=>{
+  await page.setViewportSize({width:390,height:844});
+  await page.goto('en/');
+  await page.getByRole('button',{name:'Open model gallery',exact:true}).click();
+  await page.getByRole('button',{name:'Enlarge image S9',exact:true}).click();
+  const viewer=page.locator('.model-photo-viewer');
+  const image=viewer.locator('.model-photo-stage img');
+  await viewer.locator('.photo-expand').click();
+  await expect(viewer).toHaveAttribute('data-expanded','true');
+  await expect(image).toHaveAttribute('src',/sahara-hero-mobile[.]webp$/);
+  await viewer.getByRole('button',{name:'Zoom in image',exact:true}).click();
+  await expect(image).toHaveAttribute('src',/sahara-hero[.]webp$/);
+});
