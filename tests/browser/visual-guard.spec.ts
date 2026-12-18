@@ -1,0 +1,43 @@
+import {test,expect} from '@playwright/test';
+
+for(const width of [768,1024,2560,3440]){
+  test('layout and theme stability at '+width,async({page},info)=>{
+    test.skip(info.project.name!=='desktop','Chromium desktop viewport sweep');
+    await page.setViewportSize({width,height:width<1000?1024:1080});
+    await page.emulateMedia({colorScheme:'light',reducedMotion:'reduce'});
+    await page.goto(width===1024||width===3440?'en/':'./');
+    const toggle=page.getByRole('button',{name:/Toggle theme|Перемкнути тему/}).first();
+    await toggle.waitFor();
+    await page.evaluate(()=>document.fonts.ready.then(()=>true));
+    await page.locator('.model-chart summary').click();
+    const survey=()=>page.evaluate(()=>{
+      const problems:string[]=[];
+      const root=document.documentElement;
+      if(root.scrollWidth>root.clientWidth+1)problems.push('page overflow');
+      const nodes=[...document.querySelectorAll<HTMLElement>('.hero-links .button, .product-preview, .model-chart, .faq-search, .faq-topic, #calculator-launch')].filter(el=>el.offsetWidth);
+      const boxes=nodes.map(el=>el.getBoundingClientRect());
+      boxes.forEach((rect,i)=>{
+        const el=nodes[i];
+        if(rect.left < -1||rect.right>root.clientWidth+1||el.scrollWidth>el.clientWidth+2)
+          problems.push('overflow '+el.className);
+        for(const other of boxes.slice(i+1)){
+          if(Math.min(rect.right,other.right)-Math.max(rect.left,other.left)>2&&
+            Math.min(rect.bottom,other.bottom)-Math.max(rect.top,other.top)>2)
+            problems.push('overlap '+el.className);
+        }
+      });
+      return {problems,layout:boxes.map(r=>[r.x+window.scrollX,r.y+window.scrollY,r.width,r.height].map(Math.round))};
+    });
+    try{
+      const light=await survey();
+      expect(light.layout.length).toBeGreaterThanOrEqual(13);
+      expect(light.problems).toEqual([]);
+      await toggle.click();
+      await expect(page.locator('html')).toHaveClass(/dark/);
+      await expect.poll(survey).toEqual(light);
+    }catch(error){
+      await page.screenshot({path:info.outputPath('layout.png'),fullPage:true});
+      throw error;
+    }
+  });
+}

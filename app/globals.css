@@ -7439,3 +7439,39 @@ main :is(.hero-description,.section-heading p), .model-dialog-header p { text-wr
 
 html .calculator-window[data-input-viewport] .field label { line-height:1.18; }
 html .calculator-window[data-input-viewport] .calculator-wizard-footer .button { padding-block:3px; line-height:1.15; }
+
+/* Local history, season estimates and catalogue comparison */
+.faq-search,.model-chart,.season-insights,.recent-seasons { min-width:0; max-width:100%; }
+.faq-search,.season-insights,.recent-row { display:flex; align-items:center; flex-wrap:wrap; gap:8px 14px; }
+.faq-search { max-width:560px; margin:20px auto; justify-content:center; }
+.faq-search input { flex:1 1 240px; }
+.faq-search output:empty { display:none; }
+.faq-search output { flex-basis:100%; text-align:center; color:var(--muted); }
+.faq-search input,.model-chart select,.recent-row input,.season-insights textarea {
+ min-width:0; max-width:100%; padding:10px 12px; border:1px solid var(--control-border);
+ border-radius:var(--control-radius); color:var(--foreground); background:var(--surface);
+ min-height:46px; font-size:16px;
+}
+.faq-search button,.recent-row button { min-height:44px; }
+.model-chart { margin:20px auto 0; width:760px; text-align:center; }
+.model-chart summary { cursor:pointer; font-weight:600; padding:12px; color:var(--foreground); }
+.model-chart select { width:100%; margin-block:10px; }
+.model-chart p,.season-insights p,.recent-seasons p { color:var(--muted); line-height:1.5; }
+.insight-row { display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:12px; text-align:start; font-variant-numeric:tabular-nums; padding-block:8px; }
+.model-chart .insight-row { grid-template-columns:4ch minmax(0,1fr) 4ch; }
+.recovery-chart .insight-row { grid-template-columns:8ch minmax(0,1fr) 9ch; }
+.insight-row progress { width:100%; height:14px; accent-color:var(--primary); }
+.insight-row > :last-child { text-align:end; }
+.season-insights,.recent-seasons { margin-block:16px; }
+.season-insights > :is(details,textarea),.recent-row span { flex-basis:100%; margin:0; }
+.recent-row { margin-block:10px; padding:12px; background:var(--surface); border-radius:var(--control-radius); }
+.recent-row input { flex:1 1 180px; }
+.recent-row span,.fuel-cases .insight-row { overflow-wrap:anywhere; }
+@media(min-width:1001px) {
+ .faq-section .faq-groups[data-filtered=true] { grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); max-width:1200px; margin-inline:auto; }
+}
+@media(max-width:700px) {
+ .fuel-cases .insight-row { grid-template-columns:1fr auto; }
+ .fuel-cases .insight-row > :last-child { grid-column:1/-1; }
+ .recent-row input { flex-basis:100%; }
+}

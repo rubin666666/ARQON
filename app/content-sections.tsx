@@ -24,17 +24,35 @@ import {FaqItem,type CalculatorTarget} from './faq-item';
 import { EnquiryForm } from './enquiry-form';
 function FaqSection({ en,onCalculate }: { en: boolean; onCalculate:(target:CalculatorTarget)=>void }) {
   const t = (a: string, b: string) => (en ? b : a);
+  const [query,setQuery]=useState('');
+  useEffect(()=>{
+    const reset=()=>{if(location.hash.startsWith('#faq'))setQuery('');};
+    window.addEventListener('hashchange',reset);
+    return ()=>window.removeEventListener('hashchange',reset);
+  },[]);
+  const normalize=(text:string)=>text.toLowerCase().replace(/[’'ʼ]/g,'').trim();
+  const terms=normalize(query).split(/\s+/);
   const faqTopics=[{id:'choosing',uk:'Вибір сушарки',en:'Choosing a dryer',questions:[
  {question:{uk:'Які культури наведені в характеристиках?',en:'Which crops are listed in the specifications?'},answer:{uk:'У характеристиках наведені режими сушіння для культур: '+site.models[0].specifications.slice(0,3).map(s=>s.label.uk.split(':')[0]).join(', ')+'. Для кожної культури вказані початкова й кінцева вологість та температура повітря.',en:'The specifications list drying conditions for: '+site.models[0].specifications.slice(0,3).map(s=>s.label.en.split(':')[0]).join(', ')+'. Each crop includes incoming and final moisture and air temperature.'}},
  {question:{uk:'Чим відрізняються моделі SAHARA?',en:'How do SAHARA models differ?'},answer:{uk:site.productIntro.uk+' У галереї можна порівняти характеристики 2–3 моделей за однакових умов сушіння.',en:site.productIntro.en+' In the gallery, compare the specifications of 2–3 models under the same drying conditions.'}},
  {question:{uk:'Що потрібно знати про монтаж?',en:'What should I know about installation?'},answer:dryerDescription.benefits[1].paragraphs[0]}
  ]},{id:'technology',uk:'Технологія сушіння',en:'Drying technology',questions:site.faq.slice(0,1)},{id:'calculation',uk:'Розрахунок і збереження',en:'Calculation and saving',questions:site.faq.slice(1)}].map(group=>({...group,questions:group.questions.filter(f=>localText(f.question,en)&&localText(f.answer,en))})).filter(group=>group.questions.length);
+  const matches=faqTopics.map(group=>({...group,questions:group.questions.filter(f=>{
+    const text=normalize([en?group.en:group.uk,localText(f.question,en),localText(f.answer,en)].join(' '));
+    return terms.every(term=>text.includes(term));
+  })})).filter(group=>group.questions.length);
   return site.faq.some(f => localText(f.question, en) && localText(f.answer, en)) ? (
         <section className="section faq-section" id="faq">
           <p className="eyebrow">FAQ</p>
           <h2>{t('Питання та відповіді', 'Questions and answers')}</h2>
-          <div className="faq-groups">
-            {faqTopics.map(group=>{
+          <div className="faq-search">
+            <input type="search" aria-label={t('Пошук у FAQ','Search FAQ')} placeholder={t('Пошук у питаннях і відповідях','Search questions and answers')}
+              value={query} onChange={event=>setQuery(event.target.value)}/>
+            {query&&<button type="button" className="text-link" onClick={()=>setQuery('')}>{t('Очистити','Clear')}</button>}
+            <output>{query&&(matches.length?t('Знайдено питань — ','Questions found — ')+matches.reduce((n,g)=>n+g.questions.length,0):t('Нічого не знайдено. Спробуйте інше слово.','No matches. Try another word.'))}</output>
+          </div>
+          <div className="faq-groups" data-filtered={!!query}>
+            {matches.map(group=>{
               const questions=group.questions;
               return <section className="faq-topic" key={group.id} aria-labelledby={'faq-topic-'+group.id}><h3 tabIndex={-1} id={'faq-topic-'+group.id}>{en?group.en:group.uk}</h3><div className="faq-list">{questions.map(f=><FaqItem onCalculate={onCalculate} key={f.question.en} question={f.question} answer={f.answer} en={en}/>)}</div></section>;
             })}

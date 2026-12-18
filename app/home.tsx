@@ -2,7 +2,7 @@
 import { FavouriteComparison, ModelExplorer, ModelDetails, readFavourites } from './model-explorer';
 import { useState, useEffect } from 'react';
 import Image from 'next/image';
-import {CapacityBar} from './model-pair-comparison';
+import {CapacityBar,cropRate} from './model-pair-comparison';
 import StaticImage from '@/components/static-image';
 import { EnquiryForm } from './enquiry-form';
 import type {CalculatorTarget} from './faq-item';
@@ -40,6 +40,25 @@ import {
   DialogDescription,
   DialogClose,
 } from '@/components/ui/dialog';
+
+function ModelChart({en}:{en:boolean}){
+  const crops=site.models[0].specifications.slice(0,3);
+  const [row,setRow]=useState(crops[0].id);
+  const values=site.models.map(model=>cropRate(model,row));
+  const max=Math.max(...values.filter(Number.isFinite));
+  return <details className="model-chart">
+    <summary>{en?'Compare output by crop':'Порівняти продуктивність за культурою'}</summary>
+    <select value={row} onChange={e=>setRow(e.target.value)} aria-label={en?'Chart crop':'Культура для графіка'}>
+      {crops.map(c=><option key={c.id} value={c.id}>{localText(c.label,en)}</option>)}
+    </select>
+    <p>{localText(crops.find(c=>c.id===row)!.label,en)} · {en?'Dried grain, t/h':'Висушене зерно, т/год'}</p>
+    {site.models.map((m,i)=><div className="insight-row" key={m.id}>
+      <strong>{m.name}</strong>
+      <progress aria-hidden="true" value={Number.isFinite(values[i])?values[i]:0} max={max>0?max:1}/>
+      <b>{Number.isFinite(values[i])?values[i].toLocaleString(en?'en':'uk'):'—'}</b>
+    </div>)}
+  </details>;
+}
 
 export default function Home({
   initialEnglish = false,
@@ -304,6 +323,7 @@ export default function Home({
             </div>
           </div>
           <p className="model-comparison-context">{t('Порівняйте продуктивність за однакових умов: ','Compare capacity under the same conditions: ')}{localText(site.models[0].specifications[0].label,en)}. {t('т/год — кількість висушеного зерна за годину.','t/h means the amount of dried grain per hour.')} <span>{t('Оберіть модель, щоб відкрити її в галереї.','Select a model to open it in the gallery.')}</span></p><div className="product-previews">{site.models.map(m=><button key={m.id} type="button" className="product-preview" aria-label={t('Відкрити галерею продуктів: ','Open product gallery: ')+m.name} aria-expanded={galleryOpen} aria-controls="model-gallery" onClick={event=>{event.currentTarget.focus();setGalleryModel(m.id);setGalleryOpen(true);}}><Image src={asset('/sahara-preview.webp')} width={240} height={240} alt={`${m.name} — ${t('технічна ілюстрація серії','technical series illustration')}`} loading="lazy"/><span className="preview-copy"><strong>{m.name}</strong><span className="preview-capacity"><b>{localText(m.specifications[0].value,en).split(' ')[0]}</b> {localText(m.specifications[0].value,en).split(' ').slice(1).join(' ')}<CapacityBar models={site.models} model={m} row={m.specifications[0].id}/></span></span><ArrowUpRight aria-hidden="true" size={18}/></button>)}</div>
+          <ModelChart en={en}/>
         </section>
         <Technology en={en} />
         <ModelDetails en={en} id={detailModel} onSwitch={id=>{
