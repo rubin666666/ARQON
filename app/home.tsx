@@ -262,7 +262,7 @@ export default function Home({
 
             <figure className="hero-mobile-art hero-product-art">
               <picture>
-                <source media="(max-width: 680px), (max-resolution: 1dppx)" srcSet={asset('/sahara-hero-mobile.webp')} />
+                <source media="(max-width: 1000px), (max-resolution: 1dppx)" srcSet={asset('/sahara-hero-mobile.webp')} />
                 <StaticImage width={1254} height={1254} src={asset('/sahara-hero.webp')}
                   alt={t('Технічна ілюстрація зерносушарки SAHARA','SAHARA grain dryer technical illustration')} fetchPriority="high"/>
               </picture>
@@ -293,7 +293,7 @@ export default function Home({
         <ProductBenefits en={en} />
         <section id="products" className="section">
           <div className="gallery-launch-panel">
-            <picture><source media="(max-width: 600px)" srcSet={asset('/images/sahara-context-mobile.webp')}/><StaticImage src={asset('/images/sahara-context-v2.webp')} srcSet={`${asset('/images/sahara-context-mobile.webp')} 768w, ${asset('/images/sahara-context-v2.webp')} 1536w`} sizes="90vw" decoding="async" alt={t('Сушарка SAHARA поруч із зерновим комплексом','SAHARA dryer alongside a grain facility')} width={1536} height={864} className="gallery-launch-image" loading="lazy" /></picture>
+            <picture><source media="(max-width: 760px)" srcSet={asset('/images/sahara-context-mobile.webp')}/><StaticImage src={asset('/images/sahara-context-v2.webp')} srcSet={`${asset('/images/sahara-context-mobile.webp')} 768w, ${asset('/images/sahara-context-v2.webp')} 1536w`} sizes="90vw" decoding="async" alt={t('Сушарка SAHARA поруч із зерновим комплексом','SAHARA dryer alongside a grain facility')} width={1536} height={864} className="gallery-launch-image" loading="lazy" /></picture>
             <div className="gallery-launch-copy">
               <span className="eyebrow">{t('Серія SAHARA','SAHARA series')}</span>
               <h2>{t('Оберіть сушарку для свого сезону','Choose the dryer for your season')}</h2>

@@ -1,0 +1,37 @@
+import {test,expect} from '@playwright/test';
+
+test('example stays independent and a pair shares the same season in both languages',async({page})=>{
+  await page.goto('./');
+  await page.locator('#calculator-launch').click();
+  const volume=page.locator('#eng-volume');
+  await volume.click();
+  await volume.fill('850');
+  await volume.press('Tab');
+  await page.getByRole('button',{name:'Закрити калькулятор',exact:true}).click();
+  const demo=page.locator('.season-example');
+  await demo.locator('summary').click();
+  const duration=demo.locator('output strong');
+  const initial=await duration.innerText();
+  await demo.locator('input').press('ArrowRight');
+  await expect(duration).not.toHaveText(initial);
+  await demo.locator('select').selectOption('sahara-s12');
+  await page.getByRole('button',{name:'English',exact:true}).click();
+  await expect(duration).toContainText('days');
+  await page.locator('#calculator-launch').click();
+  await expect(volume).toHaveValue('850');
+  await expect(page.locator('#calc-model')).toHaveValue('sahara-s9');
+  await page.getByRole('button',{name:'Next',exact:true}).click();
+  await page.getByRole('button',{name:'Results',exact:true}).click();
+  await page.locator('[aria-controls="engineering-comparison"]').click();
+  const pair=page.locator('.season-pair');
+  await pair.locator('select').selectOption('sahara-s10');
+  await expect(pair.locator('output')).toContainText('S10');
+  await expect(page.locator('.engineering-comparison-table tbody tr')).toHaveCount(2);
+  await expect(page.locator('.engineering-model-cards article')).toHaveCount(2);
+  await page.getByRole('button',{name:'Close calculator',exact:true}).click();
+  await page.getByRole('button',{name:'Українська',exact:true}).click();
+  await page.locator('#calculator-launch').click();
+  await expect(pair.locator('output')).toContainText('год за сезон');
+  await page.locator('.calculator-progress button').first().click();
+  await expect(volume).toHaveValue('850');
+});

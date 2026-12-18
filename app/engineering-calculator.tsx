@@ -44,6 +44,37 @@ function restore(raw: string | null): {draft: Draft; modelId: string; modelPrice
   } catch { return null; }
 }
 const number = parseNumericText;
+function buildInput(draft:Draft,model:string):EngineeringInput {
+  return {
+    elevatorDistanceKm:number(draft.elevatorDistanceKm) ?? NaN,truckPayloadTonnes:number(draft.truckPayloadTonnes),truckLitresPer100Km:number(draft.truckLitresPer100Km),transportDieselPrice:number(draft.transportDieselPrice),driverPerTrip:number(draft.driverPerTrip),storageCostPerTonne:number(draft.storageCostPerTonne),
+    modelId:model,cropId:draft.cropId,volume:number(draft.volume) ?? NaN,initialMoisture:number(draft.initialMoisture) ?? NaN,finalMoisture:number(draft.finalMoisture) ?? NaN,
+    fuelId:draft.fuelId,fuelPrice:number(draft.fuelPrice),electricityPrice:number(draft.electricityPrice),serviceEnabled:draft.serviceEnabled,
+    serviceVolume:number(draft.serviceVolume) ?? 0,serviceTariff:number(draft.serviceTariff),elevatorTariff:number(draft.elevatorTariff),elevatorBasis:draft.elevatorBasis,
+    elevatorOtherPerTonne:number(draft.elevatorOtherPerTonne) ?? NaN,ownOtherPerTonne:number(draft.ownOtherPerTonne) ?? NaN,delayedSale:draft.delayedSale,
+    currentGrainPrice:number(draft.currentGrainPrice),futureGrainPrice:number(draft.futureGrainPrice),dryerPrice:number(draft.dryerPrice),installation:0,
+    ambientTemperature:number(draft.ambientTemperature) ?? NaN,operatorPerHour:number(draft.operatorPerHour),maintenancePerSeason:null,
+    additionalInvestment:0,availableHours:number(draft.availableHours),dailyHours:number(draft.dailyHours) ?? NaN,
+  };
+}
+
+function SeasonExample({en}:{en:boolean}){
+  const [volume,setVolume]=useState(1000);
+  const [model,setModel]=useState(data.models[0].id);
+  const example=calculateEngineering(buildInput({...initial,volume:String(volume)},model),data);
+  const t=(uk:string,english:string)=>en?english:uk;
+  const fmt=(v:number)=>v.toLocaleString(en?'en-GB':'uk-UA',{maximumFractionDigits:2});
+  return <details className="season-example">
+    <summary>{t('Спробувати на прикладі','Try an example')}</summary>
+    <p>{t('Кукурудза з 25% до 15% вологості, 20 годин роботи на добу. Змінюйте обсяг і модель. Ваш розрахунок залишиться без змін.','Corn from 25% to 15% moisture, running 20 hours a day. Change the volume and model here without affecting your calculation.')}</p>
+    <div className="example-controls">
+      <label>{t('Модель','Model')}<select value={model} onChange={e=>setModel(e.target.value)}>{data.models.map(m=><option key={m.id} value={m.id}>{m.name}</option>)}</select></label>
+      <label>{t('До сушіння','Incoming grain')} · {fmt(volume)} {t('т','t')}
+        <input type="range" min={100} max={5000} step={100} value={volume} onChange={e=>setVolume(e.target.valueAsNumber)}/>
+      </label>
+      <output>{t('Тривалість сушіння','Drying time')}<strong>{example.own?.hours!=null&&example.own.days!=null?fmt(example.own.hours)+t(' год · ',' h · ')+fmt(example.own.days)+t(' діб',' days'):'—'}</strong></output>
+    </div>
+  </details>;
+}
 export function Calculator({ en, model, onModelChange, open, onOpenChange, onBrowseModels,faqTarget,clearTarget }: {faqTarget:CalculatorTarget|null;clearTarget:()=>void;onBrowseModels:()=>void;en: boolean; model: string; onModelChange: (model: string) => void; open:boolean; onOpenChange:(open:boolean)=>void}) {
   const [leadInput,setLeadInput]=useState<EngineeringInput|null>(null);
   const t = (uk: string, english: string) => en ? english : uk;
@@ -81,6 +112,7 @@ export function Calculator({ en, model, onModelChange, open, onOpenChange, onBro
   const [attempted,setAttempted]=useState(false);
   const [editing,setEditing]=useState<NumericKey|null>(null);
   const [touched,setTouched]=useState<Partial<Record<NumericKey,boolean>>>({});
+  const [otherModel,setOtherModel]=useState('');
   const [showComparison, setShowComparison] = useState(false);
   const [resetOpen,setResetOpen]=useState(false);
   const savedScroll=useRef(0);
@@ -189,16 +221,7 @@ export function Calculator({ en, model, onModelChange, open, onOpenChange, onBro
     }
   },[serialized,initialSerialized,loaded]);
   function set<K extends keyof Draft>(key: K, value: Draft[K]) { if(draft[key]===value)return; if(editing!==key)setEditKey(null); rememberEdit(key,editing!==key); setHasSavedScenario(true); if(key==='dryerPrice')setModelPrices(prices=>({...prices,[model]:String(value)})); setDraft(d => ({...d,[key]:value,...(key==='dryerPrice'?{priceModelId:model}:{})})); setNotice(''); setLink(''); }
-  const input: EngineeringInput = {
-    elevatorDistanceKm:number(draft.elevatorDistanceKm) ?? NaN,truckPayloadTonnes:number(draft.truckPayloadTonnes),truckLitresPer100Km:number(draft.truckLitresPer100Km),transportDieselPrice:number(draft.transportDieselPrice),driverPerTrip:number(draft.driverPerTrip),storageCostPerTonne:number(draft.storageCostPerTonne),
-    modelId:model,cropId:draft.cropId,volume:number(draft.volume) ?? NaN,initialMoisture:number(draft.initialMoisture) ?? NaN,finalMoisture:number(draft.finalMoisture) ?? NaN,
-    fuelId:draft.fuelId,fuelPrice:number(draft.fuelPrice),electricityPrice:number(draft.electricityPrice),serviceEnabled:draft.serviceEnabled,
-    serviceVolume:number(draft.serviceVolume) ?? 0,serviceTariff:number(draft.serviceTariff),elevatorTariff:number(draft.elevatorTariff),elevatorBasis:draft.elevatorBasis,
-    elevatorOtherPerTonne:number(draft.elevatorOtherPerTonne) ?? NaN,ownOtherPerTonne:number(draft.ownOtherPerTonne) ?? NaN,delayedSale:draft.delayedSale,
-    currentGrainPrice:number(draft.currentGrainPrice),futureGrainPrice:number(draft.futureGrainPrice),dryerPrice:number(draft.dryerPrice),installation:0,
-    ambientTemperature:number(draft.ambientTemperature) ?? NaN,operatorPerHour:number(draft.operatorPerHour),maintenancePerSeason:null,
-    additionalInvestment:0,availableHours:number(draft.availableHours),dailyHours:number(draft.dailyHours) ?? NaN,
-  };
+  const input=buildInput(draft,model);
   const result = calculateEngineering(input,data);
   const fuel = data.fuels.find(f => f.id === draft.fuelId)!;
   const fuelUnit = fuel.unit === 'L' ? t('л','L') : fuel.unit === 'kg' ? t('кг','kg') : t('м³','m³');
@@ -341,6 +364,10 @@ export function Calculator({ en, model, onModelChange, open, onOpenChange, onBro
   const financialMetric=(label:string,value:number|null|undefined,unit:string)=>value==null?null:metric(label,value,unit);
   function chooseModel(id:string) { if(id===model)return; setEditKey(null);rememberEdit('model',true); setHasSavedScenario(true); setEditing(null); onModelChange(id); }
   function comparison(m:EngineeringData['models'][number]):EngineeringResult { return calculateEngineering({...input,modelId:m.id,dryerPrice:number(modelPrices[m.id]??''),installation:null},data); }
+  const other=data.models.find(m=>m.id===otherModel&&m.id!==model);
+  const comparisonModels=other&&selected?[selected,other]:data.models;
+  const otherHours=showComparison&&other?comparison(other).totalHours:null;
+  const hourGap=otherHours!=null&&result.totalHours!=null?result.totalHours-otherHours:null;
   const seasonFit=(r:EngineeringResult)=>input.availableHours===null?t('Вкажіть час сезону','Enter seasonal hours'):r.totalHours===null?t('Немає даних','No data'):r.totalHours<=input.availableHours?t('Встигає за сезон','Fits your season'):t('Не встигає за сезон','Exceeds your season');
   function compareCard(m:EngineeringData['models'][number]) {
     const r:EngineeringResult=comparison(m);
@@ -387,7 +414,7 @@ export function Calculator({ en, model, onModelChange, open, onOpenChange, onBro
   </div>;
   const printSummary = open && mobileStep===2 && result.status!=='invalid' && typeof document!=='undefined';
   return <section id="calculator" className="section calculator-launcher">
-    <div className="calculator-launch-card"><div><p className="eyebrow">{t('Калькулятор ефективності','Efficiency calculator')}</p><h2>{t('Порахуйте свій сезон','Calculate your season')}</h2><ul className="calculator-value-list">{[t('Час сушіння','Drying time'),t('Витрати на сушіння','Drying costs'),t('Порівняння з елеватором','Elevator comparison')].map(label=><li key={label}><Check size={18} aria-hidden="true"/>{label}</li>)}</ul><p className="calculator-payback-note">{t('Окупність — після введення ціни сушарки та потрібних витрат.','Payback — after entering the dryer price and required costs.')}</p><details className="calculator-entry-details"><summary>{t('Що потрібно для розрахунку','What you need to calculate')}</summary><p className="calculator-entry-guide">{t('Потрібні: модель, культура, обсяг зерна й робочий графік. Ціни можна додати пізніше. Результат: час сушіння, витрати та порівняння з елеватором; за достатніх даних — окупність. Результат можна зберегти у PDF.','You need: a model, crop, grain volume and operating schedule. Prices can be added later. Results show drying time, costs and comparison with an elevator; payback appears when enough data is available. You can save the result as a PDF.')}</p></details></div><button type="button" id="calculator-launch" className="button" onClick={event=>{event.currentTarget.focus();onOpenChange(true);}} aria-haspopup="dialog"><CalculatorIcon size={20}/>{hasSavedScenario?t('Продовжити мій розрахунок','Continue my calculation'):t('Відкрити калькулятор','Open calculator')}<ArrowUpRight size={18}/></button></div>
+    <div className="calculator-launch-card"><div><p className="eyebrow">{t('Калькулятор ефективності','Efficiency calculator')}</p><h2>{t('Порахуйте свій сезон','Calculate your season')}</h2><ul className="calculator-value-list">{[t('Час сушіння','Drying time'),t('Витрати на сушіння','Drying costs'),t('Порівняння з елеватором','Elevator comparison')].map(label=><li key={label}><Check size={18} aria-hidden="true"/>{label}</li>)}</ul><p className="calculator-payback-note">{t('Окупність — після введення ціни сушарки та потрібних витрат.','Payback — after entering the dryer price and required costs.')}</p><details className="calculator-entry-details"><summary>{t('Що потрібно для розрахунку','What you need to calculate')}</summary><p className="calculator-entry-guide">{t('Потрібні: модель, культура, обсяг зерна й робочий графік. Ціни можна додати пізніше. Результат: час сушіння, витрати та порівняння з елеватором; за достатніх даних — окупність. Результат можна зберегти у PDF.','You need: a model, crop, grain volume and operating schedule. Prices can be added later. Results show drying time, costs and comparison with an elevator; payback appears when enough data is available. You can save the result as a PDF.')}</p></details></div><button type="button" id="calculator-launch" className="button" onClick={event=>{event.currentTarget.focus();onOpenChange(true);}} aria-haspopup="dialog"><CalculatorIcon size={20}/>{hasSavedScenario?t('Продовжити мій розрахунок','Continue my calculation'):t('Відкрити калькулятор','Open calculator')}<ArrowUpRight size={18}/></button><SeasonExample en={en}/></div>
     {printSummary && createPortal(
       <article className="model-print-sheet calculator-print-sheet">
         <p>ARQON · SAHARA</p>
@@ -585,7 +612,14 @@ export function Calculator({ en, model, onModelChange, open, onOpenChange, onBro
             {metric(t('ROI за сезон','ROI per season'),result.roiPerSeason,'%')}
           </dl></details>
         </>}
-        <div className="engineering-actions">{site.calculationEndpoint.startsWith('https://') && localText(site.privacy,en) && <button type="button" className="button" disabled={result.status==='invalid'} onClick={()=>setLeadInput({...input})}>{t('Отримати персональний звіт','Get personalized report')}</button>}<button type="button" className="button button-secondary" onClick={()=>setShowComparison(v=>!v)} aria-expanded={showComparison} aria-controls="engineering-comparison">{t('Порівняти моделі','Compare models')}<ArrowUpRight size={18}/></button>
+        <div className="engineering-actions">{site.calculationEndpoint.startsWith('https://') && localText(site.privacy,en) && <button type="button" className="button" disabled={result.status==='invalid'} onClick={()=>setLeadInput({...input})}>{t('Отримати персональний звіт','Get personalized report')}</button>}<button type="button" className="button button-secondary" onClick={()=>{
+          setShowComparison(!showComparison);
+          if(!showComparison)requestAnimationFrame(()=>{
+            const panel=document.getElementById('engineering-comparison');
+            panel?.focus({preventScroll:true});
+            panel?.scrollIntoView({block:'start',behavior:'instant'});
+          });
+        }} aria-expanded={showComparison} aria-controls="engineering-comparison">{t('Порівняти моделі','Compare models')}<ArrowUpRight size={18}/></button>
         <button type="button" className="button" disabled={pdfBusy || result.status==='invalid'} onClick={()=>{setNotice('');setPdfOpen(true);}}>{pdfBusy?t('Готуємо PDF…','Preparing PDF…'):t('Завантажити розширений PDF','Download detailed PDF')}<Download size={18}/></button></div>
         {pdfFile&&pdfFile.scenario===serialized&&pdfFile.en===en&&<div className="pdf-download-ready"><output>{t('PDF сформовано. Завантаження розпочато.','PDF generated. Download started.')}</output><a className="text-link" href={pdfFile.url} download={pdfFile.filename}>{t('Зберегти останній сформований PDF','Save the last generated PDF')}</a></div>}
         <p className="engineering-caption">{t('PDF містить параметри, розклад витрат, пояснення енерговитрат та окремі сценарії окупності. Файл завантажується на ваш пристрій. Це не комерційна пропозиція.','The PDF includes inputs, cost and energy breakdowns, and separate payback scenarios. It downloads to your device. It is not a commercial offer.')}</p>
@@ -598,8 +632,22 @@ export function Calculator({ en, model, onModelChange, open, onOpenChange, onBro
     {notice && <output>{notice==='copied'?t('Посилання скопійовано.','Link copied.'):notice==='reset'?t('Параметри скинуто.','Parameters reset.'):notice==='legacy'?t('Відновлено основні параметри старого сценарію. Логістику, ціни продажу та нові поля перевірте окремо.','Restored core values from your previous scenario. Review logistics, sale prices and new fields separately.'):notice==='pdf-error'?t('Не вдалося сформувати PDF. Спробуйте ще раз.','Could not generate PDF. Please retry.'):t('Не вдалося відновити сценарій із посилання.','Unable to restore the linked scenario.')}</output>}
     {link && <label className="field">{t('Скопіюйте посилання','Copy the link')}<input readOnly value={link} onFocus={e=>e.currentTarget.select()}/></label>}
     {mobileStep===2&&<section className="scenario-comparison"><h3>{t('Два сценарії','Two scenarios')}</h3><p>{t('Зафіксуйте поточні умови як A, змініть модель або ціни й поверніться до результату: B показує поточний розрахунок. Порівняння доступне до перезавантаження сторінки.','Pin current inputs as A, change the model or prices, then return to results: B shows your current calculation. This comparison lasts until the page is reloaded.')}</p><div className="engineering-actions"><button type="button" className="button button-secondary" disabled={result.status==='invalid'} onClick={()=>setBaseline({...input})}>{baseline?t('Оновити сценарій A поточними даними','Replace A with current inputs'):t('Зафіксувати сценарій A','Pin scenario A')}</button>{baseline&&<><button type="button" className="text-link" onClick={()=>goToStep(0)}>{t('Змінити сценарій B','Edit scenario B')}</button><button type="button" className="text-link" onClick={()=>setBaseline(null)}>{t('Прибрати порівняння','Remove comparison')}</button></>}</div>{baseline&&<ScenarioComparison en={en} a={baseline} b={input} data={data}/>}</section>}
-    {showComparison && mobileStep===2 && <div id="engineering-comparison" className="engineering-comparison"><h3>{t('Моделі для ваших умов','Models for your scenario')}</h3><p className="engineering-caption">{t('Ті самі обсяги, культура й вологість. Для кожної моделі використовуємо окремо введену ціну. Ціни зберігаються при перемиканні моделей; без ціни повна собівартість та окупність недоступні.','Same volumes, crop and moisture. Each model uses its own saved quote. Prices are remembered when switching models; full cost and payback require a model-specific price.')}</p><div className="engineering-model-cards">{data.models.map(compareCard)}</div><section className="comparison-scroll engineering-comparison-table" aria-label={t('Порівняння моделей, прокрутіть горизонтально','Model comparison, scroll horizontally')}><table><caption className="sr-only">{t('Порівняння моделей сушарок','Dryer model comparison')}</caption><thead><tr><th scope="col">{t('Модель','Model')}</th><th scope="col">{t('т/год','t/h')}</th><th scope="col">{t('Годин за сезон','Hours / season')}</th><th scope="col">{t('Сушіння, грн/т','Drying, UAH/t')}</th><th scope="col">{t('Окупність, сезонів','Payback, seasons')}</th><th scope="col">{t('Ваш сезон','Your season')}</th><th scope="col">{t('Дія','Action')}</th></tr></thead><tbody>{data.models.map(compareRow)}</tbody></table></section></div>}
-    <Dialog open={resetOpen} onOpenChange={setResetOpen}><DialogContent className="engineering-lead-dialog" showCloseButton={false}><DialogTitle>{t('Скинути розрахунок?','Reset calculation?')}</DialogTitle><DialogDescription>{t('Буде видалено введені параметри та збережені ціни всіх моделей.','Your entered parameters and saved prices for all models will be cleared.')}</DialogDescription><div className="engineering-actions"><button className="button button-secondary" type="button" onClick={()=>setResetOpen(false)}>{t('Залишити розрахунок','Keep calculation')}</button><button className="button" type="button" onClick={()=>{setResetOpen(false);setEditKey(null);rememberEdit('reset',true);setBaseline(null);setHasSavedScenario(false);setDraft(initial);setModelPrices({});goToStep(0);setAttempted(false);setTouched({});onModelChange(data.models[0].id);setNotice('reset');setLink('');const u=new URL(location.href);u.searchParams.delete('engineering');u.searchParams.delete('scenario');history.replaceState(null,'',u);}}>{t('Так, скинути','Yes, reset')}</button></div></DialogContent></Dialog>
+    {showComparison && mobileStep===2 && <div id="engineering-comparison" tabIndex={-1} className="engineering-comparison"><h3>{t('Моделі для ваших умов','Models for your scenario')}</h3><p className="engineering-caption">{t('Ті самі обсяги, культура й вологість. Для кожної моделі використовуємо окремо введену ціну. Ціни зберігаються при перемиканні моделей; без ціни повна собівартість та окупність недоступні.','Same volumes, crop and moisture. Each model uses its own saved quote. Prices are remembered when switching models; full cost and payback require a model-specific price.')}</p>
+      <div className="season-pair">
+        <label>{t('Порівняти ','Compare ')}{selected?.name}{t(' з',' with')}
+          <select value={other?.id??''} onChange={e=>{
+            setOtherModel(e.target.value);
+            requestAnimationFrame(()=>document.querySelector('.season-pair')?.scrollIntoView({block:'start',behavior:'instant'}));
+          }}>
+            <option value="">{t('Усі моделі','All models')}</option>
+            {data.models.filter(m=>m.id!==model).map(m=><option key={m.id} value={m.id}>{m.name}</option>)}
+          </select>
+        </label>
+        {other&&hourGap!=null&&<output>{Math.abs(hourGap)<0.005?t('Однаковий час сушіння','Same drying time'):
+          (hourGap>0?other.name:selected?.name)+t(' заощаджує ',' saves ')+format(Math.abs(hourGap))+t(' год за сезон',' h per season')}</output>}
+      </div>
+      <div className="engineering-model-cards">{comparisonModels.map(compareCard)}</div><section className="comparison-scroll engineering-comparison-table" aria-label={t('Порівняння моделей, прокрутіть горизонтально','Model comparison, scroll horizontally')}><table><caption className="sr-only">{t('Порівняння моделей сушарок','Dryer model comparison')}</caption><thead><tr><th scope="col">{t('Модель','Model')}</th><th scope="col">{t('т/год','t/h')}</th><th scope="col">{t('Годин за сезон','Hours / season')}</th><th scope="col">{t('Сушіння, грн/т','Drying, UAH/t')}</th><th scope="col">{t('Окупність, сезонів','Payback, seasons')}</th><th scope="col">{t('Ваш сезон','Your season')}</th><th scope="col">{t('Дія','Action')}</th></tr></thead><tbody>{comparisonModels.map(compareRow)}</tbody></table></section></div>}
+    <Dialog open={resetOpen} onOpenChange={setResetOpen}><DialogContent className="engineering-lead-dialog" showCloseButton={false}><DialogTitle>{t('Скинути розрахунок?','Reset calculation?')}</DialogTitle><DialogDescription>{t('Буде видалено введені параметри та збережені ціни всіх моделей.','Your entered parameters and saved prices for all models will be cleared.')}</DialogDescription><div className="engineering-actions"><button className="button button-secondary" type="button" onClick={()=>setResetOpen(false)}>{t('Залишити розрахунок','Keep calculation')}</button><button className="button" type="button" onClick={()=>{setResetOpen(false);setEditKey(null);rememberEdit('reset',true);setBaseline(null);setHasSavedScenario(false);setDraft(initial);setModelPrices({});setOtherModel('');setShowComparison(false);goToStep(0);setAttempted(false);setTouched({});onModelChange(data.models[0].id);setNotice('reset');setLink('');const u=new URL(location.href);u.searchParams.delete('engineering');u.searchParams.delete('scenario');history.replaceState(null,'',u);}}>{t('Так, скинути','Yes, reset')}</button></div></DialogContent></Dialog>
     <Dialog open={pdfOpen} onOpenChange={value=>{setPdfOpen(value);if(!value){cancelPdf();setClientName('');setClientContact('');}}}><DialogContent className="engineering-lead-dialog" showCloseButton={false}><DialogClose className="modal-close" aria-label={t('Закрити звіт','Close report')}/><DialogTitle>{t('Результат розрахунку у PDF','Calculation result PDF')}</DialogTitle><DialogDescription>{t('Контакти використовуються тільки для підпису у файлі. Вони не надсилаються нам, не зберігаються в браузері й не додаються до посилання.','Contact details are used only to personalize the file. They are not sent to us, stored in your browser or added to the scenario link.')}</DialogDescription><div className="pdf-preview-summary"><strong>{selected?.name} · {data.crops.find(c=>c.id===draft.cropId)?.[en?'en':'uk']}</strong><p>{format(input.volume)} {t('т до сушіння','t before drying')} · {input.initialMoisture}% → {input.finalMoisture}%</p><p>{result.status==='ready'?t('Повний попередній розрахунок','Complete preliminary calculation'):t('Частковий розрахунок — деяких даних бракує','Partial calculation — some inputs are missing')}</p>{missingCodes.length>0&&<ul>{missingCodes.map(code=><li key={code}>{labels[code]}</li>)}</ul>}<p>{t('PDF міститиме поточний сценарій. Порівняння A/B до цього файлу не входить.','The PDF contains the current scenario. The A/B comparison is not included.')}</p><p className="pdf-reading-tip">{t('Щоб збільшити таблиці в PDF, поверніть телефон горизонтально або розведіть два пальці на екрані.','To enlarge tables in the PDF, rotate your phone sideways or pinch out with two fingers.')}</p><button type="button" className="text-link" onClick={()=>{cancelPdf();setPdfOpen(false);goToStep(0);}}>{t('Змінити параметри','Edit inputs')}</button></div><form onSubmit={event=>{event.preventDefault();void download();}} className="fields"><label className="field">{t('Ім’я (необов’язково)','Name (optional)')}<input aria-describedby="pdf-name-count" minLength={2} maxLength={100} autoComplete="name" value={clientName} onChange={e=>setClientName(e.target.value)}/><span id="pdf-name-count" className="pdf-field-count">{clientName.length} / 100 {t('символів','characters')}</span></label><label className="field">{t('Email або телефон (необов’язково)','Email or phone (optional)')}<input minLength={5} maxLength={100} value={clientContact} onChange={e=>setClientContact(e.target.value)}/></label><button type="submit" className="button" disabled={pdfBusy}>{pdfBusy?t('Готуємо PDF…','Preparing PDF…'):t('Завантажити файл','Download file')}<Download size={18}/></button>{notice==='pdf-error'&&<p role="alert">{t('Не вдалося сформувати файл. Спробуйте ще раз.','Could not generate the file. Please retry.')}</p>}</form></DialogContent></Dialog>
     <Dialog open={leadInput!==null} onOpenChange={open=>{if(!open)setLeadInput(null);}}><DialogContent className="engineering-lead-dialog"><DialogTitle>{t('Ваш персональний звіт','Your personalized report')}</DialogTitle><DialogDescription>{t('Розрахунок для обраних умов сезону.','Calculation for your seasonal conditions.')}</DialogDescription>{leadInput&&<EngineeringLead input={leadInput} en={en}/>}</DialogContent></Dialog>
       </div><div className="calculator-wizard-footer">{mobileStep===0
