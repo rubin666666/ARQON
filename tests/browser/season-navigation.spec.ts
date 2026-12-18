@@ -82,3 +82,18 @@ test('native mobile dismiss closes the top dialog only',async({page,isMobile,bro
  await page.getByRole('button',{name:'Menu',exact:true}).click();
  await dismiss('.menu-dialog');
 });
+
+test('partial results link to missing data and seasonal time',async({page})=>{
+  await page.goto('en/');
+  await page.locator('#calculator-launch').click();
+  await page.getByRole('button',{name:'Next',exact:true}).click();
+  const hours=page.locator('#eng-availableHours');
+  await page.locator('details').filter({has:hours}).last().locator('summary').first().click();
+  await hours.fill('1');
+  await page.getByRole('button',{name:'Results',exact:true}).click();
+  await page.locator('.missing-jump').click();
+  await expect(page.locator('#missing-summary')).toBeFocused();
+  await expect(page.locator('.season-shortfall')).toContainText('Short by');
+  await page.locator('.season-shortfall button').click();
+  await expect(hours).toBeFocused();
+});

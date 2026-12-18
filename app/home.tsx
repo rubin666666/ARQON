@@ -1,5 +1,5 @@
 'use client';
-import { ModelExplorer, ModelDetails, readFavourites } from './model-explorer';
+import { FavouriteComparison, ModelExplorer, ModelDetails, readFavourites } from './model-explorer';
 import { useState, useEffect } from 'react';
 import Image from 'next/image';
 import {CapacityBar} from './model-pair-comparison';
@@ -284,6 +284,7 @@ export default function Home({
                 <button key={m.id} type="button" aria-haspopup="dialog" onClick={event=>{event.currentTarget.focus();setDetailModel(m.id);}}>
                   {m.name}<ArrowUpRight size={15} aria-hidden="true"/>
                 </button>)}
+              {savedIds.length>=2&&<FavouriteComparison key={savedIds.join(',')} en={en} ids={savedIds} onCalculate={calculateModel}/>}
             </div>}
             <details className="hero-technical"><summary>{t('Технічний опис сушарки','Technical dryer description')}</summary><p className="hero-description">{localText(dryerDescription.intro,en)}</p></details>
           </div>

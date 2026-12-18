@@ -2,7 +2,7 @@
 import {ArrowUpRight} from 'lucide-react';
 import {useState, type ComponentProps} from 'react';
 import {ModelExplorer as Gallery,ModelDetails as Details} from './model-explorer-content';
-export {readFavourites} from './model-explorer-content';
+export {readFavourites,FavouriteComparison} from './model-explorer-content';
 export function ModelExplorer(props:ComponentProps<typeof Gallery>) {
   const [localOpen,setLocalOpen]=useState(false);
   const [loaded,setLoaded]=useState(false);

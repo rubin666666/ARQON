@@ -144,7 +144,9 @@ export function Calculator({ en, model, onModelChange, open, onOpenChange, onBro
         const body=dialog.querySelector<HTMLElement>('.calculator-window-body');
         if(!(field instanceof HTMLInputElement)||!dialog.contains(field)||!body)return;
         const rect=field.getBoundingClientRect(),area=body.getBoundingClientRect();
-        const inset=area.height<110?4:12;
+        const label=field.labels?.[0];
+        const fieldHeight=label?rect.bottom-label.getBoundingClientRect().top:rect.height;
+        const inset=Math.max(0,Math.min(12,Math.floor((area.height-fieldHeight)/2)));
         const top=Math.max(area.top,viewport.offsetTop)+inset;
         const bottom=Math.min(area.bottom,viewport.offsetTop+viewport.height)-inset;
         // Move only the obscured field, without recentering visible inputs.
@@ -420,6 +422,7 @@ export function Calculator({ en, model, onModelChange, open, onOpenChange, onBro
         <p>ARQON · SAHARA</p>
         <h1>{t('Ваш сезон','Your season')} · {selected?.name} · {data.crops.find(c=>c.id===draft.cropId)?.[en?'en':'uk']}</h1>
         <p>{result.status==='ready'?t('Попередня оцінка','Preliminary estimate'):t('Доступний частковий розрахунок','Partial calculation available')}</p>
+
         <h2>{t('Умови цього розрахунку','Conditions for this calculation')}</h2>
         <table><tbody>{[
           [t('Обсяг зерна','Grain volume'),printValue(input.volume,t('т','t'))],
@@ -461,6 +464,7 @@ export function Calculator({ en, model, onModelChange, open, onOpenChange, onBro
         <CompactDisclosure maxWidth={1000} className="calculator-instructions" label={t('Як заповнити','How to fill in')}>
         <p className="engineering-caption">{t('Поля з * потрібні для повного розрахунку. Якщо ціни ще невідомі, залиште їх порожніми — покажемо доступний частковий результат.','Fields marked * are needed for a full calculation. Leave unknown prices blank to see the available partial results.')}</p>
         {mobileStep===0&&<p className="calculator-step-guide">{t('Почніть із зерна та графіка роботи. На наступному кроці додайте відомі вам ціни.','Start with your grain and operating schedule. Add the prices you know on the next step.')}</p>}
+        {mobileStep===1&&<p className="engineering-caption">{t('Для оцінки часу ціни можна пропустити. Для порівняння витрат додайте свої тарифи.','Skip prices for a time estimate. Enter your rates to compare costs.')}</p>}
         </CompactDisclosure>
         <fieldset className="calc-group" data-step="0" hidden={mobileStep!==0}><legend><Wheat size={18}/>{t('01 — Зерно та модель','01 — Grain and model')}</legend><div className="fields">
           {select('calc-model',t('Модель сушарки','Dryer model'),model,data.models.map(m=>{
@@ -475,8 +479,9 @@ export function Calculator({ en, model, onModelChange, open, onOpenChange, onBro
           }),applyReference)}
           {numeric('dailyHours',t('Робочих годин на добу','Operating hours per day'),true)}
           {numeric('volume',t('Прогнозований урожай за сезон, т','Forecast total seasonal harvest, t'),true)}
-        </div>{reference && <div className="engineering-reference"><p>{data.crops.find(c=>c.id===draft.cropId)?.[en?'en':'uk']}: <b>{draft.initialMoisture}% → {draft.finalMoisture}%</b></p><p className="engineering-caption">{t('Початкова → кінцева вологість. Режим змінюється автоматично разом із культурою.','Incoming → final moisture. The regime changes automatically with the crop.')}</p><details className="calculator-help"><summary>{t('Що означають вологість і т/год?','What do moisture and t/h mean?')}</summary><p>{t('Вхідна вологість — частка води в зерні до сушіння; кінцева — після сушіння. т/год висушеного зерна — маса продукту після сушіння за одну годину, а не маса вологого зерна на вході.','Incoming moisture is the water content before drying; final moisture is the water content after drying. t/h dried grain is the mass produced after drying per hour, not the incoming wet grain mass.')}</p></details>{result.capacity!==null&&<p>{t('Продуктивність за даними виробника','Manufacturer capacity')}: <b>{result.capacity} {t('т/год висушеного зерна','t/h dried grain')}</b></p>}{result.missing.includes('CAPACITY_CURVE')&&<p>{t('Продуктивність для оновленої вологості ще уточнюється. Баланс зерна розраховано; час, повна собівартість та окупність з’являться після підтвердження даних виробником.','Capacity for the updated moisture is pending confirmation. Grain balance is calculated; duration, full cost and payback will be available once manufacturer data is confirmed.')}</p>}</div>}</fieldset>
+        </div>{reference && <div className="engineering-reference"><p>{data.crops.find(c=>c.id===draft.cropId)?.[en?'en':'uk']}: <b className="moisture-readout"><span>{draft.initialMoisture}%</span> → <span>{draft.finalMoisture}%</span></b></p><p className="engineering-caption">{t('Початкова → кінцева вологість. Режим змінюється автоматично разом із культурою.','Incoming → final moisture. The regime changes automatically with the crop.')}</p><details className="calculator-help"><summary>{t('Що означають вологість і т/год?','What do moisture and t/h mean?')}</summary><p>{t('Вхідна вологість — частка води в зерні до сушіння; кінцева — після сушіння. т/год висушеного зерна — маса продукту після сушіння за одну годину, а не маса вологого зерна на вході.','Incoming moisture is the water content before drying; final moisture is the water content after drying. t/h dried grain is the mass produced after drying per hour, not the incoming wet grain mass.')}</p></details>{result.capacity!==null&&<p>{t('Продуктивність за даними виробника','Manufacturer capacity')}: <b>{result.capacity} {t('т/год висушеного зерна','t/h dried grain')}</b></p>}{result.missing.includes('CAPACITY_CURVE')&&<p>{t('Продуктивність для оновленої вологості ще уточнюється. Баланс зерна розраховано; час, повна собівартість та окупність з’являться після підтвердження даних виробником.','Capacity for the updated moisture is pending confirmation. Grain balance is calculated; duration, full cost and payback will be available once manufacturer data is confirmed.')}</p>}</div>}</fieldset>
         <div data-step="1" hidden={mobileStep!==1}>
+
           <label className="price-progress">
             <span>{t('Основні ціни й тарифи','Key prices and rates')} · {priceCount}/{priceKeys.length}</span>
             <progress value={priceCount} max={priceKeys.length}/>
@@ -530,8 +535,17 @@ export function Calculator({ en, model, onModelChange, open, onOpenChange, onBro
         <div className="season-heading"><p className="result-label">{t('Ваш сезон','Your season')}</p><h3 className="result-model">{selected?.name} <span>· {data.crops.find(c=>c.id===draft.cropId)?.[en?'en':'uk']}</span></h3>
 
         <p className="engineering-status" data-status={result.status}>{result.status==='invalid' ? t('Перевірте введені дані','Check your inputs') : result.status==='ready' ? t('Попередня оцінка','Preliminary estimate') : t('Доступний частковий розрахунок','Partial calculation available')}</p>
+        {result.status==='partial'&&missingItems.length>0&&<button type="button" className="text-link missing-jump" onClick={()=>focusField('missing-summary')}>
+          {t('Чого бракує','Missing data')} ({missingItems.length}) ↓
+        </button>}
         </div>
         {result.status==='invalid' ? <p className="error" role="alert">{result.warnings.map(k=>warnings[k] || warnings.INVALID_INPUT).join(' ')}</p> : <>
+          {result.warnings.includes('SEASON_TOO_SHORT')&&result.totalHours!==null&&input.availableHours!==null&&
+            <div className="season-shortfall">
+              <strong>{warnings.SEASON_TOO_SHORT}</strong>
+              <span>{t('Бракує','Short by')} {new Intl.NumberFormat(en?'en':'uk',{maximumFractionDigits:1}).format(Math.ceil((result.totalHours-input.availableHours)*10)/10)} {t('год','h')}</span>
+              <button type="button" className="text-link" onClick={()=>focusField('eng-availableHours')}>{t('Змінити час сезону','Edit seasonal hours')}</button>
+            </div>}
           <div className="season-overview">
           <dl className="engineering-metrics engineering-primary-metrics" aria-live="polite">
             {metric(t('Продуктивність за висушеним зерном','Dried grain capacity'),result.capacity,t('т/год','t/h'))}
@@ -574,7 +588,7 @@ export function Calculator({ en, model, onModelChange, open, onOpenChange, onBro
         {mobileStep===2&&calculatorActions}
         <details className="engineering-details result-conditions"><summary>{t('Умови цього розрахунку','Conditions for this calculation')}</summary><dl><div><dt>{t('Обсяг зерна','Grain volume')}</dt><dd>{format(input.volume)} {t('т','t')}</dd></div><div><dt>{t('Вологість до → після','Moisture before → after')}</dt><dd>{draft.initialMoisture}% → {draft.finalMoisture}%</dd></div><div><dt>{t('Робочий графік','Operating schedule')}</dt><dd>{draft.dailyHours} {t('год/добу','h/day')}</dd></div></dl><button type="button" className="text-link" onClick={()=>goToStep(0)}>{t('Редагувати умови','Edit conditions')}</button></details>
           {missingItems.length>0 && <details className="engineering-details missing-inputs" open>
-            <summary>{t('Що потрібно для повного розрахунку','What is needed for a complete calculation')} ({missingItems.length})</summary>
+            <summary id="missing-summary">{t('Що потрібно для повного розрахунку','What is needed for a complete calculation')} ({missingItems.length})</summary>
             <ul>{missingItems.map(({id,label},index) => <li key={id || label}>
               <span id={'missing-label-'+index}>{label}</span>
               {id ? <button type="button" className="text-link" aria-describedby={'missing-label-'+index} onClick={()=>focusField(id)}>{t('Заповнити','Enter value')}</button>
@@ -600,7 +614,7 @@ export function Calculator({ en, model, onModelChange, open, onOpenChange, onBro
             {financialMetric(t('Сумарний потенційний ефект','Combined potential effect'),result.economicEffect,t('грн/сезон','UAH/season'))}
             {financialMetric(t('Окупність на власному зерні','Own grain payback'),result.paybackSeasons,t('сезонів','seasons'))}
           </dl></details>{result.missing.length>0&&<p className="engineering-pending">{t('Прочерк означає, що даних для показника поки недостатньо. Вище вказано, що потрібно додати.','A dash means there is not enough data for that result yet. See the specific requirements above.')}</p>}
-          {result.warnings.map(code=><p key={code} className="notice">{warnings[code]}</p>)}
+          {result.warnings.filter(code=>code!=='SEASON_TOO_SHORT').map(code=><p key={code} className="notice">{warnings[code]}</p>)}
 
           <details className="calculator-help"><summary>{t('Припущення та обмеження розрахунку','Calculation assumptions and limitations')}</summary><p className="engineering-caption">{t('Окупність враховує лише ціну сушарки; монтаж, підключення та додаткове обладнання не включені. Обслуговування: 1% ціни сушарки за сезон. Амортизація не враховується. Зарплата оператора включається лише за наявності введеного тарифу. Маса розрахована без втрат сухої речовини. Продуктивність доступна лише для наданих виробником режимів. Прочерк означає відсутні дані, а не нульові витрати.','Payback uses the dryer price only; installation, connections and additional equipment are excluded. Maintenance: 1% of dryer price per season. Depreciation is excluded. Operator wages are included only when a rate is entered. Mass assumes no dry-matter loss. Capacity is available only for manufacturer-supplied regimes. A dash means missing data, not zero costs.')}</p></details>
 

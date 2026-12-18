@@ -55,7 +55,7 @@ test('enlarged calculator text and keyboard leave the focused field visible',asy
  await input.focus();
  await page.locator('.calculator-window :is(button,label,input,output,[data-slot=dialog-title])').evaluateAll(nodes=>{
   const sizes=nodes.map(n=>parseFloat(getComputedStyle(n).fontSize));
-  nodes.forEach((n,i)=>(n as HTMLElement).style.setProperty('font-size',sizes[i]*1.3+'px','important'));
+  nodes.forEach((n,i)=>(n as HTMLElement).style.setProperty('font-size',sizes[i]*1.5+'px','important'));
  });
  const resize=async(height:number)=>page.evaluate(h=>{
   const viewport=window.visualViewport!;
