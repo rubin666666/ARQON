@@ -1,6 +1,6 @@
-import {useRef,useState} from 'react';
+import {useRef,useState,useSyncExternalStore} from 'react';
 import {Droplets,Wind,Warehouse,ArrowRight,Check} from 'lucide-react';
-import {localText,site} from '@/lib/site';
+import {localText,site,readPreference,writePreference} from '@/lib/site';
 import engineering from '@/config/engineering.json';
 import {dryerFit,type DryerChoice} from './dryer-fit';
 
@@ -23,6 +23,13 @@ export function WhyDry({en}:{en:boolean}){
   </section>;
 }
 
+const savedKey='arqon-dryer-shortlist';
+const readSaved=()=>readPreference(savedKey)??'';
+function subscribeSaved(refresh:()=>void){
+  window.addEventListener('storage',refresh);
+  return ()=>window.removeEventListener('storage',refresh);
+}
+
 export function DryerFinder({en,details,calculate}:{en:boolean;details:(id:string)=>void;calculate:(id:string,choice:DryerChoice)=>void}){
   const t=(ua:string,eng:string)=>en?eng:ua;
   const [index,select]=useState(0);
@@ -30,8 +37,21 @@ export function DryerFinder({en,details,calculate}:{en:boolean;details:(id:strin
   const [hours,setHours]=useState('');
   const crop=site.models[0].specifications[index];
   const regime=engineering.crops.find(c=>c.id===['corn','sunflower','rapeseed'][index])!;
-  const {recommended,invalid,tonnes,budget}=dryerFit(crop,volume,hours);
+  const persisted=useSyncExternalStore(subscribeSaved,readSaved,()=>'');
+  const [local,setLocal]=useState<string|null>(null);
+  const [temporary,setTemporary]=useState(false);
+  const ids=(local??persisted).split(',');
+  const {recommended,invalid,tonnes,budget,estimates,fits}=dryerFit(crop,volume,hours);
   const amount=(n:number)=>n.toLocaleString(en?'en-GB':'uk-UA',{maximumFractionDigits:2});
+  const saved=estimates.filter(x=>ids.includes(x.model.id));
+  const next=fits.find(x=>x.capacity>recommended.capacity);
+  const toggle=(id:string)=>{
+    const value=estimates.filter(x=>ids.includes(x.model.id)!==(id===x.model.id)).map(x=>x.model.id).join(',');
+    writePreference(savedKey,value);
+    setLocal(value);
+    setTemporary(readSaved()!==value);
+  };
+  const preset={cropId:regime.id,volume:volume.trim().replace(',','.'),availableHours:hours.trim().replace(',','.')};
   return <div className="dryer-finder">
     <div className="section-heading">
       <p className="eyebrow">{t('Підбір моделі','Model finder')}</p>
@@ -50,15 +70,32 @@ export function DryerFinder({en,details,calculate}:{en:boolean;details:(id:strin
           <h3><Check size={22} aria-hidden="true"/>SAHARA {recommended.model.name} · {amount(recommended.capacity)} {t('т/год','t/h')}</h3>
           <p>{t('Найменша за продуктивністю модель, яка встигає за цей час. Орієнтовно потрібно','The lowest-output model that fits your schedule. Estimated drying time is')} {amount(Math.ceil(recommended.duration!*100)/100)} {t('год із','h out of')} {amount(budget)} {t('год.','h.')}</p>
           {regime.maxIncomingMoisture!==Number(crop.label.en.match(/(\d+)%/)?.[1])&&<p>{t('У калькуляторі початкова вологість інша','The calculator uses a different incoming moisture')} — {regime.maxIncomingMoisture}%. {t('Час може відрізнятися або бути недоступним.','Time may differ or be unavailable.')}</p>}
-          <div className="finder-actions">
-            <button type="button" className="button" onClick={()=>calculate(recommended.model.id,{cropId:regime.id,volume:volume.trim().replace(',','.'),availableHours:hours.trim().replace(',','.')})}>{t('Розрахувати витрати','Calculate costs')}</button>
-            <button type="button" className="button button-secondary" onClick={()=>details(recommended.model.id)}>{t('Характеристики','Specifications')} {recommended.model.name}</button>
+          <div className="fit-grid">
+            {[recommended,...(next?[next]:[])].map(item=><article key={item.model.id}>
+              <span>{item===recommended?t('Рекомендована','Recommended'):t('Наступна за продуктивністю','Next higher output')}</span>
+              <strong>{item.model.name} · {amount(item.capacity)} {t('т/год','t/h')}</strong>
+              <span>{t('За ваш час можна висушити до','Wet grain limit for your schedule')} <b>{amount(Math.floor(item.maxWet*100)/100)} {t('т','t')}</b> {t('вологого зерна','')}</span>
+              <span>{t('Час на ваш урожай','Time for your harvest')} · <b>{amount(Math.ceil(item.duration!*100)/100)} {t('год','h')}</b></span>
+              <button type="button" className="button button-secondary" aria-pressed={ids.includes(item.model.id)} onClick={()=>toggle(item.model.id)}>{ids.includes(item.model.id)?t('Прибрати зі збережених','Unsave'):t('Зберегти модель','Save model')} {item.model.name}</button>
+              <div className="finder-actions">
+                <button type="button" className={item===recommended?'button':'button button-secondary'} onClick={()=>calculate(item.model.id,preset)}>{t('Розрахувати витрати','Calculate costs')} · {item.model.name}</button>
+                <button type="button" className="text-link" onClick={()=>details(item.model.id)}>{t('Характеристики','Specifications')} {item.model.name} ↗</button>
+              </div>
+            </article>)}
           </div>
           <QuoteDraft key={[en,index,tonnes,budget].join('-')} en={en} model={recommended.model.name}
             regime={localText(crop.label,en)} tonnes={amount(tonnes)} hours={amount(budget)}/>
         </div>:<p>{t('За таких умов жодна з шести моделей не встигає. Збільште час сушіння або зменште обсяг партії.','None of the six models fits this time limit. Allow more hours or reduce the batch size.')}</p>
       )}
     </div>
+    {saved.length>0&&<div className="saved-dryers">
+      <strong>{t('Збережені моделі','Saved models')}</strong>
+      {saved.map(({model})=><div key={model.id}>
+        <button type="button" className="text-link" onClick={()=>details(model.id)}>SAHARA {model.name} ↗</button>
+        <button type="button" className="text-link" aria-label={t('Прибрати ','Remove ')+model.name} onClick={()=>toggle(model.id)}>{t('Прибрати','Remove')}</button>
+      </div>)}
+      {temporary&&<p>{t('Список доступний лише до оновлення сторінки.','List available until page reload only.')}</p>}
+    </div>}
   </div>;
 }
 

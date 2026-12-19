@@ -7630,3 +7630,67 @@ html #calculator .calculator-launch-card > .quick-season { width:min(100%,900px)
  .quote-draft button { width:100%; }
  .cost-guide .seasonal-costs > div { display:grid; grid-template-columns:minmax(0,1fr); }
 }
+
+/* Buyer journey */
+html main .why-dry .section-heading h2,html main .dryer-finder .section-heading h2 { margin:12px auto 16px; text-wrap:balance; }
+.why-dry .grain-path,.why-dry .dry-options { width:100%; max-width:1320px; margin:20px auto 0; }
+.why-dry .dry-options { gap:20px; }
+.dry-options > div,.fit-grid article,.buyer-summary {
+ padding:clamp(18px,2vw,30px); border-radius:18px; background:var(--surface); border:1px solid var(--border);
+ text-align:center; min-width:0; overflow-wrap:anywhere;
+}
+.dry-options p { max-width:62ch; margin:auto; text-wrap:balance; }
+.technical-more .hero-technical { max-width:100%; margin:0 auto; text-align:center; }
+.technical-more .hero-technical summary {
+ width:fit-content; max-width:100%; margin:auto; border-radius:var(--control-radius); padding:11px 18px;
+ border:1px solid var(--control-border); background:var(--surface);
+}
+.technical-more .hero-description { margin:16px auto; max-width:100%; }
+.fit-grid { display:flex; flex-wrap:wrap; justify-content:center; gap:14px; margin:18px auto; max-width:960px; }
+.fit-grid article { display:flex; flex:1 1 310px; max-width:480px; flex-direction:column; gap:10px; align-items:center; line-height:1.45; }
+.fit-grid article > strong { font-size:22px; }
+.fit-grid article > span:first-child { color:var(--muted); }
+.fit-grid .button { margin-top:6px; }
+.fit-grid button[aria-pressed=true] { border-color:var(--primary); color:var(--primary); }
+.saved-dryers { max-width:580px; margin:20px auto 0; text-align:center; }
+.saved-dryers > div { display:flex; gap:10px; justify-content:space-between; align-items:center; flex-wrap:wrap; }
+.saved-dryers button,.fit-grid .text-link { min-height:44px; }
+html main #calculator .calculator-launch-card {
+ flex-flow:row wrap; justify-content:center; align-items:flex-start; gap:12px;
+}
+html main #calculator .calculator-launch-card > div:first-child { flex-basis:100%; margin-bottom:6px; }
+html main #calculator .calculator-launch-card > :is(.quick-season,.season-example,#calculator-launch) { width:min(100%,300px); margin:0; }
+html main #calculator .calculator-launch-card > :is(.quick-season,.season-example)[open] { width:min(100%,920px); flex-basis:min(100%,920px); }
+html main #calculator .calculator-launch-card > :is(.quick-season,.season-example) > summary,
+html main #calculator .calculator-launch-card > #calculator-launch {
+ display:flex; align-items:center; justify-content:center; gap:9px; min-height:50px; font-size:16px; line-height:1.4; padding:12px;
+ width:min(100%,300px); margin:0; border-radius:var(--control-radius); text-align:center;
+}
+html main #calculator .calculator-launch-card > :is(.quick-season,.season-example) > summary { background:var(--surface); margin-inline:auto; }
+html main #calculator .calculator-launch-card:has(> details[open]) { flex-flow:column nowrap; align-items:center; }
+html main #calculator .calculator-launch-card:has(> details[open]) > * { flex-basis:auto; }
+html main #calculator .calculator-launch-card > :is(.quick-season,.season-example)[open] { flex-basis:auto; }
+.fit-grid .finder-actions { margin-top:auto; padding-top:6px; flex-direction:column; gap:4px; width:100%; }
+.fit-grid article > span:first-child { text-wrap:balance; }
+.fit-grid article > span b { white-space:nowrap; }
+.fit-grid article:first-child { border-color:var(--primary); }
+.calculator-launch-card > details > summary::-webkit-details-marker { display:none; }
+.calculator-launch-card > details > summary::after { content:''; border:solid var(--primary); border-width:0 2px 2px 0; width:8px; height:8px; transform:rotate(45deg); margin-bottom:4px; flex:none; }
+.calculator-launch-card > details[open] > summary::after { transform:rotate(225deg); margin:4px 0 0; }
+.calculator-launch-card > details[open] > summary { border-color:var(--primary); }
+.buyer-summary { text-align:start; padding:16px; margin-block:12px; }
+.buyer-summary summary { cursor:pointer; font-weight:600; }
+.buyer-summary ul { padding-inline-start:20px; margin-block:12px; line-height:1.6; }
+.buyer-summary p { color:var(--muted); }
+.transfer-estimate { margin-top:14px; white-space:normal; max-width:100%; }
+@media(max-width:1080px) {
+ html main #calculator .calculator-launch-card { flex-flow:column nowrap; align-items:center; }
+ html main #calculator .calculator-launch-card > :is(.quick-season,.season-example)[open],
+ html main #calculator .calculator-launch-card > div:first-child { flex-basis:auto; }
+}
+@media(max-width:700px) {
+ .why-dry .dry-options { gap:12px; }
+ .finder-result { padding:14px; }
+ .fit-grid article { padding:14px; }
+ .fit-grid .button { width:100%; white-space:normal; }
+}

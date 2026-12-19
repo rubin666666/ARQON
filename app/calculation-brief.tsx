@@ -2,7 +2,7 @@
 import {useState} from 'react';
 import type {EngineeringInput} from '@/lib/engineering-types';
 
-export function CalculationBrief({input,en,modelName,cropName,fuelName,fuelUnit,disabled}:{input:EngineeringInput;en:boolean;modelName:string;cropName:string;fuelName:string;fuelUnit:string;disabled:boolean}) {
+export function CalculationBrief({summary,input,en,modelName,cropName,fuelName,fuelUnit,disabled}:{summary:string[];input:EngineeringInput;en:boolean;modelName:string;cropName:string;fuelName:string;fuelUnit:string;disabled:boolean}) {
  const t=(uk:string,english:string)=>en?english:uk;
  const number=(value:number|null|undefined,unit:string)=>value==null||!Number.isFinite(value)?t('Не задано','Not provided'):`${value.toLocaleString(en?'en-GB':'uk-UA',{maximumFractionDigits:20})} ${unit}`;
  const text=[
@@ -18,6 +18,7 @@ export function CalculationBrief({input,en,modelName,cropName,fuelName,fuelUnit,
   `${t('Ціна електроенергії','Electricity price')}: ${number(input.electricityPrice,t('грн/кВт·год','UAH/kWh'))}`,
   `${t('Ціна обраної сушарки','Selected dryer price')}: ${number(input.dryerPrice,t('грн','UAH'))}`,
   `${t('Тариф елеватора','Elevator tariff')}: ${number(input.elevatorTariff,input.elevatorBasis==='tonne-point'?t('грн/т-%','UAH/t-%'):t('грн/т','UAH/t'))}`,
+  '',t('Підсумок для покупця','Buyer summary'),...summary,
   '',t('Повний розрахунок і додаткові умови можна зберегти у PDF або передати посиланням на сценарій.','Save the full calculation and additional conditions as a PDF or share the scenario link.'),
  ].join('\n');
  const [copy,setCopy]=useState<{text:string;copied:boolean}|null>(null);

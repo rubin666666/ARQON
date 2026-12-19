@@ -61,3 +61,44 @@ test('quick estimate matches the full calculation and does not overwrite it',asy
   await expect(page.locator('.seasonal-difference b')).toBeVisible();
   expect(savings).toContain(await page.locator('.seasonal-difference b').innerText());
 });
+
+test('wet limit and next model, shortlist survives a reload',async({page})=>{
+  await page.goto('en/');
+  const finder=page.locator('.dryer-finder');
+  await finder.locator('input').first().fill('850');
+  await finder.locator('input').last().fill('125');
+  const cards=finder.locator('.fit-grid article');
+  await expect(cards).toHaveCount(2);
+  await expect(cards.first()).toContainText('850 t');
+  await expect(cards.last()).toContainText('S10');
+  await cards.last().locator('[aria-pressed]').click();
+  await expect(finder.locator('.saved-dryers')).toContainText('S10');
+  await page.reload();
+  await expect(finder.locator('.saved-dryers')).toContainText('S10');
+  await finder.locator('.saved-dryers button').last().click();
+  await expect(finder.locator('.saved-dryers')).toHaveCount(0);
+});
+
+test('transfer keeps earlier draft in history and builds buyer summary',async({page})=>{
+  await page.goto('en/');
+  await page.locator('#calculator-launch').click();
+  const volume=page.locator('#eng-volume');
+  await volume.click();await volume.fill('745');await volume.press('Tab');
+  await page.keyboard.press('Escape');
+  const quick=page.locator('.quick-season');
+  await quick.locator(':scope > summary').click();
+  await quick.locator('select').first().selectOption('sahara-s10');
+  await quick.locator('input').first().fill('1250');
+  await quick.locator('details summary').click();
+  await quick.locator('input').nth(1).fill('3456789');
+  await quick.locator('.transfer-estimate').click();
+  await expect(page.locator('#calc-model')).toHaveValue('sahara-s10');
+  expect((await volume.inputValue()).replace(/[^0-9]/g,'')).toBe('1250');
+  expect(await page.evaluate(()=>localStorage.getItem('arqon-recent-seasons-v1'))).toContain('745');
+  const next=page.locator('.calculator-wizard-footer .button').last();
+  await next.click();
+  expect((await page.locator('#eng-dryerPrice').inputValue()).replace(/[^0-9]/g,'')).toBe('3456789');
+  await next.click();
+  await page.locator('.buyer-summary summary').click();
+  await expect(page.locator('.buyer-summary ul')).toContainText('SAHARA S10');
+});

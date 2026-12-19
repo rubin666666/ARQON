@@ -436,6 +436,33 @@ export function Calculator({ choice,clearChoice,en, model, onModelChange, open, 
   const scopeNote = t('Попередня сценарна оцінка, не комерційна пропозиція. Окупність враховує лише ціну сушарки; монтаж, підключення, додаткове обладнання й амортизація не включені. Сервісний резерв 1% ціни за сезон потребує підтвердження. Витрата палива є розрахунковою, не паспортною.','Preliminary scenario estimate, not a commercial offer. Payback uses the dryer price only; installation, connections, additional equipment, and depreciation are excluded. The 1% per-season service allowance needs confirmation. Fuel consumption is calculated, not a rated specification.');
   const currency=t('грн','UAH');
   const printValue=(value:number|null|undefined,unit:string)=>value==null?'—':format(value)+' '+unit;
+  function transferEstimate(id:string,estimate:Draft) {
+    if(hasSavedScenario&&restore(serialized)&&!recent.some(row=>row.snapshot===serialized)){
+      if(recent.length>=8&&!window.confirm(t('В історії вже 8 записів. Зберегти поточний розрахунок замість найстарішого й перейти до швидкої оцінки?','History contains 8 entries. Save the current calculation in place of the oldest and open this estimate?')))return;
+      saveRecent([createSeason(serialized,''),...recent].slice(0,8));
+    }
+    rememberEdit('quick',true);
+    setDraft({...estimate,priceModelId:id});
+    setModelPrices({...modelPrices,[id]:estimate.dryerPrice});
+    onModelChange(id);
+    setHasSavedScenario(true);
+    setOtherModel('');setShowComparison(false);setBaseline(null);
+    setEditing(null);setTouched({});setAttempted(false);setNotice('');setLink('');
+    goToStep(0);onOpenChange(true);
+  }
+  const buyerSummary=[
+    'SAHARA '+selected?.name+' · '+data.crops.find(c=>c.id===draft.cropId)?.[en?'en':'uk']+' · '+format(input.volume)+' '+t('т','t'),
+    t('Продуктивність','Output')+' — '+printValue(result.capacity,t('т/год','t/h')),
+    t('Власне сушіння','Own drying')+' — '+printValue(result.ownSystemCost,currency),
+    t('Елеватор','Elevator')+' — '+printValue(result.elevatorCost,currency),
+    result.savings==null?t('Для порівняння заповніть відсутні дані про витрати.','Complete the missing costs to compare options.'):
+      result.savings===0?t('Витрати однакові.','Costs are equal.'):
+      (result.savings>0?t('За сезон ви заощадите ','You save per season · '):t('За сезон ви витратите додатково ','Extra cost per season · '))+printValue(Math.abs(result.savings),currency),
+    result.warnings.includes('NO_PAYBACK')?t('За цих умов інвестиція не окупається.','Your investment does not pay back under these conditions.'):
+      result.paybackSeasons==null?t('Для оцінки окупності бракує даних.','More data is needed to estimate payback.'):
+      t('Інвестиція повернеться за умови повторення такого сезону. Кількість сезонів — ','Estimated seasons to recover your investment if conditions repeat — ')+formatPayback(result.paybackSeasons,en),
+    ...(result.warnings.includes('SEASON_TOO_SHORT')?[warnings.SEASON_TOO_SHORT]:[])
+  ];
   const calculatorActions=<div className="calculator-actions-row">
     <div className="calculator-tools">{previousEdit&&<button type="button" className="text-link" onClick={undoEdit}><RotateCcw size={16}/>{t("Скасувати останню зміну","Undo last change")}</button>}{baseline&&<span className="engineering-caption">{t("Сценарій A зафіксовано. Змініть дані для сценарію B.","Scenario A pinned. Edit inputs for scenario B.")}</span>}</div>
     <button type="button" className="text-link calculator-browse-models" onClick={()=>{setPreviousEdit(null);setEditKey(null);onBrowseModels();}}>{t("Переглянути моделі — дані збережено","Browse models — inputs saved")}</button>
@@ -487,7 +514,7 @@ export function Calculator({ choice,clearChoice,en, model, onModelChange, open, 
   </details>}</>;
   const printSummary = open && mobileStep===2 && result.status!=='invalid' && typeof document!=='undefined';
   return <section id="calculator" className="section calculator-launcher">
-    <div className="calculator-launch-card"><div><p className="eyebrow">{t('Калькулятор ефективності','Efficiency calculator')}</p><h2>{t('Чи вигідно вам купувати власну зерносушарку?','Would buying a grain dryer pay off for your farm?')}</h2><p className="buyer-intro">{t('Порівняйте, скільки коштуватиме висушити ваш урожай на власній сушарці та на елеваторі.','Compare the cost of drying your harvest on your farm with the cost at a grain elevator.')}</p><ul className="calculator-value-list">{[t('Час сушіння','Drying time'),t('Витрати на сушіння','Drying costs'),t('Економія або перевитрати','Savings or extra costs'),t('Строк окупності','Payback period')].map(label=><li key={label}><Check size={18} aria-hidden="true"/>{label}</li>)}</ul><p className="calculator-payback-note">{t('Для оцінки часу ціни не потрібні. Для окупності додайте вартість сушарки та свої тарифи.','Time estimates need no prices. For payback, enter the dryer price and your rates.')}</p><details className="calculator-entry-details"><summary>{t('Що потрібно для розрахунку','What you need to calculate')}</summary><p className="calculator-entry-guide">{t('Для швидкої оцінки оберіть модель, культуру й введіть обсяг урожаю. У детальному розрахунку можна змінити графік роботи, врахувати доставку та зберегти результат у PDF.','For a quick estimate, choose a model, crop and harvest volume. The detailed calculation lets you adjust the schedule, include delivery and save a PDF.')}</p></details></div><button type="button" id="calculator-launch" className="button" onClick={event=>{event.currentTarget.focus();onOpenChange(true);}} aria-haspopup="dialog"><CalculatorIcon size={20}/>{hasSavedScenario?t('Продовжити мій розрахунок','Continue my calculation'):t('Детальний розрахунок','Detailed calculation')}<ArrowUpRight size={18}/></button><QuickSeason en={en}/><SeasonExample en={en}/></div>
+    <div className="calculator-launch-card"><div><p className="eyebrow">{t('Калькулятор ефективності','Efficiency calculator')}</p><h2>{t('Чи вигідно вам купувати власну зерносушарку?','Would buying a grain dryer pay off for your farm?')}</h2><p className="buyer-intro">{t('Порівняйте, скільки коштуватиме висушити ваш урожай на власній сушарці та на елеваторі.','Compare the cost of drying your harvest on your farm with the cost at a grain elevator.')}</p><ul className="calculator-value-list">{[t('Час сушіння','Drying time'),t('Витрати на сушіння','Drying costs'),t('Економія або перевитрати','Savings or extra costs'),t('Строк окупності','Payback period')].map(label=><li key={label}><Check size={18} aria-hidden="true"/>{label}</li>)}</ul><p className="calculator-payback-note">{t('Для оцінки часу ціни не потрібні. Для окупності додайте вартість сушарки та свої тарифи.','Time estimates need no prices. For payback, enter the dryer price and your rates.')}</p><details className="calculator-entry-details"><summary>{t('Що потрібно для розрахунку','What you need to calculate')}</summary><p className="calculator-entry-guide">{t('Для швидкої оцінки оберіть модель, культуру й введіть обсяг урожаю. У детальному розрахунку можна змінити графік роботи, врахувати доставку та зберегти результат у PDF.','For a quick estimate, choose a model, crop and harvest volume. The detailed calculation lets you adjust the schedule, include delivery and save a PDF.')}</p></details></div><button type="button" id="calculator-launch" className="button" onClick={event=>{event.currentTarget.focus();onOpenChange(true);}} aria-haspopup="dialog"><CalculatorIcon size={20}/>{hasSavedScenario?t('Продовжити мій розрахунок','Continue my calculation'):t('Детальний розрахунок','Detailed calculation')}<ArrowUpRight size={18}/></button><QuickSeason en={en} transfer={transferEstimate}/><SeasonExample en={en}/></div>
     {printSummary && createPortal(
       <article className="model-print-sheet calculator-print-sheet">
         <p>ARQON · SAHARA</p>
@@ -626,6 +653,11 @@ export function Calculator({ choice,clearChoice,en, model, onModelChange, open, 
             </div>}
           {result.savings==null&&<p className="buyer-verdict">{result.own?.hours!=null?t('Щоб висушити ваш урожай, потрібно близько ','Your harvest needs about ')+format(result.own.hours)+t(' год роботи. Для порівняння витрат додайте ціни.',' hours of drying. Add prices to compare costs.'):
             t('Доступний баланс зерна. Для оцінки часу бракує даних про продуктивність.','Grain balance is available. Timing needs confirmed output data.')}</p>}
+          <details className="buyer-summary">
+            <summary>{t('Підсумок для покупця','Buyer summary')} · {selected?.name}</summary>
+            <ul>{buyerSummary.map(line=><li key={line}>{line}</li>)}</ul>
+            <p>{t('Риска означає, що даних для оцінки бракує. Окупність рахуємо за економією на власному зерні.','A dash means data is missing. Payback uses savings on your own grain.')}</p>
+          </details>
           <div className="season-overview">
           <dl className="engineering-metrics engineering-primary-metrics" aria-live="polite">
             {metric(t('Продуктивність за висушеним зерном','Dried grain capacity'),result.capacity,t('т/год','t/h'))}
@@ -705,7 +737,7 @@ export function Calculator({ choice,clearChoice,en, model, onModelChange, open, 
       </aside>
     </div>
     <div className="scenario-tools" hidden={mobileStep!==2}>
-      <button type="button" className="button button-secondary" disabled={!printSummary} onClick={()=>window.print()}>{t('Друкувати підсумок','Print summary')}</button><button id="calc-share" type="button" className="button button-secondary" onClick={share} disabled={result.status==='invalid'||shareBusy} aria-busy={shareBusy}>{shareBusy?t('Копіюємо…','Copying…'):t('Поділитися сценарієм','Share scenario')}</button><CalculationBrief input={input} en={en} modelName={selected?.name||model} cropName={data.crops.find(c=>c.id===draft.cropId)?.[en?'en':'uk']||draft.cropId} fuelName={fuel[en?'en':'uk']} fuelUnit={fuelUnit} disabled={result.status==='invalid'}/></div>
+      <button type="button" className="button button-secondary" disabled={!printSummary} onClick={()=>window.print()}>{t('Друкувати підсумок','Print summary')}</button><button id="calc-share" type="button" className="button button-secondary" onClick={share} disabled={result.status==='invalid'||shareBusy} aria-busy={shareBusy}>{shareBusy?t('Копіюємо…','Copying…'):t('Поділитися сценарієм','Share scenario')}</button><CalculationBrief summary={buyerSummary} input={input} en={en} modelName={selected?.name||model} cropName={data.crops.find(c=>c.id===draft.cropId)?.[en?'en':'uk']||draft.cropId} fuelName={fuel[en?'en':'uk']} fuelUnit={fuelUnit} disabled={result.status==='invalid'}/></div>
     <p className="engineering-caption scenario-storage-note" role="note">{t('Параметри зберігаються лише в цьому браузері. Спільне посилання містить введені параметри розрахунку та ціни моделей, але не контакти для PDF. Скидання очищає збережений сценарій і повертає початкові значення.','Inputs are stored only in this browser. A shared link includes calculation inputs and model prices, but not PDF contact details. Reset clears the saved scenario and restores the initial values.')}</p>
     {notice && <output>{notice==='copied'?t('Посилання скопійовано.','Link copied.'):notice==='reset'?t('Параметри скинуто.','Parameters reset.'):notice==='legacy'?t('Відновлено основні параметри старого сценарію. Логістику, ціни продажу та нові поля перевірте окремо.','Restored core values from your previous scenario. Review logistics, sale prices and new fields separately.'):notice==='pdf-error'?t('Не вдалося сформувати PDF. Спробуйте ще раз.','Could not generate PDF. Please retry.'):t('Не вдалося відновити сценарій із посилання.','Unable to restore the linked scenario.')}</output>}
     {link && <label className="field">{t('Скопіюйте посилання','Copy the link')}<input readOnly value={link} onFocus={e=>e.currentTarget.select()}/></label>}
@@ -738,7 +770,7 @@ export function Calculator({ choice,clearChoice,en, model, onModelChange, open, 
   </section>;
 }
 
-function QuickSeason({en}:{en:boolean}){
+function QuickSeason({en,transfer}:{en:boolean;transfer:(id:string,draft:Draft)=>void}){
   const t=(uk:string,english:string)=>en?english:uk;
   const [modelId,setModelId]=useState(data.models[0].id);
   const [cropId,setCropId]=useState(data.crops[0].id);
@@ -754,7 +786,7 @@ function QuickSeason({en}:{en:boolean}){
   const field=(key:keyof typeof values,label:string)=><label>{label}<input inputMode="decimal" value={values[key]} maxLength={16} aria-invalid={invalid(values[key])} onChange={e=>update({...values,[key]:e.target.value})}/></label>;
   return <details className="quick-season">
     <summary>{t('Швидкий розрахунок','Quick estimate')}</summary>
-    <p>{t('Ця оцінка не змінює ваш збережений розрахунок.','This estimate leaves your saved calculation unchanged.')}</p>
+    <p>{t('Попередній розрахунок залишиться в історії після перенесення оцінки.','Transferring this estimate keeps your previous calculation in history.')}</p>
     <div className="finder-fields">
       <label>{t('Модель','Model')}<select value={modelId} onChange={e=>setModelId(e.target.value)}>{data.models.map(m=><option key={m.id} value={m.id}>{m.name}</option>)}</select></label>
       <label>{t('Культура','Crop')}<select value={cropId} onChange={e=>setCropId(e.target.value)}>{data.crops.map(c=><option key={c.id} value={c.id}>{c[en?'en':'uk']}</option>)}</select></label>
@@ -776,6 +808,7 @@ function QuickSeason({en}:{en:boolean}){
         :result.totalHours!=null&&<span>{t('Для порівняння введіть ціну сушарки й три тарифи.','Enter the dryer price and all three rates to compare costs.')}</span>}
     </>}</output>
     {result&&<CostGuide en={en} result={result} input={input} quick/>}
+    {result&&result.status!=='invalid'&&<button className="button transfer-estimate" type="button" aria-haspopup="dialog" onClick={()=>transfer(modelId,draft)}>{t('Перенести в детальний розрахунок','Transfer to detailed calculation')} <ArrowUpRight size={18}/></button>}
   </details>;
 }
 
