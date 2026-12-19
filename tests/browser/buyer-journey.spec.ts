@@ -1,0 +1,47 @@
+import {test,expect} from '@playwright/test';
+
+test('finder explains the recommendation and passes grain and time to the detailed calculator',async({page})=>{
+  await page.goto('en/');
+  await page.locator('.hero a[href="#products"]').click();
+  const finder=page.locator('.dryer-finder');
+  await finder.locator('input').first().fill('850');
+  await finder.locator('input').last().fill('125');
+  await expect(finder.locator('h3')).toContainText('S9');
+  await finder.locator('input').last().fill('1');
+  await expect(finder).toContainText('None of the six');
+  await finder.locator('input').last().fill('124');
+  await expect(finder.locator('h3')).toContainText('S10');
+  await finder.locator('select').selectOption({index:1});
+  await expect(finder).toContainText('14%');
+  await finder.locator('select').selectOption({index:0});
+  await finder.locator('.finder-actions button').first().click();
+  await expect(page.locator('#calc-model')).toHaveValue('sahara-s10');
+  await expect(page.locator('#eng-volume')).toHaveValue('850');
+  await expect(page.locator('#eng-availableHours')).toHaveValue('124');
+});
+
+test('quick estimate matches the full calculation and does not overwrite it',async({page})=>{
+  await page.goto('en/');
+  const quick=page.locator('.quick-season');
+  await quick.locator(':scope > summary').click();
+  await quick.locator('details summary').click();
+  const fields=quick.locator('input');
+  await fields.first().fill('-1');
+  await expect(fields.first()).toHaveAttribute('aria-invalid','true');
+  const prices=[['dryerPrice','3456789'],['fuelPrice','71'],['electricityPrice','8'],['elevatorTariff','150']];
+  await fields.first().fill('1000');
+  for(const [i,[,value]] of prices.entries())await fields.nth(i+1).fill(value);
+  await expect(quick.locator('output strong')).toContainText('Savings');
+  const savings=await quick.locator('output strong').innerText();
+  await page.locator('#calculator-launch').click();
+  const next=page.locator('.calculator-wizard-footer .button').last();
+  await next.click();
+  for(const [id,value] of prices){
+    const field=page.locator('#eng-'+id);
+    await expect(field).toHaveValue('');
+    await field.click();await field.fill(value);await field.press('Tab');
+  }
+  await next.click();
+  await expect(page.locator('.seasonal-difference b')).toBeVisible();
+  expect(savings).toContain(await page.locator('.seasonal-difference b').innerText());
+});

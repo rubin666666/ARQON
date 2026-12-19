@@ -2,11 +2,12 @@ import {test,expect} from '@playwright/test';
 for(const en of [false,true])test(`${en?'EN':'UA'} introduction explains the product before models and company`,async({page},testInfo)=>{
  await page.emulateMedia({reducedMotion:'reduce'});
  await page.goto(en?'en/':'./');
- await expect(page.locator('h1')).toHaveText(en?'Grain dryersSAHARA':'ЗерносушаркиSAHARA');
+ await expect(page.locator('h1')).toHaveText(en?'Grain dryers SAHARA for your farm':'Зерносушарки SAHARA для вашого господарства');
  await expect(page.locator('.hero-description')).toContainText(en?'moisture removal':'видалення вологи');
  const order=await page.locator('main section[id]').evaluateAll(nodes=>nodes.map(node=>node.id));
  expect(order.indexOf('dryer-benefits')).toBeLessThan(order.indexOf('products'));
- expect(order.indexOf('products')).toBeLessThan(order.indexOf('technology'));
+ expect(order.indexOf('why-dry')).toBeLessThan(order.indexOf('technology'));
+ expect(order.indexOf('technology')).toBeLessThan(order.indexOf('dryer-benefits'));
  await expect(page.locator('.product-preview')).toHaveCount(6);
  if((page.viewportSize()?.width??0)===390){
    await page.evaluate(()=>document.fonts.ready);

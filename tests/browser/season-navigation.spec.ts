@@ -68,6 +68,7 @@ test('native mobile dismiss closes the top dialog only',async({page,isMobile,bro
  await page.getByRole('button',{name:'Results',exact:true}).click();
  await page.getByRole('button',{name:'Download detailed PDF',exact:true}).click();
  await dismiss('.engineering-lead-dialog');
+ await page.locator('.scenario-extras summary').first().click();
  await page.getByRole('button',{name:'Reset',exact:true}).click();
  await dismiss('.engineering-lead-dialog');
  await expect(page.locator('#calculator-result')).toBeVisible();

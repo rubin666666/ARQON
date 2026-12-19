@@ -1,0 +1,61 @@
+import {useState} from 'react';
+import {Droplets,Wind,Warehouse,ArrowRight,Check} from 'lucide-react';
+import {localText,site} from '@/lib/site';
+import engineering from '@/config/engineering.json';
+import {dryerFit,type DryerChoice} from './dryer-fit';
+
+export function WhyDry({en}:{en:boolean}){
+  const t=(ua:string,eng:string)=>en?eng:ua;
+  return <section className="section why-dry" id="why-dry">
+    <div className="section-heading">
+      <p className="eyebrow">{t('Від поля до складу','From field to storage')}</p>
+      <h2>{t('Навіщо вам зерносушарка?','Why do you need a grain dryer?')}</h2>
+      <p>{t('Після збору зерно може бути надто вологим для зберігання. Сушарка видаляє зайву вологу, щоб зменшити ризик псування врожаю.','Freshly harvested grain can be too wet to store. A dryer removes excess moisture to reduce the risk of spoilage.')}</p>
+    </div>
+    <ol className="grain-path">
+      {([[Droplets,t('Вологе зерно','Wet grain')],[Wind,t('Сушіння й охолодження','Drying and cooling')],[Warehouse,t('Зерно для зберігання','Grain ready for storage')]] as const).map(([Icon,label],i)=>
+        <li key={i}><Icon aria-hidden="true" size={28}/>{label}{i<2&&<ArrowRight aria-hidden="true" size={20}/>}</li>)}
+    </ol>
+    <div className="dry-options">
+      <div><h3>{t('На елеваторі','At a grain elevator')}</h3><p>{t('Ви відвозите зерно й оплачуєте сушіння за тарифом елеватора. Купувати обладнання не потрібно.','You deliver the grain and pay the elevator’s drying rate. You do not need to buy equipment.')}</p></div>
+      <div><h3>{t('У своєму господарстві','On your farm')}</h3><p>{t('Ви купуєте сушарку, самі плануєте роботу й оплачуєте паливо, електрику та обслуговування. Вигода залежить від обсягу зерна та ваших витрат.','You buy the dryer, set your own schedule and pay for fuel, electricity and maintenance. Savings depend on your harvest and costs.')}</p></div>
+    </div>
+  </section>;
+}
+
+export function DryerFinder({en,details,calculate}:{en:boolean;details:(id:string)=>void;calculate:(id:string,choice:DryerChoice)=>void}){
+  const t=(ua:string,eng:string)=>en?eng:ua;
+  const [index,select]=useState(0);
+  const [volume,setVolume]=useState('');
+  const [hours,setHours]=useState('');
+  const crop=site.models[0].specifications[index];
+  const regime=engineering.crops.find(c=>c.id===['corn','sunflower','rapeseed'][index])!;
+  const {recommended,invalid,tonnes,budget}=dryerFit(crop,volume,hours);
+  const amount=(n:number)=>n.toLocaleString(en?'en-GB':'uk-UA',{maximumFractionDigits:2});
+  return <div className="dryer-finder">
+    <div className="section-heading">
+      <p className="eyebrow">{t('Підбір моделі','Model finder')}</p>
+      <h2>{t('Яка сушарка підійде вашому господарству?','Which dryer fits your farm?')}</h2>
+      <p>{t('Вкажіть, скільки зерна треба висушити й скільки часу ви маєте. Наприклад, 10 днів по 12 годин — це 120 годин.','Enter your harvest and the drying time available. For example, 10 days at 12 hours a day gives 120 hours.')}</p>
+    </div>
+    <div className="finder-fields">
+      <label>{t('Культура','Crop')}<select value={index} onChange={e=>select(Number(e.target.value))}>{site.models[0].specifications.slice(0,3).map((c,i)=><option key={c.id} value={i}>{localText(c.label,en).split(':')[0]}</option>)}</select></label>
+      <label>{t('Вологе зерно, т','Wet grain, t')}<input inputMode="decimal" maxLength={16} placeholder="1000" value={volume} aria-invalid={!!volume&&!tonnes} onChange={e=>setVolume(e.target.value)}/></label>
+      <label>{t('Доступний час, год','Available time, h')}<input inputMode="decimal" maxLength={16} placeholder="120" value={hours} aria-invalid={!!hours&&!budget} onChange={e=>setHours(e.target.value)}/></label>
+    </div>
+    <p className="finder-mode">{localText(crop.label,en)}. {t('Відсотки показують вологість до й після сушіння. Продуктивність у т/год — скільки тонн сухого зерна виходить за годину.','Percentages show moisture before and after drying. Output in t/h means tonnes of dried grain per hour.')}</p>
+    <div aria-live="polite">
+      {invalid?<p>{t('Вкажіть додатні числа, до 9 цифр перед комою.','Enter positive numbers with up to 9 digits before the decimal point.')}</p>:tonnes>0&&budget>0&&(
+        recommended?<div className="finder-result">
+          <h3><Check size={22} aria-hidden="true"/>SAHARA {recommended.model.name} · {amount(recommended.capacity)} {t('т/год','t/h')}</h3>
+          <p>{t('Найменша за продуктивністю модель, яка встигає за цей час. Орієнтовно потрібно','The lowest-output model that fits your schedule. Estimated drying time is')} {amount(Math.ceil(recommended.duration!*100)/100)} {t('год із','h out of')} {amount(budget)} {t('год.','h.')}</p>
+          {regime.maxIncomingMoisture!==Number(crop.label.en.match(/(\d+)%/)?.[1])&&<p>{t('У калькуляторі початкова вологість інша','The calculator uses a different incoming moisture')} — {regime.maxIncomingMoisture}%. {t('Час може відрізнятися або бути недоступним.','Time may differ or be unavailable.')}</p>}
+          <div className="finder-actions">
+            <button type="button" className="button" onClick={()=>calculate(recommended.model.id,{cropId:regime.id,volume:volume.trim().replace(',','.'),availableHours:hours.trim().replace(',','.')})}>{t('Розрахувати витрати','Calculate costs')}</button>
+            <button type="button" className="button button-secondary" onClick={()=>details(recommended.model.id)}>{t('Характеристики','Specifications')} {recommended.model.name}</button>
+          </div>
+        </div>:<p>{t('За таких умов жодна з шести моделей не встигає. Збільште час сушіння або зменште обсяг партії.','None of the six models fits this time limit. Allow more hours or reduce the batch size.')}</p>
+      )}
+    </div>
+  </div>;
+}

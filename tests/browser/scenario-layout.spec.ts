@@ -12,6 +12,7 @@ test('model capacity scale and scenario columns stay aligned at narrow widths',a
  await page.locator('#calculator-launch').click();
  await click('Next');
  await click('Results');
+ await page.locator('.scenario-extras summary').first().click();
  await click('Pin scenario A');
  await click('Edit scenario B');
  const volume=page.locator('#eng-volume');
