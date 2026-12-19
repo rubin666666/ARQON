@@ -7372,11 +7372,7 @@ html .calculator-window .calculator-input-wrap input[aria-invalid="true"] { outl
 .season-example {
  grid-column:1/-1; width:100%; min-width:0; text-align:center;
 }
-.season-example summary {
- width:fit-content; max-width:100%; margin-inline:auto; cursor:pointer; color:var(--foreground); font-weight:600; padding:10px 14px; min-height:44px;
- border:1px solid var(--control-border); border-radius:var(--control-radius); background:var(--surface);
-}
-.season-example summary::marker { color:var(--primary); }
+
 .season-example p { max-width:76ch; margin:16px auto; color:var(--muted); line-height:1.55; text-wrap:balance; }
 .example-controls,.season-pair {
  display:flex; gap:16px 24px; align-items:center; flex-wrap:wrap; justify-content:center;
@@ -7569,8 +7565,6 @@ html main #calculator .calculator-launch-card > div:first-child > :is(h2,.eyebro
 html main #calculator .calculator-launch-card > div:first-child > h2 { max-width:44ch; margin-block:10px 16px; }
 html #calculator .calculator-launch-card .calculator-value-list { display:flex; flex-wrap:wrap; justify-content:center; gap:12px 24px; margin:20px auto; }
 html #calculator .calculator-launch-card :is(.calculator-payback-note,.calculator-entry-details) { margin:8px auto; text-align:center; }
-html #calculator .calculator-launch-card > .quick-season { width:min(100%,900px); }
-.quick-season > summary { border-radius:var(--control-radius); border:1px solid var(--control-border); padding:12px 18px; }
 .quick-season p { margin-block:12px; }
 .quick-season details .finder-fields { grid-template-columns:repeat(2,minmax(0,1fr)); }
 .quick-season output:not(:empty) { display:grid; gap:6px; margin-block:12px; font-size:18px; color:var(--foreground); }
@@ -7659,21 +7653,21 @@ html main #calculator .calculator-launch-card {
  display:grid; grid-template-columns:minmax(0,1fr); justify-content:center; justify-items:center; align-items:stretch; gap:12px;
 }
 html main #calculator .calculator-launch-card > div:first-child { grid-column:1/-1; margin:0 auto 6px; }
-html main #calculator .calculator-launch-card > :is(.quick-season,.season-example,#calculator-launch) {
- grid-column:auto; width:min(100%,328px); min-width:0; margin:0;
+html main #calculator .calculator-launch-card > :is(.estimate-toggle,#calculator-launch) {
+ transform:none; translate:none; scale:none; transition-property:color,background-color,border-color;
+ grid-column:auto; display:flex; align-items:center; justify-content:center; gap:9px; min-height:50px;
+ width:min(100%,328px); min-width:0; margin:0 auto; border-radius:var(--control-radius);
+ font-size:16px; line-height:1.4; padding:12px; text-align:center; white-space:normal;
 }
-html main #calculator .calculator-launch-card > :is(.quick-season,.season-example)[open] { width:min(100%,920px); }
-html main #calculator .calculator-launch-card > :is(.quick-season,.season-example) > summary,
-html main #calculator .calculator-launch-card > #calculator-launch {
- display:flex; align-items:center; justify-content:center; gap:9px; min-height:50px; font-size:16px; line-height:1.4; padding:12px;
- width:min(100%,328px); margin:0 auto; border-radius:var(--control-radius); text-align:center; white-space:normal;
+.estimate-toggle::after { content:''; flex:none; width:8px; height:8px; border:solid var(--primary); border-width:0 2px 2px 0; transform:rotate(45deg); margin:-4px 0 0 4px; }
+.estimate-toggle[aria-expanded=true]::after { transform:rotate(225deg); margin-top:4px; }
+html #calculator .estimate-toggle[aria-expanded=true] { border-color:var(--primary); background:color-mix(in srgb,var(--primary) 9%,var(--surface)); }
+html main #calculator .calculator-launch-card > .estimate-panel {
+ grid-column:1/-1; width:min(100%,920px); min-width:0; margin:10px auto 0;
 }
-html main #calculator .calculator-launch-card > :is(.quick-season,.season-example) > summary { background:var(--surface); }
+.estimate-panel[hidden] { display:none; }
 @media(min-width:1160px) {
- html main #calculator .calculator-launch-card:not(:has(> details[open])) {
-   grid-template-columns:repeat(3,minmax(0,328px));
- }
- html main #calculator .calculator-launch-card > details:not([open]) > summary { height:100%; }
+ html main #calculator .calculator-launch-card { grid-template-columns:repeat(3,minmax(0,328px)); }
 }
 .fit-grid .finder-actions { margin-top:auto; padding-top:6px; flex-direction:column; gap:4px; width:100%; }
 .fit-grid article > span:first-child { text-wrap:balance; }
@@ -7727,10 +7721,33 @@ html:not(.dark) :is(.dry-options > div,.fit-grid article,.calculator-launch-card
 }
 .volume-check > summary,.season-costs > summary { justify-content:space-between; }
 @media(max-width:420px) {
- html main #calculator .calculator-launch-card > :is(.quick-season,.season-example) > summary,
+ html main #calculator .calculator-launch-card > .estimate-toggle,
  html main #calculator .calculator-launch-card > #calculator-launch {
-   font-size:15px; padding-inline:8px; gap:5px; text-wrap:balance; min-height:54px;
+   font-size:15px; padding-inline:8px; gap:5px; text-wrap:balance; min-height:54px; line-height:1.35;
  }
  html main #calculator .calculator-launch-card > #calculator-launch svg:last-child { display:none; }
- html main #calculator .calculator-launch-card > details > summary::after { margin-inline-start:3px; }
+}
+
+html main > section.section { padding-block:clamp(26px,2.4vw,44px); }
+html main > #calculator { padding-block:clamp(24px,2vw,36px); }
+html main > #products { padding-top:clamp(18px,1.5vw,28px); }
+html main .finder-result { background:transparent; padding:12px 0 0; }
+html main .time-saving { margin-top:14px; }
+html main #about .about-locations li { background:transparent; padding-block:8px; }
+html main #about .about-overview { padding-block:0; }
+html main .dryer-finder h2:focus { outline:none; }
+.calculator-actions-row .finder-return { min-height:44px; color:var(--primary); }
+.payback-meter { margin-block:16px; display:grid; gap:8px; line-height:1.45; }
+.payback-meter progress { width:100%; height:12px; accent-color:var(--primary); }
+.payback-meter span { font-size:15px; color:var(--muted); }
+html [data-slot=dialog-content]:not(.image-dialog) .modal-close {
+ border-radius:12px; background:var(--surface-raised); color:var(--foreground); border:1px solid var(--border);
+}
+html [data-slot=dialog-content] .modal-close:is(:hover,:focus-visible) { border-color:var(--primary); }
+html [data-slot=dialog-content] [data-slot=dialog-title] { letter-spacing:-.025em; line-height:1.25; }
+@media(min-width:801px) and (min-height:600px){
+ html [data-slot=dialog-content]:is(.arqon-dialog,.calculator-window,.engineering-lead-dialog) {
+  border-radius:20px; border:1px solid var(--border); box-shadow:0 18px 60px rgb(0 0 0 / 24%);
+ }
+ html [data-slot=dialog-content] :is(.dryer-dialog-heading,.model-dialog-header,.calculator-window-heading) { padding-block:18px; }
 }

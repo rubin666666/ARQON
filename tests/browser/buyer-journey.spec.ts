@@ -27,12 +27,15 @@ test('finder explains the recommendation and passes grain and time to the detail
   await expect(page.locator('#calc-model')).toHaveValue('sahara-s10');
   await expect(page.locator('#eng-volume')).toHaveValue('850');
   await expect(page.locator('#eng-availableHours')).toHaveValue('124');
+  await page.locator('.finder-return').click();
+  await expect(finder.locator('h2')).toBeFocused();
+  await expect(finder.locator('input').first()).toHaveValue('850');
 });
 
 test('quick estimate matches the full calculation and does not overwrite it',async({page})=>{
   await page.goto('en/');
   const quick=page.locator('.quick-season');
-  await quick.locator(':scope > summary').click();
+  await page.locator('#toggle-quick').click();
   await quick.locator('details summary').click();
   const fields=quick.locator('input');
   await fields.first().fill('-1');
@@ -42,6 +45,13 @@ test('quick estimate matches the full calculation and does not overwrite it',asy
   for(const [i,[,value]] of prices.entries())await fields.nth(i+1).fill(value);
   await expect(quick.locator('output strong')).toContainText('Savings');
   const savings=await quick.locator('output strong').innerText();
+  await expect(quick.locator('.payback-meter progress')).toBeVisible();
+  await page.locator('#toggle-example').click();
+  await expect(quick).toBeHidden();
+  await expect(page.locator('.season-example')).toBeVisible();
+  await page.locator('#toggle-quick').click();
+  await expect(page.locator('.season-example')).toBeHidden();
+  await expect(fields.first()).toHaveValue('1000');
   const multi=quick.locator('.season-costs');
   await multi.locator('summary').click();
   await expect(multi.locator('section')).toHaveCount(3);
@@ -99,7 +109,7 @@ test('transfer keeps earlier draft in history and builds buyer summary',async({p
   await volume.click();await volume.fill('745');await volume.press('Tab');
   await page.keyboard.press('Escape');
   const quick=page.locator('.quick-season');
-  await quick.locator(':scope > summary').click();
+  await page.locator('#toggle-quick').click();
   await quick.locator('select').first().selectOption('sahara-s10');
   await quick.locator('input').first().fill('1250');
   await quick.locator('details summary').click();

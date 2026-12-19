@@ -9,7 +9,7 @@ test('example stays independent and a pair shares the same season in both langua
   await volume.press('Tab');
   await page.getByRole('button',{name:'Закрити калькулятор',exact:true}).click();
   const demo=page.locator('.season-example');
-  await demo.locator('summary').click();
+  await page.locator('#toggle-example').click();
   const duration=demo.locator('output strong');
   const initial=await duration.innerText();
   await demo.locator('input').press('ArrowRight');

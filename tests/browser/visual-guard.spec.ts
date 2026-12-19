@@ -44,6 +44,7 @@ for(const width of [768,1024,2560,3440]){
 
 test('saved calculator keeps its three actions aligned below the introduction',async({page},info)=>{
   test.skip(info.project.name!=='desktop','Wide desktop viewport');
+  await page.emulateMedia({reducedMotion:'reduce'});
   await page.setViewportSize({width:1736,height:960});
   await page.goto('./');
   await page.locator('#calculator-launch').click();
@@ -56,9 +57,19 @@ test('saved calculator keeps its three actions aligned below the introduction',a
   await expect(card.locator('#calculator-launch')).toContainText('Продовжити');
   for(const width of [1736,2560,1280]){
     await page.setViewportSize({width,height:960});
-    const boxes=await card.locator(':scope > div:first-child, :scope > #calculator-launch, :scope > details > summary').evaluateAll(nodes=>nodes.map(node=>node.getBoundingClientRect().toJSON()));
+    const boxes=await card.locator(':scope > div:first-child, :scope > #calculator-launch, :scope > .estimate-toggle').evaluateAll(nodes=>nodes.map(node=>node.getBoundingClientRect().toJSON()));
     const [intro,primary,quick,example]=boxes;
     expect(primary.top).toBeGreaterThan(intro.bottom);
+    for(const id of ['quick','example']){
+      await card.locator('#toggle-'+id).click();
+      const panel=card.locator('#panel-'+id);
+      await expect(panel).toBeVisible();
+      await expect(card.locator('.estimate-panel:visible')).toHaveCount(1);
+      expect(await panel.evaluate(el=>el.clientWidth)).toBeGreaterThan(800);
+      const positions=await card.locator(':scope > button').evaluateAll(items=>items.map(item=>item.getBoundingClientRect().top));
+      expect(Math.max(...positions)-Math.min(...positions)).toBeLessThan(1);
+      await card.locator('#toggle-'+id).click();
+    }
     expect(Math.abs(intro.x+intro.width/2-(quick.x+quick.width/2))).toBeLessThan(1);
     for(const item of [quick,example]){
       expect(item.top).toBe(primary.top);

@@ -47,7 +47,7 @@ export function DryerFinder({en,details,calculate,ids,setIds}:{ids:string[];setI
   return <div className="dryer-finder">
     <div className="section-heading">
       <p className="eyebrow">{t('Підбір моделі','Model finder')}</p>
-      <h2>{t('Яка сушарка підійде вашому господарству?','Which dryer fits your farm?')}</h2>
+      <h2 tabIndex={-1}>{t('Яка сушарка підійде вашому господарству?','Which dryer fits your farm?')}</h2>
       <p>{t('Виберіть культуру й укажіть обсяг та час. Наприклад, 10 днів по 12 годин — це 120 годин.','Enter your harvest and the drying time available. For example, 10 days at 12 hours a day gives 120 hours.')}</p>
     </div>
     <div className="finder-fields">
