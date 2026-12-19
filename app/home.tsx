@@ -2,6 +2,7 @@
 import { FavouriteComparison, ModelExplorer, ModelDetails, readFavourites } from './model-explorer';
 import { useState, useEffect } from 'react';
 import Image from 'next/image';
+import {ChartButton} from './chart-button';
 import {CapacityBar,cropRate} from './model-pair-comparison';
 import StaticImage from '@/components/static-image';
 import { EnquiryForm } from './enquiry-form';
@@ -57,6 +58,11 @@ function ModelChart({en}:{en:boolean}){
       <progress aria-hidden="true" value={Number.isFinite(values[i])?values[i]:0} max={max>0?max:1}/>
       <b>{Number.isFinite(values[i])?values[i].toLocaleString(en?'en':'uk'):'—'}</b>
     </div>)}
+    <ChartButton key={row+(en?'en':'uk')} en={en} context={localText(crops.find(c=>c.id===row)!.label,en)} charts={[{
+      title:en?'Dryer output':'Продуктивність сушарок',
+      note:en?'Dried grain, tonnes per hour':'Висушене зерно, тонн за годину',
+      rows:site.models.flatMap((m,i)=>Number.isFinite(values[i])?[{label:m.name,value:values[i],display:values[i].toLocaleString(en?'en':'uk')+(en?' t/h':' т/год')}]:[])
+    }]}/>
   </details>;
 }
 

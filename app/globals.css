@@ -7475,3 +7475,45 @@ html .calculator-window[data-input-viewport] .calculator-wizard-footer .button {
  .fuel-cases .insight-row > :last-child { grid-column:1/-1; }
  .recent-row input { flex-basis:100%; }
 }
+
+.restore-season,.choose-season { display:flex; align-items:center; gap:12px; }
+.restore-season { flex-wrap:wrap; justify-content:space-between; margin-block:12px; }
+.restore-season button,.choose-season { min-height:44px; }
+.choose-season { padding:6px 12px; background:var(--surface); border:1px solid var(--control-border); border-radius:var(--control-radius); cursor:pointer; }
+.choose-season[aria-pressed=true] { border-color:var(--primary); color:var(--primary); font-weight:650; }
+.choose-season:disabled { opacity:.55; cursor:default; }
+.saved-comparison { min-width:0; max-width:100%; overflow-wrap:anywhere; }
+.saved-comparison .scenario-label { white-space:normal; }
+.model-chart .chart-download { margin-top:14px; }
+.calculator-window .optional-title { margin:24px 0 6px; color:var(--foreground); font-size:16px; letter-spacing:normal; }
+.calculator-window .optional-title ~ details.engineering-details { background:transparent; border:0; padding:0; margin-block:8px; }
+.calculator-window .optional-title ~ details.engineering-details > summary {
+  background:var(--surface); padding:12px 14px; border-radius:var(--control-radius); min-height:46px;
+}
+.calculator-window .optional-title ~ details.engineering-details[open] > summary { color:var(--primary); margin-bottom:12px; }
+@media(max-width:700px) {
+ .season-insights > button.button { width:100%; white-space:normal; }
+ .scenario-table tbody tr:nth-child(even) { background:color-mix(in srgb,var(--foreground) 4%,transparent); border-radius:10px; }
+ .scenario-table tbody tr > :is(td,th) { line-height:1.5; overflow-wrap:anywhere; font-variant-numeric:tabular-nums; }
+ .saved-comparison .scenario-table tbody td { padding-inline:4px; }
+ .recent-row { gap:6px 12px; }
+}
+@media(orientation:landscape) and (max-height:500px) {
+ html .gallery-dialog .model-dialog-header,html .model-comparison-dialog .model-dialog-header { padding-block:8px; min-height:56px; display:flex; align-items:center; flex-wrap:wrap; }
+ html :is(.gallery-dialog,.model-comparison-dialog) .model-dialog-header .modal-close { top:6px; right:12px; }
+ html .gallery-dialog .model-dialog-header [data-slot=dialog-description],
+ html .model-comparison-dialog .model-dialog-header [data-slot=dialog-description] { display:none; }
+ html .gallery-dialog .model-dialog-scroll { padding-block:8px; }
+ .calculator-window .season-insights > button.button { width:auto; }
+}
+@media(max-width:1000px) {
+ [data-slot=dialog-overlay] { backdrop-filter:none; background-color:rgb(0 0 0 / .48); }
+}
+
+/* Only the inner body scrolls when a keyboard or history link moves focus. */
+html .calculator-window.calculator-wizard { overflow:clip; }
+@media(max-width:700px) {
+ .recent-seasons .saved-comparison { margin-inline:-8px; max-width:none; padding:0; background:none; border:none; }
+ .saved-comparison .scenario-table :is(th,td) { font-size:14px; }
+ .model-comparison-context { text-wrap:pretty; }
+}
