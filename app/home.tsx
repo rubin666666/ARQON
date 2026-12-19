@@ -286,7 +286,7 @@ export default function Home({
           <div className="hero-copy">
             <p className="eyebrow hero-slogan">{t('Ваш урожай. Наша технологія.', 'Your harvest. Our technology.')}</p>
             <h1>{t('Зерносушарки','Grain dryers')} <em>SAHARA</em> <span>{t('для вашого господарства','for your farm')}</span></h1>
-            <p className="hero-summary">{t('Сушіть зерно самостійно, контролюйте витрати та готуйте врожай до зберігання.','Dry your grain on your farm, manage costs and prepare your harvest for storage.')}</p>
+            <p className="hero-summary">{t('Підберіть модель за обсягом урожаю й порівняйте, де дешевше сушити зерно — у себе чи на елеваторі.','Find a model for your harvest and compare the cost of drying grain on your farm with the cost at a grain elevator.')}</p>
             <figure className="hero-mobile-art hero-product-art">
               <picture>
                 <source media="(max-width: 1000px), (max-resolution: 1dppx)" srcSet={asset('/images/sahara-product-v2-800.webp')} />

@@ -1,4 +1,4 @@
-import {useState} from 'react';
+import {useRef,useState} from 'react';
 import {Droplets,Wind,Warehouse,ArrowRight,Check} from 'lucide-react';
 import {localText,site} from '@/lib/site';
 import engineering from '@/config/engineering.json';
@@ -54,8 +54,34 @@ export function DryerFinder({en,details,calculate}:{en:boolean;details:(id:strin
             <button type="button" className="button" onClick={()=>calculate(recommended.model.id,{cropId:regime.id,volume:volume.trim().replace(',','.'),availableHours:hours.trim().replace(',','.')})}>{t('Розрахувати витрати','Calculate costs')}</button>
             <button type="button" className="button button-secondary" onClick={()=>details(recommended.model.id)}>{t('Характеристики','Specifications')} {recommended.model.name}</button>
           </div>
+          <QuoteDraft key={[en,index,tonnes,budget].join('-')} en={en} model={recommended.model.name}
+            regime={localText(crop.label,en)} tonnes={amount(tonnes)} hours={amount(budget)}/>
         </div>:<p>{t('За таких умов жодна з шести моделей не встигає. Збільште час сушіння або зменште обсяг партії.','None of the six models fits this time limit. Allow more hours or reduce the batch size.')}</p>
       )}
     </div>
   </div>;
+}
+
+function QuoteDraft({en,model,regime,tonnes,hours}:{en:boolean;model:string;regime:string;tonnes:string;hours:string}){
+  const [status,setStatus]=useState<'idle'|'copied'|'manual'>('idle');
+  const field=useRef<HTMLTextAreaElement>(null);
+  const t=(uk:string,english:string)=>en?english:uk;
+  const text=[
+    t('Добрий день! Прошу підготувати пропозицію на зерносушарку SAHARA ','Hello, please send me a quote for the SAHARA ')+model+'.',
+    regime+'.',
+    t('Обсяг вологого зерна — ','Wet grain volume — ')+tonnes+t(' т. На сушіння маю ',' t. Available drying time — ')+hours+t(' год.',' h.'),
+    t('Чи підходить ця модель для моїх умов? Зазначте, будь ласка, ціну, комплектацію, строки постачання, вартість доставки та монтажу.','Is this model suitable for my conditions? Please include the price, equipment supplied, lead time, delivery and installation costs.')
+  ].join('\n');
+  return <details className="quote-draft">
+    <summary>{t('Підготувати запит ціни на SAHARA ','Prepare a quote request for SAHARA ')}{model}</summary>
+    <p>{t('Уточніть умови й скопіюйте текст для продавця. Сайт не надсилає запит. Зміна даних підбору створить нову чернетку.','Review the details and copy the text for the seller. Nothing is sent. Changing the selection creates a new draft.')}</p>
+    <textarea ref={field} rows={6} aria-label={t('Текст запиту','Quote request')} defaultValue={text} onChange={()=>setStatus('idle')}/>
+    <button type="button" className="button button-secondary" onClick={async()=>{
+      const input=field.current;
+      if(!input)return;
+      try{await navigator.clipboard.writeText(input.value);setStatus('copied');}
+      catch{input.focus();input.select();setStatus('manual');}
+    }}>{t('Скопіювати запит','Copy request')}</button>
+    <output>{status==='copied'?t('Текст скопійовано','Text copied'):status==='manual'?t('Текст виділено. Скопіюйте його вручну.','Text selected. Copy it manually.'):''}</output>
+  </details>;
 }

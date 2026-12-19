@@ -6378,7 +6378,7 @@ html #faq > .faq-groups { margin-top:var(--intro-gap); gap:var(--content-gap); }
    background:linear-gradient(110deg,color-mix(in srgb,var(--primary) 6%,var(--surface)),var(--surface) 70%);
  }
  html #calculator .calculator-launch-card > div { display:contents; }
- html #calculator .calculator-launch-card :is(.eyebrow,h2,.calculator-payback-note,.calculator-entry-details,#calculator-launch) { grid-column:1; margin:0; }
+ html #calculator .calculator-launch-card :is(.eyebrow,h2,.calculator-payback-note,.calculator-entry-details,#calculator-launch) { grid-column:1; }
  html #calculator .calculator-value-list { grid-area:1 / 2 / 6 / 3; margin:0; width:100%; display:grid; justify-content:center; align-content:center; gap:20px; }
  html #calculator .calculator-value-list li { gap:12px; line-height:1.5; text-align:left; }
  html #about > .about-intro { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px 4%; width:100%; max-width:none; }
@@ -7563,7 +7563,10 @@ html #calculator .calculator-launch-card .buyer-intro { text-align:center; }
 .finder-actions { margin-top:16px; }
 html #calculator .calculator-launch-card { display:flex; flex-direction:column; align-items:center; gap:16px; text-align:center; }
 html #calculator .calculator-launch-card > div:first-child { display:block; width:100%; }
-html #calculator .calculator-launch-card h2 { max-width:34ch; margin:10px auto 16px; }
+html main #calculator .calculator-launch-card > div:first-child > :is(h2,.eyebrow,.calculator-entry-details) {
+ margin-inline:auto; text-align:center; justify-content:center;
+}
+html main #calculator .calculator-launch-card > div:first-child > h2 { max-width:44ch; margin-block:10px 16px; }
 html #calculator .calculator-launch-card .calculator-value-list { display:flex; flex-wrap:wrap; justify-content:center; gap:12px 24px; margin:20px auto; }
 html #calculator .calculator-launch-card :is(.calculator-payback-note,.calculator-entry-details) { margin:8px auto; text-align:center; }
 html #calculator .calculator-launch-card > .quick-season { width:min(100%,900px); }
@@ -7594,4 +7597,36 @@ html #calculator .calculator-launch-card > .quick-season { width:min(100%,900px)
  html .hero .hero-copy > .hero-links > .button { height:auto; align-self:center; padding:10px 14px; }
  html .hero .hero-copy > .hero-links { align-content:center; padding-block:12px; }
  html .hero .hero-copy h1 { font-size:32px; }
+}
+
+/* Purchase preparation and cost comparisons */
+.quote-draft { margin:14px auto 0; max-width:720px; }
+.quote-draft summary,.volume-check summary { padding:12px 0; cursor:pointer; font-weight:600; line-height:1.4; }
+.quote-draft summary::marker,.volume-check summary::marker { color:var(--primary); }
+.quote-draft textarea {
+ display:block; width:100%; min-height:160px; padding:14px; margin:14px 0; resize:vertical;
+ border:1px solid var(--control-border); border-radius:var(--control-radius); font:inherit; font-size:16px;
+ background:var(--surface); color:var(--foreground); line-height:1.55;
+}
+.quote-draft output:not(:empty) { display:block; margin-top:8px; }
+.cost-guide { min-width:0; text-align:start; overflow-wrap:anywhere; font-variant-numeric:tabular-nums; }
+.quick-season .cost-guide { max-width:740px; margin:20px auto 0; }
+.cost-guide .seasonal-costs { margin:0; }
+.cost-guide .seasonal-costs .cost-track { height:12px; }
+.cost-guide .cost-per-tonne { flex-basis:100%; }
+.cost-guide .tonne-explanation,.cost-guide .volume-check p { margin:12px 0 0; font-size:15px; color:var(--muted); line-height:1.55; }
+.volume-check { margin-top:8px; container:harvest / inline-size; }
+.volume-check ul { list-style:none; display:grid; gap:8px; margin:12px 0 0; padding:0; }
+.volume-check li { display:grid; gap:4px; border-radius:var(--control-radius); padding:12px; background:var(--surface); }
+.volume-check li[data-current=true] { background:color-mix(in srgb,var(--primary) 9%,var(--surface)); box-shadow:inset 3px 0 var(--primary); }
+.volume-check li span { color:var(--muted); font-size:15px; }
+@container harvest (min-width:600px) {
+ .volume-check ul { grid-template-columns:repeat(3,minmax(0,1fr)); }
+ .volume-check li { align-content:start; }
+}
+.volume-check li em { color:var(--danger); font-style:normal; }
+@media(max-width:520px) {
+ .quote-draft textarea { min-height:230px; }
+ .quote-draft button { width:100%; }
+ .cost-guide .seasonal-costs > div { display:grid; grid-template-columns:minmax(0,1fr); }
 }
