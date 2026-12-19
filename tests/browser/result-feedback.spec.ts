@@ -13,6 +13,9 @@ for(const en of [false,true])test(`large results fit narrow screens ${en?'EN':'U
  const bars=await costs.locator('.cost-track > span').evaluateAll(items=>items.map(n=>n.getBoundingClientRect().width));
  expect(bars[0]).toBeGreaterThan(0);
  expect(bars[1]).toBeGreaterThan(bars[0]);
+ const total=page.locator('#calculator-result .engineering-outcomes .metric-large').first();
+ await expect(total).toBeVisible();
+ expect(await total.evaluate(el=>el.parentElement!.clientWidth)).toBeGreaterThan(150);
  const overflow=await page.locator('#calculator-result dd, .seasonal-costs, .seasonal-costs strong').evaluateAll(nodes=>nodes.filter(n=>n.getClientRects().length&&n.scrollWidth>n.clientWidth+2).map(n=>({text:n.textContent,width:n.clientWidth,scroll:n.scrollWidth})));
  expect(overflow).toEqual([]);
 });

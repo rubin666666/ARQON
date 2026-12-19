@@ -133,3 +133,26 @@ await test('client crop maxima keep historical capacities separate from new regi
  if(ref.input!==c.maxIncomingMoisture){assert.equal(r.capacity,null);assert.ok(r.missing.includes('CAPACITY_CURVE'));}
  }
 });
+
+await test('reject arithmetic overflow without producing misleading totals',()=>{
+  for(const field of ['elevatorTariff','ownOtherPerTonne','fuelPrice']){
+    const r=calculateEngineering({...input,volume:1e9,[field]:Number.MAX_VALUE},actual);
+    assert.equal(r.status,'invalid',field);
+    assert.equal(r.savings,null);
+    assert.equal(r.elevatorCost,null);
+    assert.equal(r.own,null);
+  }
+});
+await test('all models preserve grain balance at the supported volume boundaries',()=>{
+  for(const model of actual.models)for(const crop of actual.crops){
+    const point=model.reference.find(row=>row.cropId===crop.id);
+    const params={...input,modelId:model.id,cropId:crop.id,initialMoisture:crop.maxIncomingMoisture,finalMoisture:point.output};
+    for(const volume of [0.000001,1,1e9]){
+      const r=calculateEngineering({...params,volume},actual);
+      assert.notEqual(r.status,'invalid');
+      assert.ok(Math.abs(r.own.finalKg+r.own.waterKg-volume*1000)<volume*1e-9);
+      if(r.savings!==null)assert.equal(r.savings,r.elevatorCost-r.ownSystemCost);
+    }
+    for(const volume of [0,1e9+1])assert.equal(calculateEngineering({...params,volume},actual).status,'invalid');
+  }
+});

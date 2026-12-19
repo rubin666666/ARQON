@@ -7762,3 +7762,15 @@ html [data-slot=dialog-content] [data-slot=dialog-title] { letter-spacing:-.025e
  html .calculator-window[data-short-viewport] .calculator-window-body { padding-block:8px; }
 }
 html #faq .faq-list details > summary::after { margin-inline:6px; }
+
+/* Scale long numbers to their card while keeping all digits visible. */
+#calculator-result .engineering-metrics dd:has(.metric-large) { container-type:inline-size; width:100%; min-width:0; align-self:stretch; }
+#calculator-result .engineering-metrics .metric-large {
+ font-size:clamp(16px,8.5cqi,1em); font-variant-numeric:tabular-nums;
+ line-height:1.25; letter-spacing:-.015em; overflow-wrap:anywhere;
+}
+#calculator-result .engineering-metrics dd:has(.metric-large) small { display:block; margin-inline:0; }
+:is(.seasonal-costs,.season-costs,.buyer-summary,.volume-check) { font-variant-numeric:tabular-nums; }
+@media (pointer:coarse) {
+ html header { backdrop-filter:none; background-color:var(--background); }
+}

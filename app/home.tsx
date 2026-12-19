@@ -108,7 +108,10 @@ export default function Home({
         let current = '';
         for(const el of sections){
           const box=el.getBoundingClientRect();
-          if(box.height && (atEnd || box.top<=threshold))current=el.id;
+          if(!box.height)continue;
+          // Sections follow document order, so later ones cannot be active yet.
+          if(!atEnd&&box.top>threshold)break;
+          current=el.id;
         }
         // Keep the header's space in the document while its top edge scrolls away.
         const nextInset=Math.min(16,Math.max(0,window.scrollY));
