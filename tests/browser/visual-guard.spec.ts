@@ -77,3 +77,30 @@ test('saved calculator keeps its three actions aligned below the introduction',a
     }
   }
 });
+
+for(const locale of ['./','en/'])test('open FAQ and landscape calculator stay readable '+locale,async({page},info)=>{
+  test.skip(info.project.name!=='mobile','Touch landscape coverage');
+  await page.setViewportSize({width:568,height:320});
+  await page.goto(locale);
+  await page.evaluate(()=>document.fonts.ready);
+  const questions=page.locator('#faq .faq-list summary');
+  expect(await questions.count()).toBeGreaterThan(0);
+  for(const summary of await questions.all()){
+    await summary.click();
+    await expect(summary.locator('..')).toHaveAttribute('open','');
+    expect(await summary.evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBe(true);
+  }
+  await page.locator('#calculator-launch').click();
+  const body=page.locator('.calculator-window-body');
+  const close=page.locator('.calculator-window-heading .modal-close');
+  await expect(close).toBeInViewport();
+  await expect.poll(()=>body.evaluate(el=>el.clientHeight)).toBeGreaterThan(190);
+  for(const step of await page.locator('.calculator-progress button').all()){
+    await expect(step).toBeInViewport();
+    await step.click();
+    await expect(step).toHaveAttribute('aria-current','step');
+  }
+  await expect(page.locator('#calculator-result')).toBeVisible();
+  await close.click();
+  await expect(body).toBeHidden();
+});

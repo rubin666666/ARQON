@@ -124,3 +124,18 @@ test('results reveal an invalid field inside a collapsed optional section',async
  await volume.fill('100');await volume.press('Tab');
  await expect(volume).toHaveAttribute('aria-invalid','false');
 });
+
+test('replacing a grouped price preserves the new amount and caret',async({page})=>{
+  await page.locator('.calculator-wizard-footer .button').last().click();
+  const price=page.locator('#eng-dryerPrice');
+  for(const [raw,display] of [['3456789','3 456 789'],['1234567','1 234 567'],['900000','900 000']]){
+    await price.fill(raw);
+    await price.press('Tab');
+    await expect(price).toHaveValue(display);
+  }
+  await price.focus();
+  await price.evaluate((el:HTMLInputElement)=>el.setSelectionRange(1,3));
+  await page.keyboard.type('12');
+  await price.press('Tab');
+  await expect(price).toHaveValue('912 000');
+});

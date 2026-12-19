@@ -4981,8 +4981,6 @@ html:not(.dark) :is(.calculator-launch-card, .dryer-description-launch, .enginee
 .faq-list details[open] { background:color-mix(in srgb,var(--primary) 5%,var(--surface)); }
 .faq-list summary { display:flex; align-items:center; justify-content:space-between; gap:20px; min-height:64px; padding:18px 0; font-weight:500; list-style:none; }
 .faq-list summary::-webkit-details-marker { display:none; }
-.faq-list summary::after { content:'+'; display:grid; place-items:center; flex:0 0 28px; width:28px; height:28px; border:1px solid var(--border); border-radius:8px; color:var(--primary); font-size:20px; line-height:1; }
-.faq-list details[open] > summary::after { content:'−'; }
 .faq-list summary:focus-visible { outline-offset:-2px; border-radius:8px; }
 .faq-list p { padding-right:48px; margin-bottom:24px; }
 .site-footer .footer-nav a { min-height:48px; border-radius:12px; padding:12px 16px; font-size:14px; line-height:1.5; }
@@ -5865,7 +5863,6 @@ html .gallery-launch-panel::after { background:linear-gradient(90deg,var(--surfa
 html:not(.dark) :is(.gallery-card,.about-overview,.description-entry,.product-preview,.calc-group,.faq-topic,.calculator-live-summary) { border-color:var(--border); }
 .faq-topic .faq-list details { background:transparent; border:0; border-bottom:1px solid var(--border); border-radius:0; padding-inline:0; margin:0; }
 .faq-topic .faq-list details:last-child { border-bottom:0; }
-.faq-topic .faq-list summary::after { border:0; background:transparent; }
 .calculator-live-summary .live-primary-metrics { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin:20px 0; padding-bottom:16px; border-bottom:1px solid var(--border); }
 .calculator-live-summary .live-primary-metrics > div { display:block; padding:0; border:0; background:transparent; }
 .calculator-live-summary .live-primary-metrics dt { font-size:13px; line-height:1.5; }
@@ -6631,7 +6628,6 @@ html .site-footer .footer-nav a svg { flex-shrink:0; width:16px; height:16px; }
 .hero .hero-copy h1 em { font-weight:600; }
 .hero .hero-copy .hero-summary { text-wrap:balance; line-height:1.5; }
 .hero .hero-technical summary { color:var(--muted); font-size:14px; min-height:44px; }
-html #faq .faq-list details[open] > summary::after { background:color-mix(in srgb,var(--primary) 12%,var(--surface)); color:var(--primary); }
 html #faq .faq-list details[open] > p {
  margin:4px 0 8px; padding:14px 18px; border-radius:0 12px 12px 0;
  border-inline-start:3px solid var(--primary); background:color-mix(in srgb,var(--foreground) 5%,var(--surface));
@@ -7697,7 +7693,6 @@ html details:not(.about-details,.dryer-description) > summary:not(:has(svg))::af
  transform:rotate(45deg); flex:0 0 8px;
 }
 html details[open]:not(.about-details,.dryer-description) > summary:not(:has(svg))::after { transform:rotate(225deg); margin-block:4px 0; }
-html #faq .faq-list details[open] > summary::after { background:transparent; }
 .finder-help,.saved-compare,.time-saving { margin:12px auto; text-align:center; }
 .finder-help p,.saved-compare p,.season-costs p { font-size:15px; color:var(--muted); line-height:1.55; }
 .finder-help summary,.saved-compare summary,.season-costs summary { min-height:44px; padding-block:12px; }
@@ -7751,3 +7746,19 @@ html [data-slot=dialog-content] [data-slot=dialog-title] { letter-spacing:-.025e
  }
  html [data-slot=dialog-content] :is(.dryer-dialog-heading,.model-dialog-header,.calculator-window-heading) { padding-block:18px; }
 }
+
+/* Keep navigation and dismissal in one row on short landscape screens. */
+@media (orientation:landscape) and (min-width:540px) and (max-height:500px) {
+ html .calculator-window[data-short-viewport]:not([data-input-viewport]) .calculator-window-heading {
+   position:absolute; inset:3px 10px auto auto; z-index:2; padding:0; border:0;
+   width:44px; height:44px; min-height:0; background:transparent;
+ }
+ html .calculator-window[data-short-viewport]:not([data-input-viewport]) .calculator-window-heading > div {
+   position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap;
+ }
+ html .calculator-window[data-short-viewport]:not([data-input-viewport]) .calculator-progress {
+   padding:3px 64px 3px 10px; min-height:51px;
+ }
+ html .calculator-window[data-short-viewport] .calculator-window-body { padding-block:8px; }
+}
+html #faq .faq-list details > summary::after { margin-inline:6px; }
