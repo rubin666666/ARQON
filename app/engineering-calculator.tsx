@@ -514,7 +514,7 @@ export function Calculator({ choice,clearChoice,en, model, onModelChange, open, 
   </details>}</>;
   const printSummary = open && mobileStep===2 && result.status!=='invalid' && typeof document!=='undefined';
   return <section id="calculator" className="section calculator-launcher">
-    <div className="calculator-launch-card"><div><p className="eyebrow">{t('Калькулятор ефективності','Efficiency calculator')}</p><h2>{t('Чи вигідно вам купувати власну зерносушарку?','Would buying a grain dryer pay off for your farm?')}</h2><p className="buyer-intro">{t('Порівняйте, скільки коштуватиме висушити ваш урожай на власній сушарці та на елеваторі.','Compare the cost of drying your harvest on your farm with the cost at a grain elevator.')}</p><ul className="calculator-value-list">{[t('Час сушіння','Drying time'),t('Витрати на сушіння','Drying costs'),t('Економія або перевитрати','Savings or extra costs'),t('Строк окупності','Payback period')].map(label=><li key={label}><Check size={18} aria-hidden="true"/>{label}</li>)}</ul><p className="calculator-payback-note">{t('Для оцінки часу ціни не потрібні. Для окупності додайте вартість сушарки та свої тарифи.','Time estimates need no prices. For payback, enter the dryer price and your rates.')}</p><details className="calculator-entry-details"><summary>{t('Що потрібно для розрахунку','What you need to calculate')}</summary><p className="calculator-entry-guide">{t('Для швидкої оцінки оберіть модель, культуру й введіть обсяг урожаю. У детальному розрахунку можна змінити графік роботи, врахувати доставку та зберегти результат у PDF.','For a quick estimate, choose a model, crop and harvest volume. The detailed calculation lets you adjust the schedule, include delivery and save a PDF.')}</p></details></div><button type="button" id="calculator-launch" className="button" onClick={event=>{event.currentTarget.focus();onOpenChange(true);}} aria-haspopup="dialog"><CalculatorIcon size={20}/>{hasSavedScenario?t('Продовжити мій розрахунок','Continue my calculation'):t('Детальний розрахунок','Detailed calculation')}<ArrowUpRight size={18}/></button><QuickSeason en={en} transfer={transferEstimate}/><SeasonExample en={en}/></div>
+    <div className="calculator-launch-card"><div><p className="eyebrow">{t('Калькулятор ефективності','Efficiency calculator')}</p><h2>{t('Чи вигідно вам купувати власну зерносушарку?','Would buying a grain dryer pay off for your farm?')}</h2><p className="buyer-intro">{t('Порівняйте, скільки коштуватиме висушити ваш урожай на власній сушарці та на елеваторі.','Compare the cost of drying your harvest on your farm with the cost at a grain elevator.')}</p><ul className="calculator-value-list">{[t('Час сушіння','Drying time'),t('Витрати на сушіння','Drying costs'),t('Економія або перевитрати','Savings or extra costs'),t('Строк окупності','Payback period')].map(label=><li key={label}><Check size={18} aria-hidden="true"/>{label}</li>)}</ul><details className="calculator-entry-details"><summary>{t('Що потрібно для розрахунку','What you need to calculate')}</summary><p className="calculator-payback-note">{t('Для оцінки часу ціни не потрібні. Для окупності додайте вартість сушарки та свої тарифи.','Time estimates need no prices. For payback, enter the dryer price and your rates.')}</p><p className="calculator-entry-guide">{t('Для швидкої оцінки оберіть модель, культуру й введіть обсяг урожаю. У детальному розрахунку можна змінити графік роботи, врахувати доставку та зберегти результат у PDF.','For a quick estimate, choose a model, crop and harvest volume. The detailed calculation lets you adjust the schedule, include delivery and save a PDF.')}</p></details></div><button type="button" id="calculator-launch" className="button" onClick={event=>{event.currentTarget.focus();onOpenChange(true);}} aria-haspopup="dialog"><CalculatorIcon size={20}/>{hasSavedScenario?t('Продовжити мій розрахунок','Continue my calculation'):t('Детальний розрахунок','Detailed calculation')}<ArrowUpRight size={18}/></button><QuickSeason en={en} transfer={transferEstimate}/><SeasonExample en={en}/></div>
     {printSummary && createPortal(
       <article className="model-print-sheet calculator-print-sheet">
         <p>ARQON · SAHARA</p>
@@ -854,6 +854,7 @@ function CostGuide({en,result,input,quick=false}:{en:boolean;result:EngineeringR
         (Math.abs(difference)<0.01?'< '+format(0.01):format(Math.abs(difference)))+' '+unit+
         (difference>0?t(' дешевше.',' less.'):t(' дорожче.',' more.'))}
     </p>
+    {result.investment!=null&&<SeasonCosts en={en} price={result.investment} own={seasonalCosts[0].amount} elevator={seasonalCosts[1].amount}/>}
     <details className="volume-check" onToggle={e=>setExpanded(e.currentTarget.open)}>
       <summary>{t('Як зміниться вигода, якщо врожай буде іншим?','What if the harvest changes?')}</summary>
       {expanded&&<>
@@ -873,4 +874,26 @@ function CostGuide({en,result,input,quick=false}:{en:boolean;result:EngineeringR
       </>}
     </details>
   </div>;
+}
+
+function SeasonCosts({en,price,own,elevator}:{en:boolean;price:number;own:number;elevator:number}){
+  const t=(uk:string,english:string)=>en?english:uk;
+  const money=(amount:number)=>amount.toLocaleString(en?'en-GB':'uk-UA',{maximumFractionDigits:2})+' '+t('грн','UAH');
+  return <details className="season-costs">
+    <summary>{t('Витрати за 3, 5 і 10 сезонів','Costs over 3, 5 and 10 seasons')}</summary>
+    <p>{t('Ціна сушарки','Dryer price')} · <b>{money(price)}</b>. {t('Врахована один раз. Обсяг, тарифи й умови кожного сезону незмінні. Рахуємо лише власне зерно, без дисконтування.','Counted once. Volume, rates and conditions stay the same each season. Own grain only, with no discounting.')}</p>
+    {[3,5,10].map(n=>{
+      const farm=price+n*own,external=n*elevator;
+      const difference=Math.round((external-farm)*100)/100;
+      return <section key={n}>
+        <b>{n} {en?'seasons':n===3?'сезони':'сезонів'}</b>
+        {[farm,external].map((total,i)=><div key={i}>
+          <span>{i?t('Елеватор','Elevator'):t('Купівля й сушіння','Purchase and drying')}</span>
+          <b>{money(total)}</b>
+          <i aria-hidden="true" style={{width:100*total/Math.max(farm,external)+'%'}}/>
+        </div>)}
+        <span>{difference===0?t('Витрати однакові','Equal costs'):(difference>0?t('Економія з власною сушаркою','Savings with your dryer'):t('Додаткові витрати з власною сушаркою','Extra cost with your dryer'))+' · '+money(Math.abs(difference))}</span>
+      </section>;
+    })}
+  </details>;
 }

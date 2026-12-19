@@ -1,4 +1,4 @@
-import {useRef,useState,useSyncExternalStore} from 'react';
+import {useRef,useState} from 'react';
 import {Droplets,Wind,Warehouse,ArrowRight,Check} from 'lucide-react';
 import {localText,site,readPreference,writePreference} from '@/lib/site';
 import engineering from '@/config/engineering.json';
@@ -23,52 +23,45 @@ export function WhyDry({en}:{en:boolean}){
   </section>;
 }
 
-const savedKey='arqon-dryer-shortlist';
-const readSaved=()=>readPreference(savedKey)??'';
-function subscribeSaved(refresh:()=>void){
-  window.addEventListener('storage',refresh);
-  return ()=>window.removeEventListener('storage',refresh);
-}
-
-export function DryerFinder({en,details,calculate}:{en:boolean;details:(id:string)=>void;calculate:(id:string,choice:DryerChoice)=>void}){
+export function DryerFinder({en,details,calculate,ids,setIds}:{ids:string[];setIds:(ids:string[])=>void;en:boolean;details:(id:string)=>void;calculate:(id:string,choice:DryerChoice)=>void}){
   const t=(ua:string,eng:string)=>en?eng:ua;
   const [index,select]=useState(0);
   const [volume,setVolume]=useState('');
   const [hours,setHours]=useState('');
   const crop=site.models[0].specifications[index];
   const regime=engineering.crops.find(c=>c.id===['corn','sunflower','rapeseed'][index])!;
-  const persisted=useSyncExternalStore(subscribeSaved,readSaved,()=>'');
-  const [local,setLocal]=useState<string|null>(null);
   const [temporary,setTemporary]=useState(false);
-  const ids=(local??persisted).split(',');
+
   const {recommended,invalid,tonnes,budget,estimates,fits}=dryerFit(crop,volume,hours);
   const amount=(n:number)=>n.toLocaleString(en?'en-GB':'uk-UA',{maximumFractionDigits:2});
   const saved=estimates.filter(x=>ids.includes(x.model.id));
   const next=fits.find(x=>x.capacity>recommended.capacity);
   const toggle=(id:string)=>{
-    const value=estimates.filter(x=>ids.includes(x.model.id)!==(id===x.model.id)).map(x=>x.model.id).join(',');
-    writePreference(savedKey,value);
-    setLocal(value);
-    setTemporary(readSaved()!==value);
+    const list=ids.includes(id)?ids.filter(key=>key!==id):[...ids,id];
+    const value=JSON.stringify(list);
+    setIds(list);
+    writePreference('arqon-favourites',value);
+    setTemporary(readPreference('arqon-favourites')!==value);
   };
   const preset={cropId:regime.id,volume:volume.trim().replace(',','.'),availableHours:hours.trim().replace(',','.')};
   return <div className="dryer-finder">
     <div className="section-heading">
       <p className="eyebrow">{t('Підбір моделі','Model finder')}</p>
       <h2>{t('Яка сушарка підійде вашому господарству?','Which dryer fits your farm?')}</h2>
-      <p>{t('Вкажіть, скільки зерна треба висушити й скільки часу ви маєте. Наприклад, 10 днів по 12 годин — це 120 годин.','Enter your harvest and the drying time available. For example, 10 days at 12 hours a day gives 120 hours.')}</p>
+      <p>{t('Виберіть культуру й укажіть обсяг та час. Наприклад, 10 днів по 12 годин — це 120 годин.','Enter your harvest and the drying time available. For example, 10 days at 12 hours a day gives 120 hours.')}</p>
     </div>
     <div className="finder-fields">
       <label>{t('Культура','Crop')}<select value={index} onChange={e=>select(Number(e.target.value))}>{site.models[0].specifications.slice(0,3).map((c,i)=><option key={c.id} value={i}>{localText(c.label,en).split(':')[0]}</option>)}</select></label>
       <label>{t('Вологе зерно, т','Wet grain, t')}<input inputMode="decimal" maxLength={16} placeholder="1000" value={volume} aria-invalid={!!volume&&!tonnes} onChange={e=>setVolume(e.target.value)}/></label>
       <label>{t('Доступний час, год','Available time, h')}<input inputMode="decimal" maxLength={16} placeholder="120" value={hours} aria-invalid={!!hours&&!budget} onChange={e=>setHours(e.target.value)}/></label>
     </div>
-    <p className="finder-mode">{localText(crop.label,en)}. {t('Відсотки показують вологість до й після сушіння. Продуктивність у т/год — скільки тонн сухого зерна виходить за годину.','Percentages show moisture before and after drying. Output in t/h means tonnes of dried grain per hour.')}</p>
+    <p className="finder-mode">{localText(crop.label,en)}</p>
+    <details className="finder-help"><summary>{t('Як читати показники','How to read the figures')}</summary><p>{t('Відсотки показують вологість до й після сушіння. Продуктивність у т/год — скільки тонн сухого зерна виходить за годину.','Percentages show moisture before and after drying. Output in t/h means tonnes of dried grain per hour.')}</p></details>
     <div aria-live="polite">
       {invalid?<p>{t('Вкажіть додатні числа, до 9 цифр перед комою.','Enter positive numbers with up to 9 digits before the decimal point.')}</p>:tonnes>0&&budget>0&&(
         recommended?<div className="finder-result">
-          <h3><Check size={22} aria-hidden="true"/>SAHARA {recommended.model.name} · {amount(recommended.capacity)} {t('т/год','t/h')}</h3>
-          <p>{t('Найменша за продуктивністю модель, яка встигає за цей час. Орієнтовно потрібно','The lowest-output model that fits your schedule. Estimated drying time is')} {amount(Math.ceil(recommended.duration!*100)/100)} {t('год із','h out of')} {amount(budget)} {t('год.','h.')}</p>
+          <h3><Check size={22} aria-hidden="true"/>SAHARA {recommended.model.name} {t('встигає за ваш графік','fits your schedule')}</h3>
+          <p>{t('Це найменша за продуктивністю модель, яка встигає висушити ваш урожай.','This is the lowest-output model that can dry your harvest in time.')}</p>
           {regime.maxIncomingMoisture!==Number(crop.label.en.match(/(\d+)%/)?.[1])&&<p>{t('У калькуляторі початкова вологість інша','The calculator uses a different incoming moisture')} — {regime.maxIncomingMoisture}%. {t('Час може відрізнятися або бути недоступним.','Time may differ or be unavailable.')}</p>}
           <div className="fit-grid">
             {[recommended,...(next?[next]:[])].map(item=><article key={item.model.id}>
@@ -83,6 +76,7 @@ export function DryerFinder({en,details,calculate}:{en:boolean;details:(id:strin
               </div>
             </article>)}
           </div>
+          {next&&<p className="time-saving">{t('З моделлю','With')} <b>{next.model.name}</b> {t('ви заощадите приблизно','you save about')} <b>{recommended.duration!-next.duration!<0.01?' < 0.01':amount(recommended.duration!-next.duration!)} {t('год','h')}</b> {t('порівняно з','compared with')} {recommended.model.name}.</p>}
           <QuoteDraft key={[en,index,tonnes,budget].join('-')} en={en} model={recommended.model.name}
             regime={localText(crop.label,en)} tonnes={amount(tonnes)} hours={amount(budget)}/>
         </div>:<p>{t('За таких умов жодна з шести моделей не встигає. Збільште час сушіння або зменште обсяг партії.','None of the six models fits this time limit. Allow more hours or reduce the batch size.')}</p>
@@ -94,6 +88,14 @@ export function DryerFinder({en,details,calculate}:{en:boolean;details:(id:strin
         <button type="button" className="text-link" onClick={()=>details(model.id)}>SAHARA {model.name} ↗</button>
         <button type="button" className="text-link" aria-label={t('Прибрати ','Remove ')+model.name} onClick={()=>toggle(model.id)}>{t('Прибрати','Remove')}</button>
       </div>)}
+      {saved.length>1&&<details className="saved-compare">
+        <summary>{t('Порівняти за вибраною культурою','Compare for selected crop')}</summary>
+        <p>{localText(crop.label,en)}</p>
+        <table><thead><tr><th>{t('Модель','Model')}</th><th>{t('Вихід, т/год','Output, t/h')}</th><th>{t('Час, год','Time, h')}</th></tr></thead>
+          <tbody>{saved.map(item=><tr key={item.model.id}><th scope="row">{item.model.name}</th><td>{amount(item.capacity)}</td><td>{item.duration==null?'—':amount(Math.ceil(item.duration*100)/100)}</td></tr>)}</tbody>
+        </table>
+        {(!tonnes||invalid)&&<p>{t('Для оцінки часу вкажіть обсяг зерна й перевірте введені значення.','Enter a grain volume and check your inputs to see drying times.')}</p>}
+      </details>}
       {temporary&&<p>{t('Список доступний лише до оновлення сторінки.','List available until page reload only.')}</p>}
     </div>}
   </div>;

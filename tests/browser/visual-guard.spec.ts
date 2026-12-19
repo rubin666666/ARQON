@@ -41,3 +41,28 @@ for(const width of [768,1024,2560,3440]){
     }
   });
 }
+
+test('saved calculator keeps its three actions aligned below the introduction',async({page},info)=>{
+  test.skip(info.project.name!=='desktop','Wide desktop viewport');
+  await page.setViewportSize({width:1736,height:960});
+  await page.goto('./');
+  await page.locator('#calculator-launch').click();
+  const volume=page.locator('#eng-volume');
+  await volume.click();
+  await volume.fill('820');
+  await volume.press('Tab');
+  await page.keyboard.press('Escape');
+  const card=page.locator('.calculator-launch-card');
+  await expect(card.locator('#calculator-launch')).toContainText('Продовжити');
+  for(const width of [1736,2560,1280]){
+    await page.setViewportSize({width,height:960});
+    const boxes=await card.locator(':scope > div:first-child, :scope > #calculator-launch, :scope > details > summary').evaluateAll(nodes=>nodes.map(node=>node.getBoundingClientRect().toJSON()));
+    const [intro,primary,quick,example]=boxes;
+    expect(primary.top).toBeGreaterThan(intro.bottom);
+    expect(Math.abs(intro.x+intro.width/2-(quick.x+quick.width/2))).toBeLessThan(1);
+    for(const item of [quick,example]){
+      expect(item.top).toBe(primary.top);
+      expect(item.height).toBe(primary.height);
+    }
+  }
+});

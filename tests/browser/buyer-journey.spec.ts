@@ -42,6 +42,12 @@ test('quick estimate matches the full calculation and does not overwrite it',asy
   for(const [i,[,value]] of prices.entries())await fields.nth(i+1).fill(value);
   await expect(quick.locator('output strong')).toContainText('Savings');
   const savings=await quick.locator('output strong').innerText();
+  const multi=quick.locator('.season-costs');
+  await multi.locator('summary').click();
+  await expect(multi.locator('section')).toHaveCount(3);
+  await expect(multi.locator('section').first()).toContainText('4,500,000 UAH');
+  await expect(multi.locator('section').last()).toContainText('15,000,000 UAH');
+  await multi.locator('summary').click();
   await expect(quick.locator('.cost-per-tonne')).toHaveCount(2);
   await quick.locator('.volume-check summary').click();
   const scenarios=quick.locator('.volume-check li');
@@ -71,7 +77,14 @@ test('wet limit and next model, shortlist survives a reload',async({page})=>{
   await expect(cards).toHaveCount(2);
   await expect(cards.first()).toContainText('850 t');
   await expect(cards.last()).toContainText('S10');
+  await expect(finder.locator('.time-saving')).toContainText('S10');
+  await cards.first().locator('[aria-pressed]').click();
   await cards.last().locator('[aria-pressed]').click();
+  await finder.locator('.saved-compare summary').click();
+  await expect(finder.locator('.saved-compare tbody tr')).toHaveCount(2);
+  await expect(finder.locator('.saved-compare tbody tr').first()).toContainText('125');
+  await expect(page.locator('.hero-favourites .favourite-compare')).toBeVisible();
+  await cards.first().locator('[aria-pressed]').click();
   await expect(finder.locator('.saved-dryers')).toContainText('S10');
   await page.reload();
   await expect(finder.locator('.saved-dryers')).toContainText('S10');

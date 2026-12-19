@@ -25,6 +25,7 @@ import {
   localText,
   readPreference,
   writePreference,
+  removePreference,
 } from '@/lib/site';
 import {
   ArrowUpRight,
@@ -154,7 +155,15 @@ export default function Home({
           matchMedia('(prefers-color-scheme: dark)').matches),
     );
     setThemeReady(true);
-    setSavedIds(readFavourites());
+    const favourites=readFavourites();
+    const legacy=readPreference('arqon-dryer-shortlist');
+    if(legacy){
+      const merged=site.models.filter(m=>favourites.includes(m.id)||legacy.split(',').includes(m.id)).map(m=>m.id);
+      const value=JSON.stringify(merged);
+      writePreference('arqon-favourites',value);
+      if(readPreference('arqon-favourites')===value)removePreference('arqon-dryer-shortlist');
+      setSavedIds(merged);
+    }else setSavedIds(favourites);
     const syncSaved=(event:StorageEvent)=>{
       if(event.key==='arqon-favourites'||event.key===null)setSavedIds(readFavourites());
     };
@@ -317,7 +326,7 @@ export default function Home({
         <section className="technical-more" aria-label={t('Технічні дані','Technical information')}><details className="hero-technical"><summary>{t('Технічний опис сушарки','Technical dryer description')}</summary><p className="hero-description">{localText(dryerDescription.intro,en)}</p></details></section>
         <ProductBenefits en={en} />
         <section id="products" className="section">
-          <DryerFinder en={en} details={setDetailModel} calculate={(id,preset)=>{setChoice(preset);calculateModel(id);}}/>
+          <DryerFinder ids={savedIds} setIds={setSavedIds} en={en} details={setDetailModel} calculate={(id,preset)=>{setChoice(preset);calculateModel(id);}}/>
           <div className="gallery-launch-panel">
             <picture><source media="(max-width: 760px)" srcSet={asset('/images/sahara-context-mobile.webp')}/><StaticImage src={asset('/images/sahara-context-v2.webp')} srcSet={`${asset('/images/sahara-context-mobile.webp')} 768w, ${asset('/images/sahara-context-v2.webp')} 1536w`} sizes="90vw" decoding="async" alt={t('Сушарка SAHARA поруч із зерновим комплексом','SAHARA dryer alongside a grain facility')} width={1536} height={864} className="gallery-launch-image" loading="lazy" /></picture>
             <div className="gallery-launch-copy">

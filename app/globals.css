@@ -5781,10 +5781,10 @@ html:not(.dark) .photo-thumbnail .series-outline { filter:invert(1); }
 }
 
 /* Shared visual language: warm neutral surfaces, restrained orange actions. */
-html:not(.dark) {
- --background:#fff5eb; --surface:#fffaf5; --surface-raised:#fff; --surface-input:#fff;
- --foreground:#20252a; --muted:#414a54; --border:#c7bfb6; --primary:#a4390a;
- --section-surface:#fffaf5; --control-border:#71767c;
+:root:not(.dark) {
+ --background:#f7f6f3; --surface:#fff; --surface-raised:#fff; --surface-input:#fff;
+ --foreground:#191f25; --muted:#38434e; --border:#c5cbd0; --primary:#a13608;
+ --section-surface:#f0efec; --control-border:#656d75;
  --ui-text:var(--foreground); --ui-muted:var(--muted); --ui-panel:var(--surface); --ui-input:var(--surface-input); --ui-border:var(--border);
 }
 html.dark {
@@ -7656,41 +7656,81 @@ html main .why-dry .section-heading h2,html main .dryer-finder .section-heading 
 .saved-dryers > div { display:flex; gap:10px; justify-content:space-between; align-items:center; flex-wrap:wrap; }
 .saved-dryers button,.fit-grid .text-link { min-height:44px; }
 html main #calculator .calculator-launch-card {
- flex-flow:row wrap; justify-content:center; align-items:flex-start; gap:12px;
+ display:grid; grid-template-columns:minmax(0,1fr); justify-content:center; justify-items:center; align-items:stretch; gap:12px;
 }
-html main #calculator .calculator-launch-card > div:first-child { flex-basis:100%; margin-bottom:6px; }
-html main #calculator .calculator-launch-card > :is(.quick-season,.season-example,#calculator-launch) { width:min(100%,300px); margin:0; }
-html main #calculator .calculator-launch-card > :is(.quick-season,.season-example)[open] { width:min(100%,920px); flex-basis:min(100%,920px); }
+html main #calculator .calculator-launch-card > div:first-child { grid-column:1/-1; margin:0 auto 6px; }
+html main #calculator .calculator-launch-card > :is(.quick-season,.season-example,#calculator-launch) {
+ grid-column:auto; width:min(100%,328px); min-width:0; margin:0;
+}
+html main #calculator .calculator-launch-card > :is(.quick-season,.season-example)[open] { width:min(100%,920px); }
 html main #calculator .calculator-launch-card > :is(.quick-season,.season-example) > summary,
 html main #calculator .calculator-launch-card > #calculator-launch {
  display:flex; align-items:center; justify-content:center; gap:9px; min-height:50px; font-size:16px; line-height:1.4; padding:12px;
- width:min(100%,300px); margin:0; border-radius:var(--control-radius); text-align:center;
+ width:min(100%,328px); margin:0 auto; border-radius:var(--control-radius); text-align:center; white-space:normal;
 }
-html main #calculator .calculator-launch-card > :is(.quick-season,.season-example) > summary { background:var(--surface); margin-inline:auto; }
-html main #calculator .calculator-launch-card:has(> details[open]) { flex-flow:column nowrap; align-items:center; }
-html main #calculator .calculator-launch-card:has(> details[open]) > * { flex-basis:auto; }
-html main #calculator .calculator-launch-card > :is(.quick-season,.season-example)[open] { flex-basis:auto; }
+html main #calculator .calculator-launch-card > :is(.quick-season,.season-example) > summary { background:var(--surface); }
+@media(min-width:1160px) {
+ html main #calculator .calculator-launch-card:not(:has(> details[open])) {
+   grid-template-columns:repeat(3,minmax(0,328px));
+ }
+ html main #calculator .calculator-launch-card > details:not([open]) > summary { height:100%; }
+}
 .fit-grid .finder-actions { margin-top:auto; padding-top:6px; flex-direction:column; gap:4px; width:100%; }
 .fit-grid article > span:first-child { text-wrap:balance; }
 .fit-grid article > span b { white-space:nowrap; }
 .fit-grid article:first-child { border-color:var(--primary); }
-.calculator-launch-card > details > summary::-webkit-details-marker { display:none; }
-.calculator-launch-card > details > summary::after { content:''; border:solid var(--primary); border-width:0 2px 2px 0; width:8px; height:8px; transform:rotate(45deg); margin-bottom:4px; flex:none; }
-.calculator-launch-card > details[open] > summary::after { transform:rotate(225deg); margin:4px 0 0; }
 .calculator-launch-card > details[open] > summary { border-color:var(--primary); }
 .buyer-summary { text-align:start; padding:16px; margin-block:12px; }
 .buyer-summary summary { cursor:pointer; font-weight:600; }
 .buyer-summary ul { padding-inline-start:20px; margin-block:12px; line-height:1.6; }
 .buyer-summary p { color:var(--muted); }
 .transfer-estimate { margin-top:14px; white-space:normal; max-width:100%; }
-@media(max-width:1080px) {
- html main #calculator .calculator-launch-card { flex-flow:column nowrap; align-items:center; }
- html main #calculator .calculator-launch-card > :is(.quick-season,.season-example)[open],
- html main #calculator .calculator-launch-card > div:first-child { flex-basis:auto; }
-}
 @media(max-width:700px) {
  .why-dry .dry-options { gap:12px; }
  .finder-result { padding:14px; }
  .fit-grid article { padding:14px; }
  .fit-grid .button { width:100%; white-space:normal; }
+}
+
+/* Consistent disclosure affordances without changing responsive visibility */
+html details > summary { cursor:pointer; font-weight:600; line-height:1.45; }
+html details > summary:focus-visible { outline:2px solid var(--primary); outline-offset:3px; border-radius:8px; }
+html details:not(.about-details,.dryer-description) > summary:not(:has(svg)) { list-style:none; }
+html details:not(.about-details,.dryer-description) > summary:not(:has(svg))::-webkit-details-marker { display:none; }
+html details:not(.about-details,.dryer-description) > summary:not(:has(svg))::after {
+ content:''; display:inline-block; vertical-align:middle; margin:0 3px 4px 10px; background:transparent;
+ border:solid var(--primary); border-width:0 2px 2px 0; border-radius:0; width:8px; height:8px;
+ transform:rotate(45deg); flex:0 0 8px;
+}
+html details[open]:not(.about-details,.dryer-description) > summary:not(:has(svg))::after { transform:rotate(225deg); margin-block:4px 0; }
+html #faq .faq-list details[open] > summary::after { background:transparent; }
+.finder-help,.saved-compare,.time-saving { margin:12px auto; text-align:center; }
+.finder-help p,.saved-compare p,.season-costs p { font-size:15px; color:var(--muted); line-height:1.55; }
+.finder-help summary,.saved-compare summary,.season-costs summary { min-height:44px; padding-block:12px; }
+.saved-compare table { width:100%; table-layout:fixed; font-size:15px; font-variant-numeric:tabular-nums; margin-block:12px; }
+.saved-compare :is(th,td) { padding:10px 4px; text-align:center; overflow-wrap:anywhere; border-bottom:1px solid var(--border); }
+.time-saving b { color:var(--foreground); }
+.season-costs { margin-top:12px; }
+.season-costs section { padding:16px; margin-block:12px; border-radius:14px; background:var(--surface); border:1px solid var(--border); }
+.season-costs section > div { display:flex; flex-wrap:wrap; justify-content:space-between; gap:6px; margin:12px 0; }
+.season-costs section > div b { min-width:0; }
+.season-costs section i { display:block; height:8px; background:var(--primary); border-radius:6px; }
+.season-costs section > div + div i { background:var(--muted); }
+.season-costs section > div::before { content:''; order:1; flex-basis:100%; height:0; }
+.season-costs section i { order:2; }
+.season-costs section > span { font-weight:600; }
+html:not(.dark) :is(.dry-options > div,.fit-grid article,.calculator-launch-card,.grain-path) { box-shadow:0 4px 18px rgb(37 44 52 / 5%); }
+
+.calculator-entry-details > summary,.finder-help > summary,.quote-draft > summary,.saved-compare > summary,
+.volume-check > summary,.season-costs > summary {
+ display:flex; align-items:center; justify-content:center; text-wrap:balance;
+}
+.volume-check > summary,.season-costs > summary { justify-content:space-between; }
+@media(max-width:420px) {
+ html main #calculator .calculator-launch-card > :is(.quick-season,.season-example) > summary,
+ html main #calculator .calculator-launch-card > #calculator-launch {
+   font-size:15px; padding-inline:8px; gap:5px; text-wrap:balance; min-height:54px;
+ }
+ html main #calculator .calculator-launch-card > #calculator-launch svg:last-child { display:none; }
+ html main #calculator .calculator-launch-card > details > summary::after { margin-inline-start:3px; }
 }
