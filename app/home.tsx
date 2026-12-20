@@ -333,7 +333,7 @@ export default function Home({
           <div className="gallery-launch-panel">
             <picture><source media="(max-width: 760px)" srcSet={asset('/images/sahara-context-mobile.webp')}/><StaticImage src={asset('/images/sahara-context-v2.webp')} srcSet={`${asset('/images/sahara-context-mobile.webp')} 768w, ${asset('/images/sahara-context-v2.webp')} 1536w`} sizes="90vw" decoding="async" alt={t('Сушарка SAHARA поруч із зерновим комплексом','SAHARA dryer alongside a grain facility')} width={1536} height={864} className="gallery-launch-image" loading="lazy" /></picture>
             <div className="gallery-launch-copy">
-              <span className="eyebrow">{t('Серія SAHARA','SAHARA series')}</span>
+
               <h2>{t('Шість моделей SAHARA','Six SAHARA models')}</h2>
               <p className="engineering-caption">{t('У галереї: фото, характеристики та порівняння 2–3 моделей.','Inside the gallery: photos, specifications and comparison of 2–3 models.')}</p>
               <ModelExplorer savedIds={savedIds} setSavedIds={setSavedIds} en={en} onResume={galleryFromCalculator?()=>{setGalleryOpen(false);setGalleryFromCalculator(false);setCalculatorOpen(true);}:undefined} open={galleryOpen} initialModelId={galleryModel} onOpenChange={value=>{setGalleryOpen(value);if(!value){setGalleryModel(null);setGalleryFromCalculator(false);}}} onCalculate={calculateModel} />

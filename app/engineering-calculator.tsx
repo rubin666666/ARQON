@@ -680,11 +680,7 @@ export function Calculator({ choice,clearChoice,en, model, onModelChange, open, 
             </div>}
           {result.savings==null&&<p className="buyer-verdict">{result.own?.hours!=null?t('Щоб висушити ваш урожай, потрібно близько ','Your harvest needs about ')+format(result.own.hours)+t(' год роботи. Для порівняння витрат додайте ціни.',' hours of drying. Add prices to compare costs.'):
             t('Доступний баланс зерна. Для оцінки часу бракує даних про продуктивність.','Grain balance is available. Timing needs confirmed output data.')}</p>}
-          <details className="buyer-summary">
-            <summary>{t('Підсумок для покупця','Buyer summary')} · {selected?.name}</summary>
-            <ul>{buyerSummary.map(line=><li key={line}>{line}</li>)}</ul>
-            <p>{t('Риска означає, що даних для оцінки бракує. Окупність рахуємо за економією на власному зерні.','A dash means data is missing. Payback uses savings on your own grain.')}</p>
-          </details>
+          {mobileStep===2&&<SeasonDifference en={en} result={result}/>}
           <div className="season-overview">
           <dl className="engineering-metrics engineering-primary-metrics" aria-live="polite">
             {metric(t('Продуктивність за висушеним зерном','Dried grain capacity'),result.capacity,t('т/год','t/h'))}
@@ -694,6 +690,11 @@ export function Calculator({ choice,clearChoice,en, model, onModelChange, open, 
 
           {mobileStep===2&&<CostGuide en={en} result={result} input={input}/>}
           </div>
+          <details className="buyer-summary">
+            <summary>{t('Підсумок для покупця','Buyer summary')} · {selected?.name}</summary>
+            <ul>{buyerSummary.map(line=><li key={line}>{line}</li>)}</ul>
+            <p>{t('Риска означає, що даних для оцінки бракує. Окупність рахуємо за економією на власному зерні.','A dash means data is missing. Payback uses savings on your own grain.')}</p>
+          </details>
           {result.status==='partial'&&<details className="calculator-help result-available"><summary>{t("Що вже розраховано","What is already calculated")}</summary><p className="calculator-step-guide">{t('Уже доступно: ','Already available: ')}{[result.own?t('баланс зерна','grain balance'):null,result.own?.hours!=null?t('час сушіння','drying time'):null,result.own?.perTonne!=null?t('собівартість сушіння','drying cost'):null,result.savings!=null?t('порівняння з елеватором','comparison with an elevator'):null].filter(Boolean).join(' · ')}. {t('Для решти показників дивіться перелік нижче.','For the remaining results, see the list below.')}</p></details>}
           <dl className="engineering-metrics engineering-outcomes">
           {metric(t('Собівартість сушіння','Drying cost'),result.own?.perTonne,t('грн/т','UAH/t'),t('Витрати на сушіння однієї тонни вхідного зерна за введених умов.','Drying cost for one tonne of incoming grain under your entered conditions.'))}
@@ -810,7 +811,7 @@ function QuickSeason({en,transfer}:{en:boolean;transfer:(id:string,draft:Draft)=
   const input=buildInput(draft,modelId);
   const result=!bad&&values.volume&&ref?calculateEngineering(input,data):null;
   const fmt=(value:number)=>value.toLocaleString(en?'en-GB':'uk-UA',{maximumFractionDigits:2});
-  const field=(key:keyof typeof values,label:string)=><label>{label}<input inputMode="decimal" value={values[key]} maxLength={16} aria-invalid={invalid(values[key])} onChange={e=>update({...values,[key]:e.target.value})}/></label>;
+  const field=(key:keyof typeof values,label:string)=><label>{label}<input inputMode="decimal" value={values[key]} maxLength={16} aria-invalid={invalid(values[key])} aria-describedby={invalid(values[key])?"quick-error":undefined} onChange={e=>update({...values,[key]:e.target.value})}/></label>;
   return <div className="quick-season">
     <p>{t('Попередній розрахунок залишиться в історії після перенесення оцінки.','Transferring this estimate keeps your previous calculation in history.')}</p>
     <div className="finder-fields">
@@ -828,17 +829,37 @@ function QuickSeason({en,transfer}:{en:boolean;transfer:(id:string,draft:Draft)=
         {field('elevatorTariff',t('Елеватор, грн/т-%','Elevator, UAH/t-point'))}
       </div>
     </details>
-    <output>{bad?t('Введіть додатні числа до 9 цифр перед комою.','Use positive numbers with up to 9 digits before the decimal point.'):result&&<>
+    <output className={bad?"estimate-error":undefined}>{bad?<span id="quick-error">{t('Введіть додатні числа до 9 цифр перед комою.','Use positive numbers with up to 9 digits before the decimal point.')}</span>:result&&<>
       {result.totalHours==null?t('Для цього режиму виробник ще уточнює продуктивність.','Output for this moisture range is pending manufacturer confirmation.'):t('Час сушіння — ','Drying time — ')+fmt(result.totalHours)+t(' год',' h')}
       {result.savings!=null?<strong>{result.savings===0?t('Витрати однакові','Costs are equal'):result.savings<0?t('Додаткові витрати','Extra cost'):t('Економія','Savings')} · {fmt(Math.abs(result.savings))} {t('грн за сезон','UAH per season')}</strong>
         :result.totalHours!=null&&<span>{t('Для порівняння введіть ціну сушарки й три тарифи.','Enter the dryer price and all three rates to compare costs.')}</span>}
     </>}</output>
-    {result&&<CostGuide en={en} result={result} input={input} quick/>}
+    {result&&<CostGuide en={en} result={result} input={input}/>}
     {result&&result.status!=='invalid'&&<button className="button transfer-estimate" type="button" aria-haspopup="dialog" onClick={()=>transfer(modelId,draft)}>{t('Перенести в детальний розрахунок','Transfer to detailed calculation')} <ArrowUpRight size={18}/></button>}
   </div>;
 }
 
-function CostGuide({en,result,input,quick=false}:{en:boolean;result:EngineeringResult;input:EngineeringInput;quick?:boolean}){
+function SeasonDifference({en,result}:{en:boolean;result:EngineeringResult}){
+  if(result.savings==null)return null;
+  const t=(uk:string,english:string)=>en?english:uk;
+  const format=(n:number,digits=2)=>n.toLocaleString(en?'en-GB':'uk-UA',{maximumFractionDigits:digits});
+  const relativeCostChange = result.elevatorCost != null && result.elevatorCost > 0 && result.savings != null
+    ? Math.abs(result.savings / result.elevatorCost) * 100 : null;
+
+  return <p className="seasonal-difference" data-loss={result.savings<0}>
+    {result.savings===0?t('Витрати однакові','Costs are equal'):result.savings>0?t('Економія з власною сушаркою','Savings with your own dryer'):t('Додаткові витрати з власною сушаркою','Extra cost with your own dryer')}
+    <b>{format(Math.abs(result.savings))} {t('грн','UAH')}</b>
+    {relativeCostChange != null && relativeCostChange > 0 && Number.isFinite(relativeCostChange) &&
+      <span className="seasonal-rate">
+        {relativeCostChange < 0.1 ? '< '+format(0.1,1) : format(relativeCostChange,1)}%{' '}
+        {result.savings > 0
+          ? t('менше порівняно з елеватором','less than the elevator cost')
+          : t('більше порівняно з елеватором','more than the elevator cost')}
+      </span>}
+  </p>;
+}
+
+function CostGuide({en,result,input}:{en:boolean;result:EngineeringResult;input:EngineeringInput}){
   const [expanded,setExpanded]=useState(false);
   const t=(uk:string,english:string)=>en?english:uk;
   const format=(n:number,digits=2)=>n.toLocaleString(en?'en-GB':'uk-UA',{maximumFractionDigits:digits});
@@ -847,9 +868,6 @@ function CostGuide({en,result,input,quick=false}:{en:boolean;result:EngineeringR
        {label:t('Елеватор','Elevator'),amount:result.elevatorCost}]
     : [];
   const peakCost=Math.max(0,...seasonalCosts.map(item=>item.amount));
-  const relativeCostChange = result.elevatorCost != null && result.elevatorCost > 0 && result.savings != null
-    ? Math.abs(result.savings / result.elevatorCost) * 100 : null;
-
   if(!seasonalCosts.length||result.savings==null||input.volume<=0)return null;
   const unit=t('грн','UAH');
   const difference=result.savings/input.volume;
@@ -861,17 +879,6 @@ function CostGuide({en,result,input,quick=false}:{en:boolean;result:EngineeringR
               <span className="cost-track" aria-hidden="true"><span style={{width:(peakCost>0?100*amount/peakCost:0)+'%'}}/></span>
               {input.volume>0&&<span className="cost-per-tonne">{format(amount/input.volume)} {t('грн за тонну вологого зерна','UAH per tonne of wet grain')}</span>}
             </div>)}
-            {!quick&&result.savings!=null && <p className="seasonal-difference" data-loss={result.savings<0}>
-              {result.savings===0?t('Витрати однакові','Costs are equal'):result.savings>0?t('Економія з власною сушаркою','Savings with your own dryer'):t('Додаткові витрати з власною сушаркою','Extra cost with your own dryer')}
-              <b>{format(Math.abs(result.savings))} {t('грн','UAH')}</b>
-              {relativeCostChange != null && relativeCostChange > 0 && Number.isFinite(relativeCostChange) &&
-                <span className="seasonal-rate">
-                  {relativeCostChange < 0.1 ? '< '+format(0.1,1) : format(relativeCostChange,1)}%{' '}
-                  {result.savings > 0
-                    ? t('менше порівняно з елеватором','less than the elevator cost')
-                    : t('більше порівняно з елеватором','more than the elevator cost')}
-                </span>}
-            </p>}
           </figure>
     <p className="tonne-explanation">
       {t('Вартість сушіння тонни — це витрати за сезон, поділені на масу зерна до сушіння','Cost per tonne is the seasonal cost divided by the weight before drying')} ({format(input.volume,6)} {t('т','t')}).

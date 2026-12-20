@@ -7774,3 +7774,44 @@ html #faq .faq-list details > summary::after { margin-inline:6px; }
 @media (pointer:coarse) {
  html header { backdrop-filter:none; background-color:var(--background); }
 }
+
+/* Buyer journey and seasonal comparison */
+.why-dry .dry-options { text-align:center; }
+.dry-options p + p { margin-top:6px; }
+.why-dry a.finder-shortcut {
+ font-size:16px; font-weight:600; text-decoration:underline; text-underline-offset:4px;
+ display:flex; align-items:center; justify-content:center; gap:8px;
+ width:fit-content; max-width:100%; margin:16px auto 0; min-height:44px;
+ text-align:center; text-wrap:balance;
+}
+.finder-shortcut svg { flex:none; }
+.finder-fields input[aria-invalid="true"] { border:2px solid var(--danger); }
+.dryer-finder .estimate-error,.quick-season output.estimate-error:not(:empty) {
+ color:var(--danger); font-size:16px; line-height:1.5; font-weight:600;
+ margin:12px auto; text-wrap:balance;
+}
+:is(.finder-fields,.why-dry,.estimate-panel) :focus-visible {
+ outline:3px solid var(--primary); outline-offset:3px;
+}
+html #calculator-result .season-overview:has(.seasonal-costs) {
+ grid-template-columns:minmax(0,1fr); align-items:start; gap:0;
+}
+.cost-guide { container-type:inline-size; min-width:0; }
+.cost-guide .seasonal-costs .cost-per-tonne { font-size:15px; }
+@container (min-width: 600px) {
+ .cost-guide .seasonal-costs { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+ .seasonal-costs figcaption { grid-column:1/-1; }
+ .cost-guide .seasonal-costs > div,
+ #calculator-result .season-overview .seasonal-costs > div {
+  display:grid; grid-template-columns:minmax(0,1fr); gap:8px; margin:0;
+  padding:16px; background:var(--surface-raised); border-radius:12px;
+  text-align:start; align-items:start;
+ }
+ .cost-guide .seasonal-costs strong,
+ #calculator-result .season-overview .seasonal-costs strong { margin-inline-start:0; font-size:20px; }
+ .cost-guide .seasonal-costs .cost-track { width:100%; }
+}
+@media (forced-colors:active) {
+ .cost-track { outline:1px solid CanvasText; }
+ .cost-track > span { forced-color-adjust:none; background:CanvasText !important; }
+}

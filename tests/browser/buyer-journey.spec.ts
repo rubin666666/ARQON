@@ -4,6 +4,8 @@ test('finder explains the recommendation and passes grain and time to the detail
   await page.goto('en/');
   await page.locator('.hero a[href="#products"]').click();
   const finder=page.locator('.dryer-finder');
+  await finder.locator('input').first().fill('0');
+  await expect(finder.locator('input').first()).toHaveAccessibleDescription(/positive numbers/);
   await finder.locator('input').first().fill('850');
   await finder.locator('input').last().fill('125');
   await expect(finder.locator('h3')).toContainText('S9');
@@ -40,6 +42,7 @@ test('quick estimate matches the full calculation and does not overwrite it',asy
   const fields=quick.locator('input');
   await fields.first().fill('-1');
   await expect(fields.first()).toHaveAttribute('aria-invalid','true');
+  await expect(fields.first()).toHaveAccessibleDescription(/positive numbers/);
   const prices=[['dryerPrice','3456789'],['fuelPrice','71'],['electricityPrice','8'],['elevatorTariff','150']];
   await fields.first().fill('1000');
   for(const [i,[,value]] of prices.entries())await fields.nth(i+1).fill(value);
@@ -51,6 +54,8 @@ test('quick estimate matches the full calculation and does not overwrite it',asy
   await expect(page.locator('.season-example')).toBeVisible();
   await page.locator('#toggle-quick').click();
   await expect(page.locator('.season-example')).toBeHidden();
+  await expect(fields.first()).toHaveValue('1000');
+  await expect(quick.locator('output strong')).toHaveText(savings);
   await expect(fields.first()).toHaveValue('1000');
   const multi=quick.locator('.season-costs');
   await multi.locator('summary').click();

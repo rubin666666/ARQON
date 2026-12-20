@@ -17,9 +17,18 @@ export function WhyDry({en}:{en:boolean}){
         <li key={i}><Icon aria-hidden="true" size={28}/>{label}{i<2&&<ArrowRight aria-hidden="true" size={20}/>}</li>)}
     </ol>
     <div className="dry-options">
-      <div><h3>{t('На елеваторі','At a grain elevator')}</h3><p>{t('Ви відвозите зерно й оплачуєте сушіння за тарифом елеватора. Купувати обладнання не потрібно.','You deliver the grain and pay the elevator’s drying rate. You do not need to buy equipment.')}</p></div>
-      <div><h3>{t('У своєму господарстві','On your farm')}</h3><p>{t('Ви купуєте сушарку, самі плануєте роботу й оплачуєте паливо, електрику та обслуговування. Вигода залежить від обсягу зерна та ваших витрат.','You buy the dryer, set your own schedule and pay for fuel, electricity and maintenance. Savings depend on your harvest and costs.')}</p></div>
+      <div>
+        <h3>{t('На елеваторі','At a grain elevator')}</h3>
+        <p>{t('Купувати обладнання не потрібно.','No equipment purchase required.')}</p>
+        <p>{t('Ви відвозите зерно й оплачуєте сушіння за тарифом елеватора.','Deliver the grain and pay the elevator’s drying rate.')}</p>
+      </div>
+      <div>
+        <h3>{t('У своєму господарстві','On your farm')}</h3>
+        <p>{t('Ви купуєте сушарку й самі плануєте роботу.','Buy a dryer and set your own schedule.')}</p>
+        <p>{t('Ви оплачуєте паливо, електрику та обслуговування.','Pay for fuel, electricity and maintenance.')}</p>
+      </div>
     </div>
+    <a className="finder-shortcut text-link" href="#products">{t('Підібрати сушарку за обсягом зерна','Find a dryer for your harvest size')} <ArrowRight size={18} aria-hidden="true"/></a>
   </section>;
 }
 
@@ -52,16 +61,15 @@ export function DryerFinder({en,details,calculate,ids,setIds}:{ids:string[];setI
     </div>
     <div className="finder-fields">
       <label>{t('Культура','Crop')}<select value={index} onChange={e=>select(Number(e.target.value))}>{site.models[0].specifications.slice(0,3).map((c,i)=><option key={c.id} value={i}>{localText(c.label,en).split(':')[0]}</option>)}</select></label>
-      <label>{t('Вологе зерно, т','Wet grain, t')}<input inputMode="decimal" maxLength={16} placeholder="1000" value={volume} aria-invalid={!!volume&&!tonnes} onChange={e=>setVolume(e.target.value)}/></label>
-      <label>{t('Доступний час, год','Available time, h')}<input inputMode="decimal" maxLength={16} placeholder="120" value={hours} aria-invalid={!!hours&&!budget} onChange={e=>setHours(e.target.value)}/></label>
+      <label>{t('Вологе зерно, т','Wet grain, t')}<input inputMode="decimal" maxLength={16} placeholder="1000" value={volume} aria-invalid={!!volume&&!tonnes} aria-describedby={volume&&!tonnes?"finder-error":undefined} onChange={e=>setVolume(e.target.value)}/></label>
+      <label>{t('Доступний час, год','Available time, h')}<input inputMode="decimal" maxLength={16} placeholder="120" value={hours} aria-invalid={!!hours&&!budget} aria-describedby={hours&&!budget?"finder-error":undefined} onChange={e=>setHours(e.target.value)}/></label>
     </div>
     <p className="finder-mode">{localText(crop.label,en)}</p>
     <details className="finder-help"><summary>{t('Як читати показники','How to read the figures')}</summary><p>{t('Відсотки показують вологість до й після сушіння. Продуктивність у т/год — скільки тонн сухого зерна виходить за годину.','Percentages show moisture before and after drying. Output in t/h means tonnes of dried grain per hour.')}</p></details>
     <div aria-live="polite">
-      {invalid?<p>{t('Вкажіть додатні числа, до 9 цифр перед комою.','Enter positive numbers with up to 9 digits before the decimal point.')}</p>:tonnes>0&&budget>0&&(
+      {invalid?<p className="estimate-error" id="finder-error">{t('Вкажіть додатні числа, до 9 цифр перед комою.','Enter positive numbers with up to 9 digits before the decimal point.')}</p>:tonnes>0&&budget>0&&(
         recommended?<div className="finder-result">
-          <h3><Check size={22} aria-hidden="true"/>SAHARA {recommended.model.name} {t('встигає за ваш графік','fits your schedule')}</h3>
-          <p>{t('Це найменша за продуктивністю модель, яка встигає висушити ваш урожай.','This is the lowest-output model that can dry your harvest in time.')}</p>
+          <h3><Check size={22} aria-hidden="true"/>SAHARA {recommended.model.name} {t('— найменша продуктивність, якої вистачить за ваш графік','is the lowest-output model that fits your schedule')}</h3>
           {regime.maxIncomingMoisture!==Number(crop.label.en.match(/(\d+)%/)?.[1])&&<p>{t('У калькуляторі початкова вологість інша','The calculator uses a different incoming moisture')} — {regime.maxIncomingMoisture}%. {t('Час може відрізнятися або бути недоступним.','Time may differ or be unavailable.')}</p>}
           <div className="fit-grid">
             {[recommended,...(next?[next]:[])].map(item=><article key={item.model.id}>
