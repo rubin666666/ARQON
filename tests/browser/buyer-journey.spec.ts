@@ -13,6 +13,8 @@ test('finder explains the recommendation and passes grain and time to the detail
   await expect(finder).toContainText('None of the six');
   await finder.locator('input').last().fill('124');
   await expect(finder.locator('h3')).toContainText('S10');
+  await expect(finder.locator('.fit-reason')).toContainText('S9');
+  await expect(finder.locator('.fit-reason')).toContainText('1 h more.');
   const quote=finder.locator('.quote-draft');
   await quote.locator('summary').click();
   const draft=quote.locator('textarea');
@@ -64,6 +66,15 @@ test('quick estimate matches the full calculation and does not overwrite it',asy
   await expect(multi.locator('section').last()).toContainText('15,000,000 UAH');
   await multi.locator('summary').click();
   await expect(quick.locator('.cost-per-tonne')).toHaveCount(2);
+  await quick.locator('.fuel-check summary').click();
+  const fuel=quick.locator('.fuel-check li');
+  await expect(fuel).toHaveCount(3);
+  await expect(fuel.first()).toContainText('63.9 UAH/L');
+  await expect(fuel.last()).toContainText('78.1 UAH/L');
+  const periods=await fuel.locator('b').allTextContents();
+  expect(parseFloat(periods[0])).toBeLessThan(parseFloat(periods[1]));
+  expect(parseFloat(periods[1])).toBeLessThan(parseFloat(periods[2]));
+  await expect(fields.nth(2)).toHaveValue('71');
   await quick.locator('.volume-check summary').click();
   const scenarios=quick.locator('.volume-check li');
   await expect(scenarios).toHaveCount(3);

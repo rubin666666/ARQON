@@ -7537,7 +7537,7 @@ html #calculator .calculator-launch-card .buyer-intro { text-align:center; }
 .grain-path li,.finder-result h3,.finder-actions,.restore-season { display:flex; align-items:center; gap:12px; }
 .grain-path li { justify-content:center; position:relative; font-weight:600; padding-inline:16px; }
 .grain-path svg,.finder-result svg { color:var(--primary); flex:none; }
-.grain-path li svg:nth-child(2) { position:absolute; right:-18px; }
+.grain-path li svg:last-child { position:absolute; right:-18px; }
 .dry-options { grid-template-columns:1fr 1fr; max-width:1200px; margin:32px auto 0; }
 .dry-options h3 { margin-bottom:8px; font-size:22px; }
 .technical-more { margin:16px auto 0; max-width:85ch; padding-inline:20px; }
@@ -7576,7 +7576,7 @@ html #calculator .calculator-launch-card :is(.calculator-payback-note,.calculato
  .dry-options,.grain-path,.finder-fields,.quick-season details .finder-fields { grid-template-columns:minmax(0,1fr); }
  .grain-path { padding:20px; gap:34px; }
  .grain-path li { justify-content:start; padding:0; }
- .grain-path li svg:nth-child(2) { left:4px; top:calc(100% + 7px); transform:rotate(90deg); }
+ .grain-path li svg:last-child { left:4px; top:calc(100% + 7px); transform:rotate(90deg); }
  html .hero .hero-copy > .hero-links > .button,.finder-actions .button { width:100%; justify-content:center; }
  html #calculator .calculator-launch-card .calculator-value-list { display:grid; justify-content:start; text-align:start; }
  html .hero .hero-copy h1 { font-size:clamp(32px,9vw,48px); }
@@ -7591,8 +7591,8 @@ html #calculator .calculator-launch-card :is(.calculator-payback-note,.calculato
 
 /* Purchase preparation and cost comparisons */
 .quote-draft { margin:14px auto 0; max-width:720px; }
-.quote-draft summary,.volume-check summary { padding:12px 0; cursor:pointer; font-weight:600; line-height:1.4; }
-.quote-draft summary::marker,.volume-check summary::marker { color:var(--primary); }
+.quote-draft summary,.scenario-check summary { padding:12px 0; cursor:pointer; font-weight:600; line-height:1.4; }
+.quote-draft summary::marker,.scenario-check summary::marker { color:var(--primary); }
 .quote-draft textarea {
  display:block; width:100%; min-height:160px; padding:14px; margin:14px 0; resize:vertical;
  border:1px solid var(--control-border); border-radius:var(--control-radius); font:inherit; font-size:16px;
@@ -7604,17 +7604,17 @@ html #calculator .calculator-launch-card :is(.calculator-payback-note,.calculato
 .cost-guide .seasonal-costs { margin:0; }
 .cost-guide .seasonal-costs .cost-track { height:12px; }
 .cost-guide .cost-per-tonne { flex-basis:100%; }
-.cost-guide .tonne-explanation,.cost-guide .volume-check p { margin:12px 0 0; font-size:15px; color:var(--muted); line-height:1.55; }
-.volume-check { margin-top:8px; container:harvest / inline-size; }
-.volume-check ul { list-style:none; display:grid; gap:8px; margin:12px 0 0; padding:0; }
-.volume-check li { display:grid; gap:4px; border-radius:var(--control-radius); padding:12px; background:var(--surface); }
-.volume-check li[data-current=true] { background:color-mix(in srgb,var(--primary) 9%,var(--surface)); box-shadow:inset 3px 0 var(--primary); }
-.volume-check li span { color:var(--muted); font-size:15px; }
+.cost-guide .tonne-explanation,.cost-guide .scenario-check p { margin:12px 0 0; font-size:15px; color:var(--muted); line-height:1.55; }
+.scenario-check { margin-top:8px; container:harvest / inline-size; }
+.scenario-check ul { list-style:none; display:grid; gap:8px; margin:12px 0 0; padding:0; }
+.scenario-check li { display:grid; gap:4px; border-radius:var(--control-radius); padding:12px; background:var(--surface); }
+.scenario-check li[data-current=true] { background:color-mix(in srgb,var(--primary) 9%,var(--surface)); box-shadow:inset 3px 0 var(--primary); }
+.scenario-check li span { color:var(--muted); font-size:15px; }
 @container harvest (min-width:600px) {
- .volume-check ul { grid-template-columns:repeat(3,minmax(0,1fr)); }
- .volume-check li { align-content:start; }
+ .scenario-check ul { grid-template-columns:repeat(3,minmax(0,1fr)); }
+ .scenario-check li { align-content:start; }
 }
-.volume-check li em { color:var(--danger); font-style:normal; }
+.scenario-check li em { color:var(--danger); font-style:normal; }
 @media(max-width:520px) {
  .quote-draft textarea { min-height:230px; }
  .quote-draft button { width:100%; }
@@ -7711,10 +7711,10 @@ html details[open]:not(.about-details,.dryer-description) > summary:not(:has(svg
 html:not(.dark) :is(.dry-options > div,.fit-grid article,.calculator-launch-card,.grain-path) { box-shadow:0 4px 18px rgb(37 44 52 / 5%); }
 
 .calculator-entry-details > summary,.finder-help > summary,.quote-draft > summary,.saved-compare > summary,
-.volume-check > summary,.season-costs > summary {
+.scenario-check > summary,.season-costs > summary {
  display:flex; align-items:center; justify-content:center; text-wrap:balance;
 }
-.volume-check > summary,.season-costs > summary { justify-content:space-between; }
+.scenario-check > summary,.season-costs > summary { justify-content:space-between; }
 @media(max-width:420px) {
  html main #calculator .calculator-launch-card > .estimate-toggle,
  html main #calculator .calculator-launch-card > #calculator-launch {
@@ -7770,7 +7770,7 @@ html #faq .faq-list details > summary::after { margin-inline:6px; }
  line-height:1.25; letter-spacing:-.015em; overflow-wrap:anywhere;
 }
 #calculator-result .engineering-metrics dd:has(.metric-large) small { display:block; margin-inline:0; }
-:is(.seasonal-costs,.season-costs,.buyer-summary,.volume-check) { font-variant-numeric:tabular-nums; }
+:is(.seasonal-costs,.season-costs,.buyer-summary,.scenario-check) { font-variant-numeric:tabular-nums; }
 @media (pointer:coarse) {
  html header { backdrop-filter:none; background-color:var(--background); }
 }
@@ -7814,4 +7814,25 @@ html #calculator-result .season-overview:has(.seasonal-costs) {
 @media (forced-colors:active) {
  .cost-track { outline:1px solid CanvasText; }
  .cost-track > span { forced-color-adjust:none; background:CanvasText !important; }
+}
+
+.grain-path li { align-items:flex-start; text-align:start; line-height:1.5; }
+.grain-path small { display:block; margin-top:4px; color:var(--muted); font-size:15px; font-weight:400; text-wrap:pretty; }
+.fit-reason { margin:10px auto 18px; text-align:center; max-width:72ch; text-wrap:balance; }
+.time-preview {
+ display:block; margin:16px 0 0; padding:12px 16px; border-radius:12px; line-height:1.5;
+ background:color-mix(in srgb,var(--primary) 8%,var(--surface)); color:var(--foreground);
+}
+.time-preview b,.fit-reason b { color:var(--primary); font-variant-numeric:tabular-nums; }
+html:not(.dark) :is(.scenario-check li,.seasonal-costs > div,.time-preview) { box-shadow:inset 0 0 0 1px var(--border); }
+html:not(.dark) .scenario-check li[data-current=true] { box-shadow:inset 3px 0 var(--primary); }
+@media(max-width:760px){
+ .fit-grid .finder-actions { gap:10px; }
+ .fit-grid .finder-actions :is(.text-link,.button),.scenario-check summary,.finder-help summary { min-height:48px; }
+ .fit-grid .finder-actions .text-link { width:100%; justify-content:center; }
+ .scenario-check summary { padding-block:14px; }
+}
+@media(min-width:701px) and (max-width:1000px) {
+ .grain-path li { flex-direction:column; padding-inline:8px; }
+ .grain-path li svg:last-child { top:4px; }
 }

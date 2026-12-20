@@ -40,9 +40,16 @@ for(const theme of ['light','dark'] as const) {
 for(const en of [false,true]) {
   test(`downloaded ${en?'EN':'UA'} PDF contains the current scenario`,async({page},testInfo)=>{
     test.setTimeout(60000);
-    await open(page,en);
-    await page.locator('#calc-model').selectOption('sahara-s10');
-    await fill(page,'volume','2345');
+    await page.goto(en?'en/':'./');
+    await page.locator('.hero a[href="#products"]').click();
+    const finder=page.locator('.dryer-finder');
+    await finder.locator('input').first().fill('2345');
+    await finder.locator('input').last().fill('330');
+    await expect(finder.locator('h3')).toContainText('S10');
+    await finder.locator('.finder-actions button').first().click();
+    await expect(page.locator('#calc-model')).toHaveValue('sahara-s10');
+    await expect(page.locator('#eng-volume')).toHaveValue(/^2[\s,]?345$/);
+    await expect(page.locator('.time-preview')).toBeVisible();
     await page.getByRole('button',{name:en?'Next':'Далі',exact:true}).click();
     await fill(page,'dryerPrice','3456789');
     await fill(page,'fuelPrice','71,25');

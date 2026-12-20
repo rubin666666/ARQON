@@ -594,7 +594,7 @@ export function Calculator({ choice,clearChoice,en, model, onModelChange, open, 
       <div className="calc-fields" id="calculator-inputs" hidden={mobileStep===2}>
         <CompactDisclosure maxWidth={1000} className="calculator-instructions" label={t('Як заповнити','How to fill in')}>
         <p className="engineering-caption">{t('Поля з * потрібні для повного розрахунку. Якщо ціни ще невідомі, залиште їх порожніми — покажемо доступний частковий результат.','Fields marked * are needed for a full calculation. Leave unknown prices blank to see the available partial results.')}</p>
-        {mobileStep===0&&<p className="calculator-step-guide">{t('Почніть із зерна та графіка роботи. На наступному кроці додайте відомі вам ціни.','Start with your grain and operating schedule. Add the prices you know on the next step.')}</p>}
+        {mobileStep===0&&<p className="calculator-step-guide">{t('Оберіть модель і культуру. Вкажіть масу зерна до сушіння та кількість робочих годин на добу. Час побачите одразу.','Choose a model and crop. Enter the wet grain weight and working hours per day to see drying time immediately.')}</p>}
         {mobileStep===1&&<p className="engineering-caption">{t('Для оцінки часу ціни можна пропустити. Для порівняння витрат додайте свої тарифи.','Skip prices for a time estimate. Enter your rates to compare costs.')}</p>}
         </CompactDisclosure>
         {mobileStep===0&&historyPanel}
@@ -611,7 +611,12 @@ export function Calculator({ choice,clearChoice,en, model, onModelChange, open, 
           }),applyReference)}
           {numeric('dailyHours',t('Робочих годин на добу','Operating hours per day'),true)}
           {numeric('volume',t('Прогнозований урожай за сезон, т','Forecast total seasonal harvest, t'),true)}
-        </div>{reference && <div className="engineering-reference"><p>{data.crops.find(c=>c.id===draft.cropId)?.[en?'en':'uk']}: <b className="moisture-readout"><span>{draft.initialMoisture}%</span> → <span>{draft.finalMoisture}%</span></b></p><p className="engineering-caption">{t('Початкова → кінцева вологість. Режим змінюється автоматично разом із культурою.','Incoming → final moisture. The regime changes automatically with the crop.')}</p><details className="calculator-help"><summary>{t('Що означають вологість і т/год?','What do moisture and t/h mean?')}</summary><p>{t('Вхідна вологість — частка води в зерні до сушіння; кінцева — після сушіння. т/год висушеного зерна — маса продукту після сушіння за одну годину, а не маса вологого зерна на вході.','Incoming moisture is the water content before drying; final moisture is the water content after drying. t/h dried grain is the mass produced after drying per hour, not the incoming wet grain mass.')}</p></details>{result.capacity!==null&&<p>{t('Продуктивність за даними виробника','Manufacturer capacity')}: <b>{result.capacity} {t('т/год висушеного зерна','t/h dried grain')}</b></p>}{result.missing.includes('CAPACITY_CURVE')&&<p>{t('Продуктивність для оновленої вологості ще уточнюється. Баланс зерна розраховано; час, повна собівартість та окупність з’являться після підтвердження даних виробником.','Capacity for the updated moisture is pending confirmation. Grain balance is calculated; duration, full cost and payback will be available once manufacturer data is confirmed.')}</p>}</div>}</fieldset>
+        </div>
+        {mobileStep===0&&result.status!=='invalid'&&result.own?.hours!=null&&<output className="time-preview">
+          {t('Час сушіння вашого зерна','Drying time for your grain')} · <b>{format(result.own.hours)} {t('год','h')}</b>
+          {result.own.days!=null&&<> ({format(result.own.days)} {t('діб за цим графіком','days on this schedule')})</>}
+        </output>}
+        {reference && <div className="engineering-reference"><p>{data.crops.find(c=>c.id===draft.cropId)?.[en?'en':'uk']}: <b className="moisture-readout"><span>{draft.initialMoisture}%</span> → <span>{draft.finalMoisture}%</span></b></p><p className="engineering-caption">{t('Початкова → кінцева вологість. Режим змінюється автоматично разом із культурою.','Incoming → final moisture. The regime changes automatically with the crop.')}</p><details className="calculator-help"><summary>{t('Що означають вологість і т/год?','What do moisture and t/h mean?')}</summary><p>{t('Вхідна вологість — частка води в зерні до сушіння; кінцева — після сушіння. т/год висушеного зерна — маса продукту після сушіння за одну годину, а не маса вологого зерна на вході.','Incoming moisture is the water content before drying; final moisture is the water content after drying. t/h dried grain is the mass produced after drying per hour, not the incoming wet grain mass.')}</p></details>{result.capacity!==null&&<p>{t('Продуктивність за даними виробника','Manufacturer capacity')}: <b>{result.capacity} {t('т/год висушеного зерна','t/h dried grain')}</b></p>}{result.missing.includes('CAPACITY_CURVE')&&<p>{t('Продуктивність для оновленої вологості ще уточнюється. Баланс зерна розраховано; час, повна собівартість та окупність з’являться після підтвердження даних виробником.','Capacity for the updated moisture is pending confirmation. Grain balance is calculated; duration, full cost and payback will be available once manufacturer data is confirmed.')}</p>}</div>}</fieldset>
         <div data-step="1" hidden={mobileStep!==1}>
 
           <label className="price-progress">
@@ -897,7 +902,8 @@ function CostGuide({en,result,input}:{en:boolean;result:EngineeringResult;input:
       </>:<b>{t('За цих тарифів економії для окупності немає.','These rates yield no savings to repay the dryer.')}</b>}
     </div>}
     {result.investment!=null&&<SeasonCosts en={en} price={result.investment} own={seasonalCosts[0].amount} elevator={seasonalCosts[1].amount}/>}
-    <details className="volume-check" onToggle={e=>setExpanded(e.currentTarget.open)}>
+    {input.fuelPrice!=null&&result.investment!=null&&<FuelCheck en={en} input={input} result={result} price={input.fuelPrice}/>}
+    <details className="volume-check scenario-check" onToggle={e=>setExpanded(e.currentTarget.open)}>
       <summary>{t('Як зміниться вигода, якщо врожай буде іншим?','What if the harvest changes?')}</summary>
       {expanded&&<>
         <p>{t('Порівняння за тих самих цін, моделі й вологості. Змінюється лише обсяг власного зерна.','Same prices, model and moisture. Only your grain volume changes.')}</p>
@@ -916,6 +922,29 @@ function CostGuide({en,result,input}:{en:boolean;result:EngineeringResult;input:
       </>}
     </details>
   </div>;
+}
+
+function FuelCheck({en,input,result,price}:{en:boolean;input:EngineeringInput;result:EngineeringResult;price:number}){
+  const [open,setOpen]=useState(false);
+  const t=(uk:string,english:string)=>en?english:uk;
+  const fuel=data.fuels.find(item=>item.id===input.fuelId);
+  if(!fuel||price<=0)return null;
+  const unit=fuel.unit==='L'?t('л','L'):fuel.unit==='kg'?t('кг','kg'):t('м³','m³');
+  return <details className="fuel-check scenario-check" onToggle={event=>setOpen(event.currentTarget.open)}>
+    <summary>{t('Як ціна палива впливає на окупність?','How does fuel price affect payback?')}</summary>
+    {open&&<>
+      <p>{fuel[en?'en':'uk']} · {t('Змінюємо лише ціну палива для сушіння. Окупність показує, за скільки сезонів економія на власному зерні покриє інвестицію.','Only the drying fuel price changes. Payback is the number of seasons it takes savings on your own grain to cover the investment.')}</p>
+      <ul>{[90,100,110].map(percent=>{
+        const fuelPrice=price*percent/100;
+        const scenario=percent===100?result:calculateEngineering({...input,fuelPrice},data);
+        return <li key={percent} data-current={percent===100}>
+          <span>{percent===100?t('Ваша ціна','Your price'):percent===90?'−10%':'+10%'} · {fuelPrice.toLocaleString(en?'en-GB':'uk-UA',{maximumFractionDigits:7})} {t('грн','UAH')}/{unit}</span>
+          <b>{scenario.paybackSeasons!=null?formatPayback(scenario.paybackSeasons,en)+' '+t('сезонів','seasons'):
+            scenario.savings!=null&&scenario.savings<=0?t('Не окупається','No payback'):t('Недостатньо даних','Insufficient data')}</b>
+        </li>;
+      })}</ul>
+    </>}
+  </details>;
 }
 
 function SeasonCosts({en,price,own,elevator}:{en:boolean;price:number;own:number;elevator:number}){

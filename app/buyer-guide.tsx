@@ -13,8 +13,12 @@ export function WhyDry({en}:{en:boolean}){
       <p>{t('Після збору зерно може бути надто вологим для зберігання. Сушарка видаляє зайву вологу, щоб зменшити ризик псування врожаю.','Freshly harvested grain can be too wet to store. A dryer removes excess moisture to reduce the risk of spoilage.')}</p>
     </div>
     <ol className="grain-path">
-      {([[Droplets,t('Вологе зерно','Wet grain')],[Wind,t('Сушіння й охолодження','Drying and cooling')],[Warehouse,t('Зерно для зберігання','Grain ready for storage')]] as const).map(([Icon,label],i)=>
-        <li key={i}><Icon aria-hidden="true" size={28}/>{label}{i<2&&<ArrowRight aria-hidden="true" size={20}/>}</li>)}
+      {([
+        [Droplets,t('Завантаження','Loading'),t('Вологе зерно потрапляє в бункер.','Wet grain enters the hopper.')],
+        [Wind,t('Сушіння й охолодження','Drying and cooling'),t('Тепле повітря забирає вологу, холодне охолоджує зерно.','Warm air removes moisture, then cool air lowers the grain temperature.')],
+        [Warehouse,t('Зберігання','Storage'),t('Охолоджене зерно надходить на склад.','Cooled grain goes into storage.')]
+      ] as const).map(([Icon,label,description],i)=>
+        <li key={i}><Icon aria-hidden="true" size={28}/><span>{label}<small>{description}</small></span>{i<2&&<ArrowRight aria-hidden="true" size={20}/>}</li>)}
     </ol>
     <div className="dry-options">
       <div>
@@ -44,6 +48,8 @@ export function DryerFinder({en,details,calculate,ids,setIds}:{ids:string[];setI
   const {recommended,invalid,tonnes,budget,estimates,fits}=dryerFit(crop,volume,hours);
   const amount=(n:number)=>n.toLocaleString(en?'en-GB':'uk-UA',{maximumFractionDigits:2});
   const saved=estimates.filter(x=>ids.includes(x.model.id));
+  const slower=recommended&&estimates.filter(x=>x.duration!=null&&x.capacity<recommended.capacity)
+    .sort((a,b)=>b.capacity-a.capacity)[0];
   const next=fits.find(x=>x.capacity>recommended.capacity);
   const toggle=(id:string)=>{
     const list=ids.includes(id)?ids.filter(key=>key!==id):[...ids,id];
@@ -69,7 +75,12 @@ export function DryerFinder({en,details,calculate,ids,setIds}:{ids:string[];setI
     <div aria-live="polite">
       {invalid?<p className="estimate-error" id="finder-error">{t('Вкажіть додатні числа, до 9 цифр перед комою.','Enter positive numbers with up to 9 digits before the decimal point.')}</p>:tonnes>0&&budget>0&&(
         recommended?<div className="finder-result">
-          <h3><Check size={22} aria-hidden="true"/>SAHARA {recommended.model.name} {t('— найменша продуктивність, якої вистачить за ваш графік','is the lowest-output model that fits your schedule')}</h3>
+          <h3><Check size={22} aria-hidden="true"/>SAHARA {recommended.model.name} {t('вкладається у ваш графік','fits your schedule')}</h3>
+          <p className="fit-reason">
+            {t('На ваш урожай потрібно','Your harvest takes')} <b>{amount(Math.ceil(recommended.duration!*100)/100)} {t('год','h')}</b> {t('із доступних','out of')} {amount(budget)} {t('год','available hours')}.{' '}
+            {slower?t('Менш продуктивній моделі','The next smaller model')+' '+slower.model.name+' '+t('забракне','would need')+' '+amount(Math.ceil((slower.duration!-budget)*100)/100)+' '+t('год.','h more.'):
+              t('Це найменша за продуктивністю модель серії.','This is the lowest-output model in the series.')}
+          </p>
           {regime.maxIncomingMoisture!==Number(crop.label.en.match(/(\d+)%/)?.[1])&&<p>{t('У калькуляторі початкова вологість інша','The calculator uses a different incoming moisture')} — {regime.maxIncomingMoisture}%. {t('Час може відрізнятися або бути недоступним.','Time may differ or be unavailable.')}</p>}
           <div className="fit-grid">
             {[recommended,...(next?[next]:[])].map(item=><article key={item.model.id}>
