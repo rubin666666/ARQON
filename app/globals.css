@@ -7959,7 +7959,6 @@ html .site-footer .footer-copyright,html main .visualization-note,html main .sec
  html .hero .hero-copy .hero-summary { max-width:46ch; text-wrap:balance; }
 }
 @media(max-width:700px){
- html .gallery-dialog .gallery-card .model-photo img { height:104px; }
  html .gallery-dialog .gallery-resume { font-size:14px; }
  html .model-drawer .model-dialog-scroll > .model-photo img { width:34%; }
  html .model-drawer .model-share { gap:8px; }
