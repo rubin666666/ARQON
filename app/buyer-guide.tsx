@@ -1,3 +1,4 @@
+import {advanceEstimate} from './estimate-keyboard';
 import {useRef,useState} from 'react';
 import {Droplets,Wind,Warehouse,ArrowRight,Check} from 'lucide-react';
 import {localText,site,readPreference,writePreference} from '@/lib/site';
@@ -77,9 +78,9 @@ export function DryerFinder({en,details,calculate,ids,setIds}:{ids:string[];setI
     </fieldset>
     <div className="finder-fields" data-days={byDays}>
       <label>{t('Культура','Crop')}<select value={index} onChange={e=>select(Number(e.target.value))}>{site.models[0].specifications.slice(0,3).map((c,i)=><option key={c.id} value={i}>{localText(c.label,en).split(':')[0]}</option>)}</select></label>
-      <label>{t('Вологе зерно, т','Wet grain, t')}<input inputMode="decimal" maxLength={16} placeholder="1000" value={volume} aria-invalid={!!volume&&!tonnes} aria-describedby={volume&&!tonnes?"finder-error":undefined} onChange={e=>setVolume(e.target.value)}/></label>
-      {byDays?<><label>{t('Кількість днів','Number of days')}<input inputMode="numeric" maxLength={3} placeholder="10" value={days} onChange={e=>setDays(e.target.value)} aria-invalid={!!days&&!validDays}/></label>
-      <label>{t('Годин на добу','Hours per day')}<input inputMode="numeric" maxLength={2} value={daily} onChange={e=>setDaily(e.target.value)} aria-invalid={!validDaily}/></label></>:<label>{t('Доступний час, год','Available time, h')}<input inputMode="decimal" maxLength={16} placeholder="120" value={hours} aria-invalid={!!hours&&!budget} aria-describedby={hours&&!budget?"finder-error":undefined} onChange={e=>setHours(e.target.value)}/></label>}
+      <label>{t('Вологе зерно, т','Wet grain, t')}<input onKeyDown={advanceEstimate} inputMode="decimal" enterKeyHint="next" maxLength={16} placeholder="1000" value={volume} aria-invalid={!!volume&&!tonnes} aria-describedby={volume&&!tonnes?"finder-error":undefined} onChange={e=>setVolume(e.target.value)}/></label>
+      {byDays?<><label>{t('Кількість днів','Number of days')}<input onKeyDown={advanceEstimate} inputMode="numeric" enterKeyHint="next" maxLength={3} placeholder="10" value={days} onChange={e=>setDays(e.target.value)} aria-invalid={!!days&&!validDays}/></label>
+      <label>{t('Годин на добу','Hours per day')}<input onKeyDown={advanceEstimate} inputMode="numeric" enterKeyHint="done" maxLength={2} value={daily} onChange={e=>setDaily(e.target.value)} aria-invalid={!validDaily}/></label></>:<label>{t('Доступний час, год','Available time, h')}<input onKeyDown={advanceEstimate} inputMode="decimal" enterKeyHint="done" maxLength={16} placeholder="120" value={hours} aria-invalid={!!hours&&!budget} aria-describedby={hours&&!budget?"finder-error":undefined} onChange={e=>setHours(e.target.value)}/></label>}
     </div>
     {byDays&&<p aria-live="polite" className="finder-mode">{hours?days+' × '+daily+' = '+hours+t(' год',' h'):t('Вкажіть від 1 до 999 цілих днів і від 1 до 24 годин на добу.','Enter 1–999 whole days and 1–24 hours per day.')}</p>}
     {budget>0&&<details className="finder-help capacity-guide"><summary>{t('Для якого обсягу підійде кожна модель?','How much can each model dry?')}</summary>

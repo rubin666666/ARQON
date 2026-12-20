@@ -55,11 +55,12 @@ function ModelChart({en}:{en:boolean}){
     <select value={row} onChange={e=>setRow(e.target.value)} aria-label={en?'Chart crop':'Культура для графіка'}>
       {crops.map(c=><option key={c.id} value={c.id}>{localText(c.label,en)}</option>)}
     </select>
-    <p>{localText(crops.find(c=>c.id===row)!.label,en)} · {en?'Dried grain, t/h':'Висушене зерно, т/год'}</p>
+    <p>{en?'Dried grain output (t/h) and time to produce 100 tonnes at this rate.':'Вихід сухого зерна (т/год) і час, щоб отримати 100 тонн за такої продуктивності.'}</p>
     {site.models.map((m,i)=><div className="insight-row" key={m.id}>
       <strong>{m.name}</strong>
       <progress aria-hidden="true" value={Number.isFinite(values[i])?values[i]:0} max={max>0?max:1}/>
       <b>{Number.isFinite(values[i])?values[i].toLocaleString(en?'en':'uk'):'—'}</b>
+      <span className="batch-time">{values[i]>0?'≈ '+(100/values[i]).toLocaleString(en?'en':'uk',{maximumFractionDigits:1})+(en?' h':' год'):'—'}</span>
     </div>)}
     <ChartButton key={row+(en?'en':'uk')} en={en} context={localText(crops.find(c=>c.id===row)!.label,en)} charts={[{
       title:en?'Dryer output':'Продуктивність сушарок',
@@ -306,7 +307,7 @@ export default function Home({
           <div className="hero-copy">
             <p className="eyebrow hero-slogan">{t('Ваш урожай. Наша технологія.', 'Your harvest. Our technology.')}</p>
             <h1>{t('Зерносушарки','Grain dryers')} <em>SAHARA</em> <span>{t('для вашого господарства','for your farm')}</span></h1>
-            <p className="hero-summary">{t('Підберіть модель за обсягом урожаю й порівняйте, де дешевше сушити зерно — у себе чи на елеваторі.','Find a model for your harvest and compare the cost of drying grain on your farm with the cost at a grain elevator.')}</p>
+            <p className="hero-summary">{t('SAHARA сушить і охолоджує зерно перед зберіганням. Порівняйте витрати на власну сушарку й послуги елеватора.','SAHARA dries and cools grain for storage. Compare the cost of owning a dryer with paying a grain elevator.')}</p>
             <figure className="hero-mobile-art hero-product-art">
               <picture>
                 <source media="(max-width: 640px)" srcSet={asset('/images/sahara-product-v2-640.webp')} />
@@ -352,7 +353,7 @@ export default function Home({
               <a className="text-link" href="#calculator" aria-haspopup="dialog" onClick={event=>{event.currentTarget.focus();setCalculatorOpen(true);}}>{t('Відкрити калькулятор','Open calculator')}<ArrowUpRight size={18}/></a>
             </div>
           </div>
-          <p className="model-comparison-context">{t('Порівняйте продуктивність за однакових умов: ','Compare capacity under the same conditions: ')}{localText(site.models[0].specifications[0].label,en)}. <span>{t('Оберіть модель, щоб відкрити її в галереї.','Select a model to open it in the gallery.')}</span></p><div className="product-previews">{site.models.map(m=><button key={m.id} type="button" className="product-preview" aria-label={t('Відкрити галерею продуктів: ','Open product gallery: ')+m.name} aria-expanded={galleryOpen} aria-controls="model-gallery" onClick={event=>{event.currentTarget.focus();setGalleryModel(m.id);setGalleryOpen(true);}}><Image src={asset('/sahara-preview.webp')} width={240} height={240} alt={`${m.name} — ${t('технічна ілюстрація серії','technical series illustration')}`} loading="lazy"/><span className="preview-copy"><strong>{m.name}</strong><span className="preview-capacity"><b>{localText(m.specifications[0].value,en).split(' ')[0]}</b> {localText(m.specifications[0].value,en).split(' ').slice(1).join(' ')}<CapacityBar models={site.models} model={m} row={m.specifications[0].id}/></span></span><ArrowUpRight aria-hidden="true" size={18}/></button>)}</div>
+          <p className="model-comparison-context">{t('Вихід сухого зерна за годину. ','Dried grain output per hour. ')}{localText(site.models[0].specifications[0].label,en)}. <span>{t('Оберіть модель, щоб відкрити її в галереї.','Select a model to open it in the gallery.')}</span></p><div className="product-previews">{site.models.map(m=><button key={m.id} type="button" className="product-preview" aria-label={t('Відкрити галерею продуктів: ','Open product gallery: ')+m.name} aria-expanded={galleryOpen} aria-controls="model-gallery" onClick={event=>{event.currentTarget.focus();setGalleryModel(m.id);setGalleryOpen(true);}}><Image src={asset('/sahara-preview.webp')} width={240} height={240} alt={`${m.name} — ${t('технічна ілюстрація серії','technical series illustration')}`} loading="lazy"/><span className="preview-copy"><strong>{m.name}</strong><span className="preview-capacity"><b>{localText(m.specifications[0].value,en).split(' ')[0]}</b> {localText(m.specifications[0].value,en).split(' ').slice(1).join(' ')}<CapacityBar models={site.models} model={m} row={m.specifications[0].id}/></span></span><ArrowUpRight aria-hidden="true" size={18}/></button>)}</div>
           <ModelChart en={en}/>
         </section>
 

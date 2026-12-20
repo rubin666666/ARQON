@@ -1,4 +1,5 @@
 'use client';
+import {advanceEstimate} from './estimate-keyboard';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {createPortal} from 'react-dom';
 import {formatPayback} from '@/lib/payback-format.mjs';
@@ -528,12 +529,12 @@ export function Calculator({ choice,clearChoice,en, model, onModelChange, open, 
   </details>}</>;
   const printSummary = open && mobileStep===2 && result.status!=='invalid' && typeof document!=='undefined';
   return <section id="calculator" className="section calculator-launcher">
-    <div className="calculator-launch-card"><div><p className="eyebrow">{t('Калькулятор ефективності','Efficiency calculator')}</p><h2>{t('Чи вигідно вам купувати власну зерносушарку?','Would buying a grain dryer pay off for your farm?')}</h2><p className="buyer-intro">{t('Введіть обсяг зерна або відкрийте приклад. Для порівняння з елеватором додайте ціни.','Enter your harvest size or try an example. Add prices to compare with a grain elevator.')}</p><ul className="calculator-value-list">{[t('Час сушіння','Drying time'),t('Витрати на сушіння','Drying costs'),t('Економія або перевитрати','Savings or extra costs'),t('Строк окупності','Payback period')].map(label=><li key={label}><Check size={18} aria-hidden="true"/>{label}</li>)}</ul><details className="calculator-entry-details"><summary>{t('Що потрібно для розрахунку','What you need to calculate')}</summary><p className="calculator-payback-note">{t('Для оцінки часу ціни не потрібні. Для окупності додайте вартість сушарки та свої тарифи.','Time estimates need no prices. For payback, enter the dryer price and your rates.')}</p><p className="calculator-entry-guide">{t('Для швидкої оцінки оберіть модель, культуру й введіть обсяг урожаю. У детальному розрахунку можна змінити графік роботи, врахувати доставку та зберегти результат у PDF.','For a quick estimate, choose a model, crop and harvest volume. The detailed calculation lets you adjust the schedule, include delivery and save a PDF.')}</p></details></div><button type="button" id="calculator-launch" className="button" onClick={event=>{event.currentTarget.focus();onOpenChange(true);}} aria-haspopup="dialog"><CalculatorIcon size={20}/>{hasSavedScenario?t('Продовжити мій розрахунок','Continue my calculation'):t('Детальний розрахунок','Detailed calculation')}<ArrowUpRight size={18}/></button>
+    <div className="calculator-launch-card"><div><p className="eyebrow">{t('Калькулятор ефективності','Efficiency calculator')}</p><h2>{t('Чи вигідно вам купувати власну зерносушарку?','Would buying a grain dryer pay off for your farm?')}</h2><p className="buyer-intro">{t('Швидкий розрахунок покаже час сушіння й витрати. У детальному можна змінити графік, врахувати доставку й завантажити PDF.','Quick estimate shows drying time and costs. Detailed calculation lets you adjust working hours, include delivery and download a PDF.')}</p><details className="calculator-entry-details"><summary>{t('Що потрібно для розрахунку','What you need to calculate')}</summary><p className="calculator-payback-note">{t('Час сушіння можна оцінити без цін. Для окупності вкажіть також ціну сушарки.','You can estimate time without prices. For payback, include the dryer purchase price too.')}</p><p className="calculator-entry-guide">{t('Виберіть модель і культуру. Вкажіть масу зерна до сушіння. Для порівняння потрібні ціни на паливо й електроенергію та тариф елеватора.','Choose a model and crop, then enter the weight before drying. To compare costs, add fuel and electricity prices and the elevator rate.')}</p></details></div><button type="button" id="calculator-launch" className="button" onClick={event=>{event.currentTarget.focus();onOpenChange(true);}} aria-haspopup="dialog"><CalculatorIcon size={20}/>{hasSavedScenario?t('Продовжити мій розрахунок','Continue my calculation'):t('Детальний розрахунок','Detailed calculation')}<ArrowUpRight size={18}/></button>
       {(['quick','example'] as const).map(id=><button key={id} type="button" className="button button-secondary estimate-toggle"
         id={'toggle-'+id} aria-expanded={panel===id} aria-controls={'panel-'+id} onClick={()=>setPanel(panel===id?null:id)}>
         {id==='quick'?t('Швидкий розрахунок','Quick estimate'):t('Спробувати на прикладі','Try an example')}
       </button>)}
-      <section className="estimate-panel" id="panel-quick" aria-labelledby="toggle-quick" hidden={panel!=='quick'}><QuickSeason en={en} transfer={transferEstimate}/></section>
+      <section className="estimate-panel" id="panel-quick" aria-labelledby="toggle-quick" hidden={panel!=='quick'}><QuickSeason en={en} saved={hasSavedScenario} transfer={transferEstimate}/></section>
       <section className="estimate-panel" id="panel-example" aria-labelledby="toggle-example" hidden={panel!=='example'}><SeasonExample en={en}/></section>
     </div>
     {printSummary && createPortal(
@@ -805,7 +806,7 @@ export function Calculator({ choice,clearChoice,en, model, onModelChange, open, 
   </section>;
 }
 
-function QuickSeason({en,transfer}:{en:boolean;transfer:(id:string,draft:Draft)=>void}){
+function QuickSeason({en,transfer,saved}:{saved:boolean;en:boolean;transfer:(id:string,draft:Draft)=>void}){
   const t=(uk:string,english:string)=>en?english:uk;
   const [modelId,setModelId]=useState(data.models[0].id);
   const [cropId,setCropId]=useState(data.crops[0].id);
@@ -818,9 +819,10 @@ function QuickSeason({en,transfer}:{en:boolean;transfer:(id:string,draft:Draft)=
   const input=buildInput(draft,modelId);
   const result=!bad&&values.volume&&ref?calculateEngineering(input,data):null;
   const fmt=(value:number)=>value.toLocaleString(en?'en-GB':'uk-UA',{maximumFractionDigits:2});
-  const field=(key:keyof typeof values,label:string)=><label>{label}<input inputMode="decimal" value={values[key]} maxLength={16} aria-invalid={invalid(values[key])} aria-describedby={invalid(values[key])?"quick-error":undefined} onChange={e=>update({...values,[key]:e.target.value})}/></label>;
+  const field=(key:keyof typeof values,label:string)=><label>{label}<input inputMode="decimal" autoComplete="off" enterKeyHint={key==='volume'||key==='elevatorTariff'?'done':'next'}
+    onKeyDown={advanceEstimate} value={values[key]} maxLength={16} aria-invalid={invalid(values[key])} aria-describedby={invalid(values[key])?"quick-error":undefined} onChange={e=>update({...values,[key]:e.target.value})}/></label>;
   return <div className="quick-season">
-    <p>{t('Попередній розрахунок залишиться в історії після перенесення оцінки.','Transferring this estimate keeps your previous calculation in history.')}</p>
+    {saved&&<p>{t('Попередній розрахунок залишиться в історії після перенесення оцінки.','Transferring this estimate keeps your previous calculation in history.')}</p>}
     <div className="finder-fields">
       <label>{t('Модель','Model')}<select value={modelId} onChange={e=>setModelId(e.target.value)}>{data.models.map(m=><option key={m.id} value={m.id}>{m.name}</option>)}</select></label>
       <label>{t('Культура','Crop')}<select value={cropId} onChange={e=>setCropId(e.target.value)}>{data.crops.map(c=><option key={c.id} value={c.id}>{c[en?'en':'uk']}</option>)}</select></label>
@@ -828,7 +830,7 @@ function QuickSeason({en,transfer}:{en:boolean;transfer:(id:string,draft:Draft)=
     </div>
     <p>{t('Вологість','Moisture')} {draft.initialMoisture}% → {draft.finalMoisture}% · {t('20 год роботи на добу, повітря 20 °C','20 hours per day, ambient air 20 °C')}</p>
     <details><summary>{t('Порівняти витрати з елеватором','Compare costs with an elevator')}</summary>
-      <p>{t('Тариф за 1 т-% — ціна зниження вологості однієї тонни на один відсотковий пункт. Доставка й додаткові витрати тут не враховані.','The rate per tonne-point is the price of removing one moisture percentage point from one tonne. Transport and extra costs are excluded.')}</p>
+      <p>{t('Вкажіть, скільки елеватор бере за зниження вологості тонни зерна на один відсотковий пункт. Доставку й інші витрати можна додати в детальному розрахунку.','The rate per tonne-point is the price of removing one moisture percentage point from one tonne. Transport and extra costs are excluded.')}</p>
       <div className="finder-fields">
         {field('dryerPrice',t('Ціна сушарки, грн','Dryer price, UAH'))}
         {field('fuelPrice',t('Дизель, грн/л','Diesel, UAH/L'))}

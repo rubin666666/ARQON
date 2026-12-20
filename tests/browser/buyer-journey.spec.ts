@@ -189,3 +189,39 @@ test('a first-time visitor can see drying time without prices',async({page})=>{
   await expect(page.locator('#calculator-result .buyer-verdict')).toBeVisible();
   await expect(page.locator('#calculator-result .purchase-note')).toHaveCount(0);
 });
+
+test('buyer can expand benefits, compare batches and advance numeric fields',async({page})=>{
+  await page.goto('en/');
+  const benefit=page.locator('.product-benefit-grid details').first();
+  await benefit.locator('summary').press('Enter');
+  await expect(benefit.locator('p').first()).toBeVisible();
+  const chart=page.locator('.model-chart');
+  await chart.locator('summary').click();
+  const times=chart.locator('.batch-time');
+  await expect(times).toHaveCount(6);
+  await expect(times.first()).toContainText('16.7 h');
+  await chart.locator('select').selectOption({index:1});
+  await expect(times.first()).toContainText('25 h');
+
+  const fields=page.locator('.dryer-finder input');
+  await fields.first().fill('0');
+  await fields.first().press('Enter');
+  await expect(fields.first()).toBeFocused();
+  await fields.first().fill('850');
+  await fields.first().press('Enter');
+  await expect(fields.last()).toBeFocused();
+  await fields.last().fill('125');
+  await fields.last().press('Enter');
+  await expect(fields.last()).not.toBeFocused();
+
+  await page.locator('#toggle-quick').click();
+  const quick=page.locator('.quick-season');
+  await quick.locator('details summary').first().click();
+  const prices=quick.locator('.finder-fields input');
+  await prices.nth(1).fill('500000');
+  await prices.nth(1).press('Enter');
+  await expect(prices.nth(2)).toBeFocused();
+  await prices.last().fill('100');
+  await prices.last().press('Enter');
+  await expect(prices.last()).not.toBeFocused();
+});
