@@ -902,6 +902,7 @@ function CostGuide({en,result,input}:{en:boolean;result:EngineeringResult;input:
       </>:<b>{t('За цих тарифів економії для окупності немає.','These rates yield no savings to repay the dryer.')}</b>}
     </div>}
     {result.investment!=null&&<SeasonCosts en={en} price={result.investment} own={seasonalCosts[0].amount} elevator={seasonalCosts[1].amount}/>}
+    <SeasonPlan en={en} input={input} result={result}/>
     {input.fuelPrice!=null&&result.investment!=null&&<FuelCheck en={en} input={input} result={result} price={input.fuelPrice}/>}
     <details className="volume-check scenario-check" onToggle={e=>setExpanded(e.currentTarget.open)}>
       <summary>{t('Як зміниться вигода, якщо врожай буде іншим?','What if the harvest changes?')}</summary>
@@ -922,6 +923,69 @@ function CostGuide({en,result,input}:{en:boolean;result:EngineeringResult;input:
       </>}
     </details>
   </div>;
+}
+
+function SeasonPlan({en,input,result}:{en:boolean;input:EngineeringInput;result:EngineeringResult}){
+  const [open,setOpen]=useState(false);
+  const [target,setTarget]=useState(5);
+  const [rates,setRates]=useState<Record<string,string>>({});
+  const t=(uk:string,english:string)=>en?english:uk;
+  const money=(n:number)=>n.toLocaleString(en?'en-GB':'uk-UA',{maximumFractionDigits:2})+t(' грн',' UAH');
+  const own=result.own;
+  if(!own||result.savings==null||result.ownSystemCost==null)return null;
+  const costs=[
+    {name:t('Паливо','Fuel'),value:own.fuelCost??0},
+    {name:t('Електроенергія','Electricity'),value:own.electricityCost??0},
+    {name:t('Робота оператора','Operator'),value:own.operatorCost??0},
+    {name:t('Постійні витрати','Fixed costs'),value:own.fixedCost??0},
+    {name:t('Інші витрати','Other costs'),value:input.volume*input.ownOtherPerTonne+(own.maintenanceCost??0)}
+  ].sort((a,b)=>b.value-a.value);
+  const supported=data.models.find(m=>m.id===input.modelId)?.supportedFuels;
+  const savings=result.savings;
+  const minimum=()=>{
+    if(!result.investment)return t('Додайте ціну сушарки.','Enter the dryer price.');
+    // Trip charges are non-decreasing steps. Check that savings also grow between trips.
+    const margin=savings+(own.fixedCost??0)-(result.transportCost??0);
+    if(margin<0&&result.transportCost)return t('Через зміну кількості рейсів економія не зростає рівномірно. Порівняйте окремі обсяги нижче.','Trip charges make savings non-monotonic. Compare individual volumes below.');
+    const at=(volume:number)=>calculateEngineering({...input,volume},data);
+    const fits=(r:EngineeringResult)=>r.paybackSeasons!=null&&r.paybackSeasons<=target;
+    let low=1,high=999999999;
+    if(!fits(at(high)))return t('За заданих тарифів ціль недосяжна в межах розрахунку.','The target is outside the calculation range at these rates.');
+    while(low<high){
+      const mid=Math.floor((low+high)/2);
+      if(fits(at(mid)))high=mid;
+      else low=mid+1;
+    }
+    return low.toLocaleString(en?'en-GB':'uk-UA')+t(' т вологого зерна за сезон',' t of wet grain per season')+
+      (at(low).warnings.includes('SEASON_TOO_SHORT')?t(' — бракує годин за вашим графіком.',' — exceeds your available hours.'):'');
+  };
+  return <>
+    {result.ownSystemCost>0&&costs[0].value>0&&<p className="season-insight">{t('Найбільша стаття власних витрат','Largest on-farm expense')} — {costs[0].name.toLowerCase()} ({money(costs[0].value)}). {t('Це','This is')} {Math.round(100*costs[0].value/result.ownSystemCost)}% {t('витрат на сушіння свого зерна.','of the cost of drying your grain.')}</p>}
+    <details className="scenario-check season-plan" onToggle={e=>setOpen(e.currentTarget.open)}>
+      <summary>{t('План окупності й порівняння палива','Payback target and fuel comparison')}</summary>
+      {open&&<>
+        <label>{t('За скільки сезонів хочете окупити сушарку?','Target payback in seasons')}
+          <select value={target} onChange={e=>setTarget(Number(e.target.value))}>{Array.from({length:20},(_,i)=><option key={i}>{i+1}</option>)}</select>
+        </label>
+        <p>{t('Мінімум у цілих тоннах за незмінних умов','Minimum in whole tonnes at the current rates')}</p>
+        <output>{minimum()}</output>
+        <p>{t('Введіть ціни інших видів палива, щоб порівняти витрати на власне зерно за сезон. Основний розрахунок не зміниться.','Enter alternative fuel prices to compare seasonal costs for your own grain. Your calculation stays unchanged.')}</p>
+        <ul>{data.fuels.filter(f=>supported?.includes(f.id)).map(f=>{
+          const current=f.id===input.fuelId;
+          const raw=rates[f.id]??'';
+          const price=current?input.fuelPrice:/^\d{1,9}([.,]\d{1,6})?$/.test(raw)?Number(raw.replace(',','.')):null;
+          const cost=current?result.ownSystemCost:price!=null&&price>0?calculateEngineering({...input,fuelId:f.id,fuelPrice:price},data).ownSystemCost:null;
+          const unit=f.unit==='L'?t('л','L'):f.unit==='kg'?t('кг','kg'):t('м³','m³');
+          return <li key={f.id} data-current={current}>
+            <label>{f[en?'en':'uk']} · {t('грн','UAH')}/{unit}
+              <input readOnly={current} inputMode="decimal" maxLength={16} value={current?price??'':raw} aria-invalid={!!raw&&!(price&&price>0)} onChange={e=>setRates({...rates,[f.id]:e.target.value})}/>
+            </label>
+            <span aria-live="polite">{cost!=null?money(cost):raw?t('Перевірте ціну','Check the price'):t('Введіть ціну','Enter a price')}</span>
+          </li>;
+        })}</ul>
+      </>}
+    </details>
+  </>;
 }
 
 function FuelCheck({en,input,result,price}:{en:boolean;input:EngineeringInput;result:EngineeringResult;price:number}){

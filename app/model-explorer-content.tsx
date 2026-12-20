@@ -141,6 +141,11 @@ export function ModelExplorer({en,savedIds,setSavedIds,onCalculate,open: control
     <ModelDetails en={en} onReturn={restorePosition} onSwitch={setDetailId} id={detailId} onClose={()=>setDetailId(null)} onCalculate={id=>{setDetailId(null);setOpen(false);onCalculate(id);}}/></DialogContent></Dialog></>;
 }
 export function ModelDetails({en,id,onClose,onCalculate,onReturn,onSwitch}:{onSwitch:(id:string)=>void;en:boolean;id:string|null;onClose:()=>void;onCalculate:(id:string)=>void;onReturn?:()=>void}) {
+  useEffect(()=>{
+    if(!id||!site.models.some(model=>model.id===id))return;
+    writePreference('arqon-last-model',id);
+    window.dispatchEvent(new CustomEvent('arqon-model-viewed',{detail:id}));
+  },[id]);
   const [sharedLink,setSharedLink]=useState<{id:string;url:string;copied:boolean}|null>(null);
   async function shareModel() {
     if(!id)return;

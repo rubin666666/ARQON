@@ -1,7 +1,7 @@
 import {site} from '@/lib/site';
 import {cropRate} from './model-pair-comparison';
 
-export type DryerChoice={cropId:string;volume:string;availableHours:string};
+export type DryerChoice={cropId:string;volume:string;availableHours:string;dailyHours?:string};
 export function dryerFit(crop:typeof site.models[number]['specifications'][number],harvest:string,hours:string){
   // Gallery specifications can use different moisture regimes from the calculator.
   const regime=crop.label.en.match(/(\d+)%\s*→\s*(\d+)%/);

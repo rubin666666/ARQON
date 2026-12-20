@@ -7836,3 +7836,35 @@ html:not(.dark) .scenario-check li[data-current=true] { box-shadow:inset 3px 0 v
  .grain-path li { flex-direction:column; padding-inline:8px; }
  .grain-path li svg:last-child { top:4px; }
 }
+
+.schedule-switch { padding:0; border:0; min-width:0; display:flex; justify-content:center; margin:16px auto 0; gap:6px; }
+.schedule-switch button,.season-plan :is(input,select) {
+ background:var(--surface); border:1px solid var(--control-border); border-radius:12px;
+ padding:10px 14px; min-height:46px; color:var(--foreground); font-size:16px;
+}
+.schedule-switch button { cursor:pointer; font-weight:600; }
+.schedule-switch button[aria-pressed=true] { color:white; background:var(--action-fill); border-color:var(--action-fill); }
+.capacity-guide ul { list-style:none; padding:0; display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:8px; margin-top:14px; }
+.capacity-guide li { border-radius:12px; padding:12px; background:var(--surface); overflow-wrap:anywhere; }
+.capacity-guide b { display:block; color:var(--primary); }
+#products .recent-model { display:flex; margin:16px auto; width:fit-content; max-width:100%; }
+.season-plan label { display:grid; gap:8px; font-size:16px; min-width:0; }
+.season-plan > label { margin-top:16px; }
+.cost-guide .season-plan > p { text-align:start; max-width:none; }
+.season-plan :is(input,select) { width:100%; min-width:0; }
+.season-plan input[aria-invalid=true] { border-color:var(--danger); }
+.season-plan input[readonly] { background:transparent; border-style:dashed; }
+.season-plan output,.quick-season .season-plan output:not(:empty) { display:block; margin:4px 0 12px; font-size:18px; font-weight:600; }
+.cost-guide .season-insight { color:var(--foreground); margin:14px 0; line-height:1.55; }
+@media(min-width:701px){ .finder-fields[data-days=true] { grid-template-columns:repeat(4,minmax(0,1fr)); } }
+@media(max-width:700px){
+ .schedule-switch button { flex:1; padding-inline:6px; }
+
+}
+
+.calculator-window .engineering-actions { grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr)); }
+.calculator-window .engineering-actions .button { justify-content:center; gap:8px; min-height:48px; text-wrap:balance; }
+.calculator-window .engineering-actions .button-secondary { color:var(--foreground); background:var(--surface); border:1px solid var(--control-border); }
+.calculator-window .engineering-actions .button-secondary:hover { border-color:var(--primary); }
+
+.calculator-window .engineering-actions > :not(button) { grid-column:1/-1; }

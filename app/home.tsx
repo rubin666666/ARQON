@@ -74,6 +74,14 @@ export default function Home({
 }: {
   initialEnglish?: boolean;
 }) {
+  const [lastId,setLastId]=useState<string|null>(null);
+  const lastModel=site.models.find(m=>m.id===lastId);
+  useEffect(()=>{
+    const viewed=(event:Event)=>setLastId((event as CustomEvent<string>).detail);
+    const frame=requestAnimationFrame(()=>setLastId(readPreference('arqon-last-model')));
+    window.addEventListener('arqon-model-viewed',viewed);
+    return ()=>{cancelAnimationFrame(frame);window.removeEventListener('arqon-model-viewed',viewed);};
+  },[]);
   const [en, E] = useState(initialEnglish),
     [dark, D] = useState(false),
     [themeReady, setThemeReady] = useState(false),
@@ -330,6 +338,9 @@ export default function Home({
         <ProductBenefits en={en} />
         <section id="products" className="section">
           <DryerFinder ids={savedIds} setIds={setSavedIds} en={en} details={setDetailModel} calculate={(id,preset)=>{setChoice(preset);calculateModel(id);}}/>
+          {lastModel&&<button type="button" className="button button-secondary recent-model" aria-haspopup="dialog" onClick={()=>setDetailModel(lastModel.id)}>
+            {t('Останній перегляд','Last viewed')} · SAHARA {lastModel.name} <ArrowUpRight size={16}/>
+          </button>}
           <div className="gallery-launch-panel">
             <picture><source media="(max-width: 760px)" srcSet={asset('/images/sahara-context-mobile.webp')}/><StaticImage src={asset('/images/sahara-context-v2.webp')} srcSet={`${asset('/images/sahara-context-mobile.webp')} 768w, ${asset('/images/sahara-context-v2.webp')} 1536w`} sizes="90vw" decoding="async" alt={t('Сушарка SAHARA поруч із зерновим комплексом','SAHARA dryer alongside a grain facility')} width={1536} height={864} className="gallery-launch-image" loading="lazy" /></picture>
             <div className="gallery-launch-copy">
@@ -340,7 +351,7 @@ export default function Home({
               <a className="text-link" href="#calculator" aria-haspopup="dialog" onClick={event=>{event.currentTarget.focus();setCalculatorOpen(true);}}>{t('Відкрити калькулятор','Open calculator')}<ArrowUpRight size={18}/></a>
             </div>
           </div>
-          <p className="model-comparison-context">{t('Порівняйте продуктивність за однакових умов: ','Compare capacity under the same conditions: ')}{localText(site.models[0].specifications[0].label,en)}. {t('т/год — кількість висушеного зерна за годину.','t/h means the amount of dried grain per hour.')} <span>{t('Оберіть модель, щоб відкрити її в галереї.','Select a model to open it in the gallery.')}</span></p><div className="product-previews">{site.models.map(m=><button key={m.id} type="button" className="product-preview" aria-label={t('Відкрити галерею продуктів: ','Open product gallery: ')+m.name} aria-expanded={galleryOpen} aria-controls="model-gallery" onClick={event=>{event.currentTarget.focus();setGalleryModel(m.id);setGalleryOpen(true);}}><Image src={asset('/sahara-preview.webp')} width={240} height={240} alt={`${m.name} — ${t('технічна ілюстрація серії','technical series illustration')}`} loading="lazy"/><span className="preview-copy"><strong>{m.name}</strong><span className="preview-capacity"><b>{localText(m.specifications[0].value,en).split(' ')[0]}</b> {localText(m.specifications[0].value,en).split(' ').slice(1).join(' ')}<CapacityBar models={site.models} model={m} row={m.specifications[0].id}/></span></span><ArrowUpRight aria-hidden="true" size={18}/></button>)}</div>
+          <p className="model-comparison-context">{t('Порівняйте продуктивність за однакових умов: ','Compare capacity under the same conditions: ')}{localText(site.models[0].specifications[0].label,en)}. <span>{t('Оберіть модель, щоб відкрити її в галереї.','Select a model to open it in the gallery.')}</span></p><div className="product-previews">{site.models.map(m=><button key={m.id} type="button" className="product-preview" aria-label={t('Відкрити галерею продуктів: ','Open product gallery: ')+m.name} aria-expanded={galleryOpen} aria-controls="model-gallery" onClick={event=>{event.currentTarget.focus();setGalleryModel(m.id);setGalleryOpen(true);}}><Image src={asset('/sahara-preview.webp')} width={240} height={240} alt={`${m.name} — ${t('технічна ілюстрація серії','technical series illustration')}`} loading="lazy"/><span className="preview-copy"><strong>{m.name}</strong><span className="preview-capacity"><b>{localText(m.specifications[0].value,en).split(' ')[0]}</b> {localText(m.specifications[0].value,en).split(' ').slice(1).join(' ')}<CapacityBar models={site.models} model={m} row={m.specifications[0].id}/></span></span><ArrowUpRight aria-hidden="true" size={18}/></button>)}</div>
           <ModelChart en={en}/>
         </section>
 

@@ -66,6 +66,17 @@ test('quick estimate matches the full calculation and does not overwrite it',asy
   await expect(multi.locator('section').last()).toContainText('15,000,000 UAH');
   await multi.locator('summary').click();
   await expect(quick.locator('.cost-per-tonne')).toHaveCount(2);
+  const plan=quick.locator('.season-plan');
+  await plan.locator('summary').click();
+  await expect(plan.locator('output')).toContainText('790 t of wet grain');
+  const minimum=await plan.locator('output').innerText();
+  await plan.locator('select').selectOption('3');
+  await expect(plan.locator('output')).not.toHaveText(minimum);
+  await plan.locator('input').nth(1).fill('15');
+  await expect(plan.locator('li').nth(1)).toContainText('UAH');
+  await expect(plan.locator('li span').nth(1)).toContainText('UAH');
+  await expect(quick.locator('output strong')).toHaveText(savings);
+  await plan.locator('summary').click();
   await quick.locator('.fuel-check summary').click();
   const fuel=quick.locator('.fuel-check li');
   await expect(fuel).toHaveCount(3);
@@ -140,4 +151,29 @@ test('transfer keeps earlier draft in history and builds buyer summary',async({p
   await next.click();
   await page.locator('.buyer-summary summary').click();
   await expect(page.locator('.buyer-summary ul')).toContainText('SAHARA S10');
+});
+
+test('working days transfer to the calculator and model details can be revisited',async({page})=>{
+  await page.goto('en/');
+  const finder=page.locator('.dryer-finder');
+  await finder.locator('.schedule-switch button').last().click();
+  await finder.locator('input').first().fill('1000');
+  await finder.locator('input').nth(1).fill('10');
+  await expect(finder.locator('h3')).toContainText('S10');
+  await finder.locator('.capacity-guide summary').click();
+  await expect(finder.locator('.capacity-guide li')).toHaveCount(6);
+  await finder.locator('.finder-actions .text-link').first().click();
+  await expect(page.getByRole('dialog').first()).toBeVisible();
+  await page.keyboard.press('Escape');
+  await page.reload();
+  await expect(page.locator('.recent-model')).toContainText('S10');
+  await page.locator('.recent-model').click();
+  await expect(page.getByRole('dialog').first()).toContainText('S10');
+  await page.keyboard.press('Escape');
+  await finder.locator('.schedule-switch button').last().click();
+  await finder.locator('input').first().fill('1000');
+  await finder.locator('input').nth(1).fill('10');
+  await finder.locator('.finder-actions button').first().click();
+  await expect(page.locator('#eng-dailyHours')).toHaveValue('12');
+  await expect(page.locator('#eng-availableHours')).toHaveValue('120');
 });

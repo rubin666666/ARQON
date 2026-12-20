@@ -40,7 +40,13 @@ export function DryerFinder({en,details,calculate,ids,setIds}:{ids:string[];setI
   const t=(ua:string,eng:string)=>en?eng:ua;
   const [index,select]=useState(0);
   const [volume,setVolume]=useState('');
-  const [hours,setHours]=useState('');
+  const [hoursText,setHours]=useState('');
+  const [byDays,setByDays]=useState(false);
+  const [days,setDays]=useState('');
+  const [daily,setDaily]=useState('12');
+  const validDays=/^[1-9]\d{0,2}$/.test(days);
+  const validDaily=/^\d{1,2}$/.test(daily)&&Number(daily)>=1&&Number(daily)<=24;
+  const hours=byDays?(validDays&&validDaily?String(Number(days)*Number(daily)):''):hoursText;
   const crop=site.models[0].specifications[index];
   const regime=engineering.crops.find(c=>c.id===['corn','sunflower','rapeseed'][index])!;
   const [temporary,setTemporary]=useState(false);
@@ -58,18 +64,28 @@ export function DryerFinder({en,details,calculate,ids,setIds}:{ids:string[];setI
     writePreference('arqon-favourites',value);
     setTemporary(readPreference('arqon-favourites')!==value);
   };
-  const preset={cropId:regime.id,volume:volume.trim().replace(',','.'),availableHours:hours.trim().replace(',','.')};
+  const preset={...(byDays?{dailyHours:daily}:{}),cropId:regime.id,volume:volume.trim().replace(',','.'),availableHours:hours.trim().replace(',','.')};
   return <div className="dryer-finder">
     <div className="section-heading">
       <p className="eyebrow">{t('Підбір моделі','Model finder')}</p>
       <h2 tabIndex={-1}>{t('Яка сушарка підійде вашому господарству?','Which dryer fits your farm?')}</h2>
-      <p>{t('Виберіть культуру й укажіть обсяг та час. Наприклад, 10 днів по 12 годин — це 120 годин.','Enter your harvest and the drying time available. For example, 10 days at 12 hours a day gives 120 hours.')}</p>
+      <p>{t('Вкажіть, скільки зерна потрібно висушити й скільки часу маєте.','Enter the wet grain weight and the time available for drying.')}</p>
     </div>
-    <div className="finder-fields">
+    <fieldset className="schedule-switch" aria-label={t('Доступний час','Available time')}>
+      <button type="button" aria-pressed={!byDays} onClick={()=>setByDays(false)}>{t('Усього годин','Total hours')}</button>
+      <button type="button" aria-pressed={byDays} onClick={()=>setByDays(true)}>{t('Робочі дні','Working days')}</button>
+    </fieldset>
+    <div className="finder-fields" data-days={byDays}>
       <label>{t('Культура','Crop')}<select value={index} onChange={e=>select(Number(e.target.value))}>{site.models[0].specifications.slice(0,3).map((c,i)=><option key={c.id} value={i}>{localText(c.label,en).split(':')[0]}</option>)}</select></label>
       <label>{t('Вологе зерно, т','Wet grain, t')}<input inputMode="decimal" maxLength={16} placeholder="1000" value={volume} aria-invalid={!!volume&&!tonnes} aria-describedby={volume&&!tonnes?"finder-error":undefined} onChange={e=>setVolume(e.target.value)}/></label>
-      <label>{t('Доступний час, год','Available time, h')}<input inputMode="decimal" maxLength={16} placeholder="120" value={hours} aria-invalid={!!hours&&!budget} aria-describedby={hours&&!budget?"finder-error":undefined} onChange={e=>setHours(e.target.value)}/></label>
+      {byDays?<><label>{t('Кількість днів','Number of days')}<input inputMode="numeric" maxLength={3} placeholder="10" value={days} onChange={e=>setDays(e.target.value)} aria-invalid={!!days&&!validDays}/></label>
+      <label>{t('Годин на добу','Hours per day')}<input inputMode="numeric" maxLength={2} value={daily} onChange={e=>setDaily(e.target.value)} aria-invalid={!validDaily}/></label></>:<label>{t('Доступний час, год','Available time, h')}<input inputMode="decimal" maxLength={16} placeholder="120" value={hours} aria-invalid={!!hours&&!budget} aria-describedby={hours&&!budget?"finder-error":undefined} onChange={e=>setHours(e.target.value)}/></label>}
     </div>
+    {byDays&&<p aria-live="polite" className="finder-mode">{hours?days+' × '+daily+' = '+hours+t(' год',' h'):t('Вкажіть від 1 до 999 цілих днів і від 1 до 24 годин на добу.','Enter 1–999 whole days and 1–24 hours per day.')}</p>}
+    {budget>0&&<details className="finder-help capacity-guide"><summary>{t('Для якого обсягу підійде кожна модель?','How much can each model dry?')}</summary>
+      <p>{t('Максимальна маса вологого зерна за ваш графік при вибраному режимі.','Maximum wet grain weight for your schedule and selected moisture levels.')}</p>
+      <ul>{estimates.map(({model,maxWet})=><li key={model.id}><b>{model.name}</b> {maxWet>0?amount(Math.floor(maxWet*100)/100)+t(' т',' t'):'—'}</li>)}</ul>
+    </details>}
     <p className="finder-mode">{localText(crop.label,en)}</p>
     <details className="finder-help"><summary>{t('Як читати показники','How to read the figures')}</summary><p>{t('Відсотки показують вологість до й після сушіння. Продуктивність у т/год — скільки тонн сухого зерна виходить за годину.','Percentages show moisture before and after drying. Output in t/h means tonnes of dried grain per hour.')}</p></details>
     <div aria-live="polite">
