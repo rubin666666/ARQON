@@ -9,7 +9,8 @@ for(const width of [768,1024,2560,3440]){
     const toggle=page.getByRole('button',{name:/Toggle theme|Перемкнути тему/}).first();
     await toggle.waitFor();
     await page.evaluate(()=>document.fonts.ready.then(()=>true));
-    await page.locator('.model-chart summary').click();
+    await page.locator('.model-list > summary').click();
+  await page.locator('.model-chart summary').click();
     const survey=()=>page.evaluate(()=>{
       const problems:string[]=[];
       const root=document.documentElement;

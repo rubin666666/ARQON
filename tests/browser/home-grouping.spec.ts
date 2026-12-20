@@ -1,23 +1,24 @@
 import {test,expect} from '@playwright/test';
 for(const size of [{width:1440,height:900},{width:1000,height:900},{width:1001,height:900},{width:390,height:844},{width:320,height:568}])test(`hero capabilities and company groups at ${size.width}`,async({page},info)=>{
  await page.setViewportSize(size);await page.emulateMedia({reducedMotion:'reduce',colorScheme:'dark'});await page.goto('./');
- const compact=size.width<=1000;
- if(compact){
-  await expect(page.locator('.benefits:visible')).toHaveCount(0);
-  await expect(page.locator('.about-mobile-links > button')).toHaveCount(3);
-  await expect(page.locator('.about-overview')).toBeHidden();
- }else{
-  const active=page.locator('#about > .benefits');
-  await expect(active.locator(':scope > div')).toHaveCount(3);
-  await expect(active).toBeVisible();
-  const hero=await page.locator('.about-intro').boundingBox(),benefits=await active.boundingBox();
-  expect(benefits!.y).toBeGreaterThanOrEqual(hero!.y+hero!.height-1);
+ await expect(page.locator('#about > .benefits, #about > .about-overview')).toHaveCount(0);
+ await page.locator('#about').scrollIntoViewIfNeeded();
+ const mobile=size.width<=1000;
+ for(const topic of ['Компетенції','Міжнародна мережа']){
+   if(mobile)await page.locator('.about-mobile-links').getByRole('button',{name:topic}).click();
+   else {
+     await page.locator('.about-dialog-launch').click();
+     await page.getByRole('tab',{name:topic}).click();
+   }
+   const dialog=page.getByRole('dialog');
+   const cards=topic==='Компетенції'?dialog.locator('.about-expertise-groups > section'):dialog.locator('.about-modal-network > div');
+   await expect(cards).toHaveCount(topic==='Компетенції'?4:3);
+   await expect(cards.first()).toBeVisible();
+   expect(await cards.evaluateAll(nodes=>nodes.every(el=>el.scrollWidth<=el.clientWidth+1))).toBe(true);
+   if(topic==='Компетенції')await expect(dialog.locator('.benefits > div:visible')).toHaveCount(3);
+   await page.keyboard.press('Escape');
+   await expect(dialog).toBeHidden();
  }
  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(size.width);
- await page.screenshot({path:`work/hero-order-${size.width}-${info.project.name}.png`});
- await page.locator('#about').scrollIntoViewIfNeeded();
- await expect(page.locator('.about-directions li')).toHaveCount(4);await expect(page.locator('.about-locations li')).toHaveCount(3);
- if(!compact){const intro=await page.locator('.about-intro').boundingBox(),groups=await page.locator('.about-overview').boundingBox();expect(groups!.y).toBeGreaterThanOrEqual(intro!.y+intro!.height);}
- const clipped=await page.locator('.about-overview li,.benefits:visible p').evaluateAll(nodes=>nodes.filter(el=>el.scrollWidth>el.clientWidth+1).map(el=>el.textContent));expect(clipped).toEqual([]);
  await page.screenshot({path:`work/about-order-${size.width}-${info.project.name}.png`});
 });

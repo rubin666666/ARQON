@@ -87,5 +87,5 @@ export function Technology({en}:{en:boolean}){
      <DryerPanels en={en}/>
    </DialogContent>
  </Dialog>
- <div className="dryer-description-closing"><h3>{copy(description.closingTitle)}</h3><p>{copy(description.closing)}</p></div><div className="technology-next"><a className="button button-secondary" href="#products">{t('Переглянути моделі','View models')}<ArrowRight size={18}/></a></div></section>;
+ <div className="technology-next"><a className="button button-secondary" href="#products">{t('Переглянути моделі','View models')}<ArrowRight size={18}/></a></div></section>;
 }

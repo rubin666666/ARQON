@@ -10,11 +10,11 @@ import type {CalculatorTarget} from './faq-item';
 import { Calculator } from './engineering-calculator';
 import { CompactDisclosure } from './compact-disclosure';
 import { About } from './about';
-import { ProductBenefits } from './product-benefits';
+
 import {DryerFinder,WhyDry} from './buyer-guide';
 import type {DryerChoice} from './dryer-fit';
 import { Technology } from './technology';
-import dryerDescription from '@/config/dryer-description.json';
+
 import { ContentSections } from './content-sections';
 import { Analytics } from './analytics';
 import {
@@ -336,8 +336,6 @@ export default function Home({
         </div>
         <WhyDry en={en}/>
         <Technology en={en} />
-        <section className="technical-more" aria-label={t('Технічні дані','Technical information')}><details className="hero-technical"><summary>{t('Технічний опис сушарки','Technical dryer description')}</summary><p className="hero-description">{localText(dryerDescription.intro,en)}</p></details></section>
-        <ProductBenefits en={en} />
         <section id="products" className="section">
           <DryerFinder ids={savedIds} setIds={setSavedIds} en={en} details={setDetailModel} calculate={(id,preset)=>{setChoice(preset);calculateModel(id);}}/>
           {lastModel&&<button type="button" className="button button-secondary recent-model" aria-haspopup="dialog" onClick={()=>setDetailModel(lastModel.id)}>
@@ -353,7 +351,10 @@ export default function Home({
               <a className="text-link" href="#calculator" aria-haspopup="dialog" onClick={event=>{event.currentTarget.focus();setCalculatorOpen(true);}}>{t('Відкрити калькулятор','Open calculator')}<ArrowUpRight size={18}/></a>
             </div>
           </div>
-          <p className="model-comparison-context">{t('Вихід сухого зерна за годину. ','Dried grain output per hour. ')}{localText(site.models[0].specifications[0].label,en)}. <span>{t('Оберіть модель, щоб відкрити її в галереї.','Select a model to open it in the gallery.')}</span></p><div className="product-previews">{site.models.map(m=><button key={m.id} type="button" className="product-preview" aria-label={t('Відкрити галерею продуктів: ','Open product gallery: ')+m.name} aria-expanded={galleryOpen} aria-controls="model-gallery" onClick={event=>{event.currentTarget.focus();setGalleryModel(m.id);setGalleryOpen(true);}}><Image src={asset('/sahara-preview.webp')} width={240} height={240} alt={`${m.name} — ${t('технічна ілюстрація серії','technical series illustration')}`} loading="lazy"/><span className="preview-copy"><strong>{m.name}</strong><span className="preview-capacity"><b>{localText(m.specifications[0].value,en).split(' ')[0]}</b> {localText(m.specifications[0].value,en).split(' ').slice(1).join(' ')}<CapacityBar models={site.models} model={m} row={m.specifications[0].id}/></span></span><ArrowUpRight aria-hidden="true" size={18}/></button>)}</div>
+          <details className="home-extra model-list">
+            <summary>{t('Усі моделі та продуктивність на кукурудзі','All models and corn output')}</summary>
+            <p className="model-comparison-context">{t('Вихід сухого зерна за годину. ','Dried grain output per hour. ')}{localText(site.models[0].specifications[0].label,en)}. <span>{t('Оберіть модель, щоб відкрити її в галереї.','Select a model to open it in the gallery.')}</span></p><div className="product-previews">{site.models.map(m=><button key={m.id} type="button" className="product-preview" aria-label={t('Відкрити галерею продуктів: ','Open product gallery: ')+m.name} aria-expanded={galleryOpen} aria-controls="model-gallery" onClick={event=>{event.currentTarget.focus();setGalleryModel(m.id);setGalleryOpen(true);}}><Image src={asset('/sahara-preview.webp')} width={240} height={240} alt={`${m.name} — ${t('технічна ілюстрація серії','technical series illustration')}`} loading="lazy"/><span className="preview-copy"><strong>{m.name}</strong><span className="preview-capacity"><b>{localText(m.specifications[0].value,en).split(' ')[0]}</b> {localText(m.specifications[0].value,en).split(' ').slice(1).join(' ')}<CapacityBar models={site.models} model={m} row={m.specifications[0].id}/></span></span><ArrowUpRight aria-hidden="true" size={18}/></button>)}</div>
+          </details>
           <ModelChart en={en}/>
         </section>
 

@@ -32,6 +32,7 @@ for(const blocked of [false,true])test(`basic parameters copy stays current with
 
 test('model preparation guide opens beside specifications and preserves the selected model',async({page})=>{
   await page.goto('en/');
+  await page.locator('.model-list > summary').click();
   await page.getByRole('button',{name:'Open product gallery: S10',exact:true}).click();
   const card=page.locator('.gallery-card').filter({has:page.getByRole('heading',{name:'S10',exact:true})});
   await card.getByRole('button',{name:'Open specifications',exact:true}).click();

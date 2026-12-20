@@ -3,6 +3,7 @@ import {test,expect} from '@playwright/test';
 test('model previews reopen the chosen card and images support keyboard navigation',async({page})=>{
   await page.emulateMedia({reducedMotion:'reduce'});
   await page.goto('en/');
+  await page.locator('.model-list > summary').click();
   const preview=page.getByRole('button',{name:'Open product gallery: S10',exact:true});
   await preview.click();
   const card=page.locator('.gallery-card').filter({has:page.getByRole('heading',{name:'S10',exact:true})});

@@ -3,7 +3,8 @@ import {test,expect} from '@playwright/test';
 test('model capacity scale and scenario columns stay aligned at narrow widths',async({page})=>{
  await page.setViewportSize({width:320,height:700});
  await page.goto('en/');
- const bars=page.locator('.product-preview .capacity-bar > span');
+ await page.locator('.model-list > summary').click();
+  const bars=page.locator('.product-preview .capacity-bar > span');
  await expect(bars).toHaveCount(6);
  const ratios=await bars.evaluateAll(nodes=>nodes.map(node=>node.getBoundingClientRect().width/node.parentElement!.getBoundingClientRect().width));
  expect(ratios[0]).toBeCloseTo(6/30,2);

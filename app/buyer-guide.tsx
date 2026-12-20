@@ -14,6 +14,8 @@ export function WhyDry({en}:{en:boolean}){
       <h2>{t('Навіщо вам зерносушарка?','Why do you need a grain dryer?')}</h2>
       <p>{t('Після збору зерно може бути надто вологим для зберігання. Сушарка видаляє зайву вологу, щоб зменшити ризик псування врожаю.','Freshly harvested grain can be too wet to store. A dryer removes excess moisture to reduce the risk of spoilage.')}</p>
     </div>
+    <details className="home-extra drying-options">
+      <summary>{t('Як сушать зерно на елеваторі та у господарстві','Drying at a grain elevator or on your farm')}</summary>
     <ol className="grain-path">
       {([
         [Droplets,t('Завантаження','Loading'),t('Вологе зерно потрапляє в бункер.','Wet grain enters the hopper.')],
@@ -35,6 +37,7 @@ export function WhyDry({en}:{en:boolean}){
       </div>
     </div>
     <a className="finder-shortcut text-link" href="#products">{t('Підібрати сушарку за обсягом зерна','Find a dryer for your harvest size')} <ArrowRight size={18} aria-hidden="true"/></a>
+    </details>
   </section>;
 }
 

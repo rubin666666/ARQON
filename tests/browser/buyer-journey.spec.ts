@@ -192,9 +192,11 @@ test('a first-time visitor can see drying time without prices',async({page})=>{
 
 test('buyer can expand benefits, compare batches and advance numeric fields',async({page})=>{
   await page.goto('en/');
-  const benefit=page.locator('.product-benefit-grid details').first();
-  await benefit.locator('summary').press('Enter');
-  await expect(benefit.locator('p').first()).toBeVisible();
+  await page.locator('#technology .dryer-description-launch').press('Enter');
+  await page.getByRole('tab',{name:'Benefits',exact:true}).click();
+  await expect(page.getByRole('tabpanel').locator('.dryer-description-item p').first()).toBeVisible();
+  await expect(page.getByRole('tabpanel').locator('.dryer-note')).toBeVisible();
+  await page.keyboard.press('Escape');
   const chart=page.locator('.model-chart');
   await chart.locator('summary').click();
   const times=chart.locator('.batch-time');

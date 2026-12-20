@@ -6367,7 +6367,7 @@ html #faq > .faq-groups { margin-top:var(--intro-gap); gap:var(--content-gap); }
  }
  html #calculator .calculator-launch-card > div { display:contents; }
  html #calculator .calculator-launch-card :is(.eyebrow,h2,.calculator-payback-note,.calculator-entry-details,#calculator-launch) { grid-column:1; }
- html #about > .about-intro { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px 4%; width:100%; max-width:none; }
+ html #about > .about-intro { display:grid; grid-template-columns:minmax(0,1fr); gap:12px; width:100%; max-width:1000px; margin-inline:auto; }
  html #about > .about-intro :is(.eyebrow,h2) { grid-column:1 / -1; margin:0; }
  html #about > .about-intro > p:not(.eyebrow) { margin:0; width:100%; max-width:none; text-wrap:balance; }
  html #technology > .dryer-description-closing { max-width:100%; }
@@ -7962,4 +7962,26 @@ html .site-footer .footer-copyright,html main .visualization-note,html main .sec
  html .gallery-dialog .gallery-resume { font-size:14px; }
  html .model-drawer .model-dialog-scroll > .model-photo img { width:34%; }
  html .model-drawer .model-share { gap:8px; }
+}
+
+/* Secondary information stays available without extending the initial page. */
+.home-extra { margin:18px auto 0; min-width:0; text-align:center; }
+.home-extra > summary, #products .model-chart > summary {
+  display:flex; align-items:center; justify-content:center; gap:12px;
+  width:fit-content; max-width:100%; min-height:44px; margin:auto; padding:10px 14px;
+  cursor:pointer; font-weight:600; color:var(--foreground); text-wrap:balance;
+}
+.home-extra > summary::-webkit-details-marker, #products .model-chart > summary::-webkit-details-marker { display:none; }
+.home-extra > summary::after, #products .model-chart > summary::after {
+  content:""; width:8px; height:8px; flex:none; border:solid var(--primary);
+  border-width:0 2px 2px 0; transform:rotate(45deg) translate(-1px,-1px);
+}
+.home-extra[open] > summary::after, #products .model-chart[open] > summary::after { transform:rotate(225deg); }
+#products .model-chart { margin-top:4px; }
+#products .model-list { width:100%; }
+.dryer-dialog-panel .dryer-note { color:var(--muted); line-height:1.6; margin:16px 0; }
+.about-dialog .mobile-company-summary { display:block; margin-block:16px; }
+@media(min-width:1001px) {
+ .about-dialog .mobile-company-benefits { display:block; }
+ .about-dialog .mobile-company-benefits .benefits { margin:0 0 20px; padding:0; transform:none; }
 }
