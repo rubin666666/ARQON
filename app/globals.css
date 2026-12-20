@@ -7868,3 +7868,41 @@ html:not(.dark) .scenario-check li[data-current=true] { box-shadow:inset 3px 0 v
 .calculator-window .engineering-actions .button-secondary:hover { border-color:var(--primary); }
 
 .calculator-window .engineering-actions > :not(button) { grid-column:1/-1; }
+
+/* Purchase decision and seasonal cash flow */
+.time-only,.tonne-note summary { min-height:46px; padding-block:12px; font-weight:600; cursor:pointer; line-height:1.45; }
+.tonne-note summary::marker { color:var(--primary); }
+.purchase-note { flex-basis:100%; font-weight:600; }
+.fuel-tonne { display:block; color:var(--foreground); margin-top:4px; }
+.net-chart { margin:18px 0; background:var(--surface); border-radius:16px; padding:clamp(10px,2vw,20px); }
+.net-chart figcaption { font-size:18px; line-height:1.4; font-weight:600; }
+.cost-guide .net-chart p { text-align:start; margin:8px 0 16px; line-height:1.5; }
+.net-chart ol { list-style:none; padding:0; margin:0; display:grid; grid-template-columns:2ch minmax(0,1fr) fit-content(57%); gap:0 10px; }
+.net-chart li { display:grid; grid-template-columns:subgrid; grid-column:1/-1; align-items:center; font-size:15px; min-height:32px; line-height:1.5; }
+.net-chart li > span:last-child { text-align:end; overflow-wrap:anywhere; }
+.net-track { position:relative; height:100%; display:flex; align-items:center; }
+.net-track::before { content:''; position:absolute; left:50%; height:100%; border-left:1px solid var(--control-border); }
+.net-track > span { height:12px; position:absolute; left:50%; background:var(--primary); border-radius:0 4px 4px 0; }
+.net-chart li[data-loss=true] .net-track > span { left:auto; right:50%; background:var(--muted); border-radius:4px 0 0 4px; }
+.calculator-window .field .engineering-caption[id$="-hint"] { font-size:15px; line-height:1.5; text-wrap:pretty; }
+#calculator-result .notice,.calculator-window .season-shortfall { border-inline-start:3px solid var(--primary); padding:12px 14px; border-radius:10px; line-height:1.5; text-align:start; }
+@media(max-width:760px) {
+ .saved-compare thead th,.spec-comparison-scroll thead th { line-height:1.4; text-wrap:balance; }
+ .saved-compare tbody tr:nth-child(even) { background:var(--surface); }
+ .saved-compare td,.spec-comparison-scroll td,.scenario-table td { font-variant-numeric:tabular-nums; line-height:1.5; }
+ .saved-compare tbody th { text-align:start; padding-inline-start:8px; }
+ .net-chart ol { column-gap:6px; }
+ .net-chart li { min-height:36px; font-size:14px; }
+}
+
+@media(max-width:460px) and (max-height:700px) {
+ .model-comparison-dialog .model-dialog-header [data-slot=dialog-description] {
+   position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%);
+ }
+ .model-comparison-dialog .model-dialog-header { min-height:60px; padding-block:12px; }
+ .model-comparison-dialog .comparison-filter {
+   display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:6px;
+ }
+ .model-comparison-dialog .comparison-filter .comparison-change-models { grid-column:1/-1; }
+ .model-comparison-dialog .comparison-filter output { font-size:13px; line-height:1.35; }
+}

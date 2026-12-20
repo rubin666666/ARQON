@@ -44,7 +44,8 @@ test('mobile hero and window content load only the required resources',async({pa
   await page.goto('en/');
   await page.evaluate(()=>document.fonts.ready);
   await expect(page.locator('.hero-product-art img')).toHaveCount(1);
-  expect(requests.filter(url=>url.includes('/images/sahara-product-v2-800.webp'))).toHaveLength(1);
+  expect(requests.filter(url=>url.includes('/images/sahara-product-v2-640.webp'))).toHaveLength(1);
+  expect(requests.some(url=>url.includes('/images/sahara-product-v2-800.webp'))).toBe(false);
   expect(requests.some(url=>url.includes('/images/sahara-product-v2-1200'))).toBe(false);
   expect(requests.some(url=>url.endsWith('/sahara-hero.webp'))).toBe(false);
   expect(requests.filter(url=>/model-explorer-content|about-panels|dryer-panels/.test(url))).toEqual([]);

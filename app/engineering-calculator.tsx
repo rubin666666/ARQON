@@ -528,7 +528,7 @@ export function Calculator({ choice,clearChoice,en, model, onModelChange, open, 
   </details>}</>;
   const printSummary = open && mobileStep===2 && result.status!=='invalid' && typeof document!=='undefined';
   return <section id="calculator" className="section calculator-launcher">
-    <div className="calculator-launch-card"><div><p className="eyebrow">{t('Калькулятор ефективності','Efficiency calculator')}</p><h2>{t('Чи вигідно вам купувати власну зерносушарку?','Would buying a grain dryer pay off for your farm?')}</h2><p className="buyer-intro">{t('Порівняйте, скільки коштуватиме висушити ваш урожай на власній сушарці та на елеваторі.','Compare the cost of drying your harvest on your farm with the cost at a grain elevator.')}</p><ul className="calculator-value-list">{[t('Час сушіння','Drying time'),t('Витрати на сушіння','Drying costs'),t('Економія або перевитрати','Savings or extra costs'),t('Строк окупності','Payback period')].map(label=><li key={label}><Check size={18} aria-hidden="true"/>{label}</li>)}</ul><details className="calculator-entry-details"><summary>{t('Що потрібно для розрахунку','What you need to calculate')}</summary><p className="calculator-payback-note">{t('Для оцінки часу ціни не потрібні. Для окупності додайте вартість сушарки та свої тарифи.','Time estimates need no prices. For payback, enter the dryer price and your rates.')}</p><p className="calculator-entry-guide">{t('Для швидкої оцінки оберіть модель, культуру й введіть обсяг урожаю. У детальному розрахунку можна змінити графік роботи, врахувати доставку та зберегти результат у PDF.','For a quick estimate, choose a model, crop and harvest volume. The detailed calculation lets you adjust the schedule, include delivery and save a PDF.')}</p></details></div><button type="button" id="calculator-launch" className="button" onClick={event=>{event.currentTarget.focus();onOpenChange(true);}} aria-haspopup="dialog"><CalculatorIcon size={20}/>{hasSavedScenario?t('Продовжити мій розрахунок','Continue my calculation'):t('Детальний розрахунок','Detailed calculation')}<ArrowUpRight size={18}/></button>
+    <div className="calculator-launch-card"><div><p className="eyebrow">{t('Калькулятор ефективності','Efficiency calculator')}</p><h2>{t('Чи вигідно вам купувати власну зерносушарку?','Would buying a grain dryer pay off for your farm?')}</h2><p className="buyer-intro">{t('Введіть обсяг зерна або відкрийте приклад. Для порівняння з елеватором додайте ціни.','Enter your harvest size or try an example. Add prices to compare with a grain elevator.')}</p><ul className="calculator-value-list">{[t('Час сушіння','Drying time'),t('Витрати на сушіння','Drying costs'),t('Економія або перевитрати','Savings or extra costs'),t('Строк окупності','Payback period')].map(label=><li key={label}><Check size={18} aria-hidden="true"/>{label}</li>)}</ul><details className="calculator-entry-details"><summary>{t('Що потрібно для розрахунку','What you need to calculate')}</summary><p className="calculator-payback-note">{t('Для оцінки часу ціни не потрібні. Для окупності додайте вартість сушарки та свої тарифи.','Time estimates need no prices. For payback, enter the dryer price and your rates.')}</p><p className="calculator-entry-guide">{t('Для швидкої оцінки оберіть модель, культуру й введіть обсяг урожаю. У детальному розрахунку можна змінити графік роботи, врахувати доставку та зберегти результат у PDF.','For a quick estimate, choose a model, crop and harvest volume. The detailed calculation lets you adjust the schedule, include delivery and save a PDF.')}</p></details></div><button type="button" id="calculator-launch" className="button" onClick={event=>{event.currentTarget.focus();onOpenChange(true);}} aria-haspopup="dialog"><CalculatorIcon size={20}/>{hasSavedScenario?t('Продовжити мій розрахунок','Continue my calculation'):t('Детальний розрахунок','Detailed calculation')}<ArrowUpRight size={18}/></button>
       {(['quick','example'] as const).map(id=><button key={id} type="button" className="button button-secondary estimate-toggle"
         id={'toggle-'+id} aria-expanded={panel===id} aria-controls={'panel-'+id} onClick={()=>setPanel(panel===id?null:id)}>
         {id==='quick'?t('Швидкий розрахунок','Quick estimate'):t('Спробувати на прикладі','Try an example')}
@@ -616,6 +616,8 @@ export function Calculator({ choice,clearChoice,en, model, onModelChange, open, 
           {t('Час сушіння вашого зерна','Drying time for your grain')} · <b>{format(result.own.hours)} {t('год','h')}</b>
           {result.own.days!=null&&<> ({format(result.own.days)} {t('діб за цим графіком','days on this schedule')})</>}
         </output>}
+        {mobileStep===0&&result.status!=='invalid'&&result.own?.hours!=null&&priceKeys.every(key=>!draft[key])&&
+          <button type="button" className="text-link time-only" onClick={viewResults}>{t('Показати результат без цін','See results without prices')} →</button>}
         {reference && <div className="engineering-reference"><p>{data.crops.find(c=>c.id===draft.cropId)?.[en?'en':'uk']}: <b className="moisture-readout"><span>{draft.initialMoisture}%</span> → <span>{draft.finalMoisture}%</span></b></p><p className="engineering-caption">{t('Початкова → кінцева вологість. Режим змінюється автоматично разом із культурою.','Incoming → final moisture. The regime changes automatically with the crop.')}</p><details className="calculator-help"><summary>{t('Що означають вологість і т/год?','What do moisture and t/h mean?')}</summary><p>{t('Вхідна вологість — частка води в зерні до сушіння; кінцева — після сушіння. т/год висушеного зерна — маса продукту після сушіння за одну годину, а не маса вологого зерна на вході.','Incoming moisture is the water content before drying; final moisture is the water content after drying. t/h dried grain is the mass produced after drying per hour, not the incoming wet grain mass.')}</p></details>{result.capacity!==null&&<p>{t('Продуктивність за даними виробника','Manufacturer capacity')}: <b>{result.capacity} {t('т/год висушеного зерна','t/h dried grain')}</b></p>}{result.missing.includes('CAPACITY_CURVE')&&<p>{t('Продуктивність для оновленої вологості ще уточнюється. Баланс зерна розраховано; час, повна собівартість та окупність з’являться після підтвердження даних виробником.','Capacity for the updated moisture is pending confirmation. Grain balance is calculated; duration, full cost and payback will be available once manufacturer data is confirmed.')}</p>}</div>}</fieldset>
         <div data-step="1" hidden={mobileStep!==1}>
 
@@ -861,6 +863,12 @@ function SeasonDifference({en,result}:{en:boolean;result:EngineeringResult}){
           ? t('менше порівняно з елеватором','less than the elevator cost')
           : t('більше порівняно з елеватором','more than the elevator cost')}
       </span>}
+    <span className="purchase-note">
+      {result.savings<=0?t('За цих умов сушіння власного зерна не поверне вартість сушарки.','At these rates, drying your own grain will not recover the purchase price.'):
+        result.paybackSeasons==null?t('Додайте ціну сушарки, щоб оцінити окупність.','Add the purchase price to estimate payback.'):
+        result.paybackSeasons<=1?t('Економія покриє ціну сушарки за перший сезон.','Savings cover the purchase price in the first season.'):
+        t('За незмінних умов купівля окупиться за ','At these rates, the dryer pays for itself in ')+formatPayback(result.paybackSeasons,en)+t(' сез.',' seasons.')}
+    </span>
   </p>;
 }
 
@@ -885,6 +893,7 @@ function CostGuide({en,result,input}:{en:boolean;result:EngineeringResult;input:
               {input.volume>0&&<span className="cost-per-tonne">{format(amount/input.volume)} {t('грн за тонну вологого зерна','UAH per tonne of wet grain')}</span>}
             </div>)}
           </figure>
+    <details className="tonne-note"><summary>{t('Як рахуємо витрати на тонну','How we calculate cost per tonne')}</summary>
     <p className="tonne-explanation">
       {t('Вартість сушіння тонни — це витрати за сезон, поділені на масу зерна до сушіння','Cost per tonne is the seasonal cost divided by the weight before drying')} ({format(input.volume,6)} {t('т','t')}).
       {' '}{difference===0?t('Ціна однакова.','Both options cost the same.'):
@@ -892,6 +901,7 @@ function CostGuide({en,result,input}:{en:boolean;result:EngineeringResult;input:
         (Math.abs(difference)<0.01?'< '+format(0.01):format(Math.abs(difference)))+' '+unit+
         (difference>0?t(' дешевше.',' less.'):t(' дорожче.',' more.'))}
     </p>
+    </details>
     {result.investment!=null&&<div className="payback-meter">
       {result.paybackSeasons!=null&&result.savings>0?<>
         <b>{t('Окупність','Payback')} · {formatPayback(result.paybackSeasons,en)} {t('сезонів','seasons')}</b>
@@ -980,7 +990,8 @@ function SeasonPlan({en,input,result}:{en:boolean;input:EngineeringInput;result:
             <label>{f[en?'en':'uk']} · {t('грн','UAH')}/{unit}
               <input readOnly={current} inputMode="decimal" maxLength={16} value={current?price??'':raw} aria-invalid={!!raw&&!(price&&price>0)} onChange={e=>setRates({...rates,[f.id]:e.target.value})}/>
             </label>
-            <span aria-live="polite">{cost!=null?money(cost):raw?t('Перевірте ціну','Check the price'):t('Введіть ціну','Enter a price')}</span>
+            <span aria-live="polite">{cost!=null?<>{money(cost)} {t('за сезон','per season')}
+              <b className="fuel-tonne">{cost>0&&cost/input.volume<0.01?'< '+money(0.01):money(cost/input.volume)} {t('за тонну','per tonne')}</b></>:raw?t('Перевірте ціну','Check the price'):t('Введіть ціну','Enter a price')}</span>
           </li>;
         })}</ul>
       </>}
@@ -1014,9 +1025,20 @@ function FuelCheck({en,input,result,price}:{en:boolean;input:EngineeringInput;re
 function SeasonCosts({en,price,own,elevator}:{en:boolean;price:number;own:number;elevator:number}){
   const t=(uk:string,english:string)=>en?english:uk;
   const money=(amount:number)=>amount.toLocaleString(en?'en-GB':'uk-UA',{maximumFractionDigits:2})+' '+t('грн','UAH');
+  const balance=Array.from({length:10},(_,i)=>Math.round(((i+1)*elevator-(price+(i+1)*own))*100)/100);
+  const peak=Math.max(1,...balance.map(Math.abs));
   return <details className="season-costs">
     <summary>{t('Витрати за 3, 5 і 10 сезонів','Costs over 3, 5 and 10 seasons')}</summary>
     <p>{t('Ціна сушарки','Dryer price')} · <b>{money(price)}</b>. {t('Врахована один раз. Обсяг, тарифи й умови кожного сезону незмінні. Рахуємо лише власне зерно, без дисконтування.','Counted once. Volume, rates and conditions stay the same each season. Own grain only, with no discounting.')}</p>
+    <figure className="net-chart">
+      <figcaption>{t('Накопичена економія з урахуванням купівлі, грн','Cumulative savings after purchase, UAH')}</figcaption>
+      <p>{t('Ліворуч від нуля — скільки ще не повернули. Праворуч — економія після окупності.','Left of zero shows the amount still to recover. Right shows savings after payback.')}</p>
+      <ol>{balance.map((value,index)=><li key={index} data-loss={value<0}>
+        <span><span className="sr-only">{t('Сезон','Season')} </span>{index+1}</span>
+        <span aria-hidden="true" className="net-track"><span style={{width:Math.abs(value)/peak*50+'%'}}/></span>
+        <span>{value>0?'+':''}{value.toLocaleString(en?'en-GB':'uk-UA',{maximumFractionDigits:2})}</span>
+      </li>)}</ol>
+    </figure>
     {[3,5,10].map(n=>{
       const farm=price+n*own,external=n*elevator;
       const difference=Math.round((external-farm)*100)/100;

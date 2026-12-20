@@ -62,6 +62,10 @@ test('quick estimate matches the full calculation and does not overwrite it',asy
   const multi=quick.locator('.season-costs');
   await multi.locator('summary').click();
   await expect(multi.locator('section')).toHaveCount(3);
+  const chart=multi.locator('.net-chart li');
+  await expect(chart).toHaveCount(10);
+  await expect(chart.nth(2)).toHaveAttribute('data-loss','true');
+  await expect(chart.nth(3)).toHaveAttribute('data-loss','false');
   await expect(multi.locator('section').first()).toContainText('4,500,000 UAH');
   await expect(multi.locator('section').last()).toContainText('15,000,000 UAH');
   await multi.locator('summary').click();
@@ -74,7 +78,7 @@ test('quick estimate matches the full calculation and does not overwrite it',asy
   await expect(plan.locator('output')).not.toHaveText(minimum);
   await plan.locator('input').nth(1).fill('15');
   await expect(plan.locator('li').nth(1)).toContainText('UAH');
-  await expect(plan.locator('li span').nth(1)).toContainText('UAH');
+  await expect(plan.locator('li .fuel-tonne').nth(1)).toContainText('per tonne');
   await expect(quick.locator('output strong')).toHaveText(savings);
   await plan.locator('summary').click();
   await quick.locator('.fuel-check summary').click();
@@ -176,4 +180,12 @@ test('working days transfer to the calculator and model details can be revisited
   await finder.locator('.finder-actions button').first().click();
   await expect(page.locator('#eng-dailyHours')).toHaveValue('12');
   await expect(page.locator('#eng-availableHours')).toHaveValue('120');
+});
+
+test('a first-time visitor can see drying time without prices',async({page})=>{
+  await page.goto('en/');
+  await page.locator('.hero-calculator').click();
+  await page.locator('.time-only').click();
+  await expect(page.locator('#calculator-result .buyer-verdict')).toBeVisible();
+  await expect(page.locator('#calculator-result .purchase-note')).toHaveCount(0);
 });

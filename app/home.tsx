@@ -220,8 +220,8 @@ export default function Home({
       <a className="skip" href="#main">{t('До вмісту', 'Skip to content')}</a>
       <header>
         <a href="#main" className="brand">
-          <Image width={600} height={247} src={asset('/arqon-logo-600.webp')} alt="ARQON Engineering & Innovation" />
-          <Image className="brand-light-letters" src={asset('/arqon-logo-600.webp')} width={600} height={247} alt="" aria-hidden="true" />
+          <StaticImage width={600} height={247} src={asset('/arqon-logo-600.webp')} srcSet={asset('/arqon-logo-360.webp')+' 360w, '+asset('/arqon-logo-600.webp')+' 600w'} sizes="160px" alt="ARQON Engineering & Innovation" />
+          <StaticImage className="brand-light-letters" src={asset('/arqon-logo-600.webp')} srcSet={asset('/arqon-logo-360.webp')+' 360w, '+asset('/arqon-logo-600.webp')+' 600w'} sizes="160px" width={600} height={247} alt="" aria-hidden="true" />
         </a>
         <nav className="desktop-nav">
           {nav.filter(([id]) => ['about', 'products', 'technology', 'calculator', 'contacts', 'faq'].includes(id)).map(([id, label]) => <a key={id} href={'#' + id} aria-current={activeSection === id ? 'location' : undefined}>{id==='faq'?'FAQ':label}</a>)}
@@ -309,6 +309,7 @@ export default function Home({
             <p className="hero-summary">{t('Підберіть модель за обсягом урожаю й порівняйте, де дешевше сушити зерно — у себе чи на елеваторі.','Find a model for your harvest and compare the cost of drying grain on your farm with the cost at a grain elevator.')}</p>
             <figure className="hero-mobile-art hero-product-art">
               <picture>
+                <source media="(max-width: 640px)" srcSet={asset('/images/sahara-product-v2-640.webp')} />
                 <source media="(max-width: 1000px), (max-resolution: 1dppx)" srcSet={asset('/images/sahara-product-v2-800.webp')} />
                 <StaticImage width={800} height={408} src={asset('/images/sahara-product-v2-1200.webp')}
                   alt={t('Зерносушарка SAHARA','SAHARA grain dryer')} fetchPriority="high"/>
@@ -390,8 +391,8 @@ export default function Home({
         <div className="footer-main">
           <section className="footer-identity" aria-label="ARQON">
             <a className="brand footer-logo" href="#main">
-              <Image loading="lazy" src={asset('/arqon-logo-600.webp')} width={600} height={247} alt="ARQON Engineering & Innovation" />
-              <Image loading="lazy" className="brand-light-letters" src={asset('/arqon-logo-600.webp')} width={600} height={247} alt="" aria-hidden="true" />
+              <StaticImage loading="lazy" src={asset('/arqon-logo-600.webp')} srcSet={asset('/arqon-logo-360.webp')+' 360w, '+asset('/arqon-logo-600.webp')+' 600w'} sizes="160px" width={600} height={247} alt="ARQON Engineering & Innovation" />
+              <StaticImage loading="lazy" className="brand-light-letters" src={asset('/arqon-logo-600.webp')} srcSet={asset('/arqon-logo-360.webp')+' 360w, '+asset('/arqon-logo-600.webp')+' 600w'} sizes="160px" width={600} height={247} alt="" aria-hidden="true" />
             </a>
           </section>
           <nav className="footer-nav" aria-labelledby="footer-nav-title">
