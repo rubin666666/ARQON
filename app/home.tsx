@@ -364,7 +364,7 @@ export default function Home({
           url.searchParams.set('model',id);
           history.replaceState(history.state,'',url);
         }} onClose={()=>setDetailModel(null)} onCalculate={calculateModel} />
-        <Calculator choice={choice} clearChoice={()=>setChoice(null)} en={en} faqTarget={faqTarget} clearTarget={()=>setFaqTarget(null)} onBrowseModels={()=>{setGalleryFromCalculator(true);setCalculatorOpen(false);setGalleryModel(null);setGalleryOpen(true);}} model={selectedModel} onModelChange={setSelectedModel} open={calculatorOpen} onOpenChange={setCalculatorOpen} />
+        <Calculator choice={choice} clearChoice={()=>setChoice(null)} en={en} faqTarget={faqTarget} clearTarget={()=>setFaqTarget(null)} onBrowseModels={()=>{setGalleryFromCalculator(true);setCalculatorOpen(false);setGalleryModel(selectedModel);setGalleryOpen(true);}} model={selectedModel} onModelChange={setSelectedModel} open={calculatorOpen} onOpenChange={setCalculatorOpen} />
         <About en={en} />
         {site.equipmentPublished && <section id="equipment" className="section">
           <p className="eyebrow">{t('Додаткове обладнання', 'Optional equipment')}</p>

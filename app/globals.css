@@ -6143,8 +6143,8 @@ html .calculator-window .calculator-input-wrap input { min-height:calc(1.5em + 2
 .hero .hero-technical > .hero-description { margin:8px 0 0; max-width:none; font-size:16px; line-height:1.6; }
 html .hero .hero-product-art { padding:0; min-height:0; opacity:1; transform:none; background:transparent; mix-blend-mode:multiply; }
 html.dark .hero .hero-product-art { mix-blend-mode:screen; }
-html .hero .hero-product-art img { position:static; display:block; transform:none; width:100%; height:clamp(350px,33vw,560px); object-fit:contain; filter:none; mix-blend-mode:normal; }
-html.dark .hero .hero-product-art img { filter:invert(1); }
+html .hero .hero-product-art img { position:static; display:block; transform:none; width:100%; object-fit:contain; mix-blend-mode:normal; }
+
 .product-benefit-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:24px; }
 .product-benefit-grid article {
  display:grid; grid-template-columns:44px minmax(0,1fr); gap:14px; align-content:start;
@@ -6359,7 +6359,6 @@ html #faq > .faq-groups { margin-top:var(--intro-gap); gap:var(--content-gap); }
 }
 
 @media(max-width:1000px) {
- html .hero .hero-product-art img { height:clamp(168px,55vw,310px); }
 }
 @media(min-width:1001px) {
  html #calculator .calculator-launch-card {
@@ -6646,7 +6645,6 @@ html #faq .faq-share { padding-bottom:10px; gap:6px 14px; }
  .menu-dialog .menu-links > div:has(.menu-model-picker) { grid-column:2; grid-row:1/span 3; }
  html .first-screen .hero { padding-block:20px; }
  html .hero .hero-mobile-art.hero-product-art { margin:0; grid-area:1 / 2 / 4 / 3; align-self:center; }
- html .hero .hero-product-art img { height:clamp(145px,47dvh,230px); }
  html .hero .hero-copy h1 { font-size:clamp(32px,5.5vw,44px); }
  html .hero .hero-copy .hero-summary { margin-block:10px; font-size:17px; }
  html .model-photo-viewer[data-slot="dialog-content"] {
@@ -6827,7 +6825,6 @@ html #products .product-preview:is(:hover,:focus-visible) { border-color:var(--p
  html .first-screen > .hero { padding-top:20px; }
  html .hero .hero-copy .hero-summary { margin:12px auto 4px; max-width:34ch; }
  html .hero .hero-mobile-art.hero-product-art { margin-block:8px 16px; }
- html .hero .hero-product-art img { height:clamp(160px,min(61vw,28svh),300px); }
 }
 
 #calculator-result .seasonal-difference {
@@ -6881,7 +6878,6 @@ html .model-photo-viewer[data-slot="dialog-content"][data-expanded="true"] {
  html .hero .hero-copy > .hero-technical { align-self:start; }
  html .hero .hero-copy h1 { font-size:clamp(58px,4.25vw,82px); }
  html .hero .hero-copy > .hero-summary { margin-block:24px 32px; max-width:48ch; }
- html .hero .hero-product-art img { height:clamp(460px,34vw,644px); }
 }
 @media screen and (min-width:1001px) {
  #technology .flow-caption .flow-legend { display:flex; flex-wrap:wrap; gap:10px 24px; }
@@ -7063,7 +7059,6 @@ html :is(main,.arqon-dialog,.calculator-window) :is(.button,.text-link,.descript
  html .hero .hero-copy > .hero-links > .button { display:inline-flex; width:auto; height:auto; padding:11px 14px; font-size:14px; }
  html .hero .hero-copy h1 { font-size:clamp(48px,6.6vw,64px); }
  html .hero .hero-mobile-art.hero-product-art { margin-block:16px; }
- html .hero .hero-product-art img { height:clamp(260px,32svh,390px); }
  html #about .about-intro > p:not(.eyebrow),html #technology :is(.dryer-description-closing,.technology-next) > p {
    text-align:center; text-wrap:balance;
  }
@@ -7941,3 +7936,31 @@ html:not(.dark) [data-slot=dialog-content] .modal-close:hover { border-color:var
 .model-chart progress::-webkit-progress-value { background:var(--primary); border-radius:8px; }
 .model-chart progress::-moz-progress-bar { background:var(--primary); border-radius:8px; }
 @media(forced-colors:active){ .model-chart .insight-row progress { appearance:auto; } }
+
+/* Keep the selected model visible when returning from the calculator. */
+.gallery-dialog .gallery-card[data-current=true] h3 { color:var(--primary); }
+.gallery-dialog .gallery-resume { display:inline-flex; align-items:center; gap:6px; color:var(--primary); font-weight:600; }
+.gallery-dialog .gallery-resume:hover { text-decoration:underline; text-underline-offset:4px; }
+@media(min-width:1024px) {
+ html .gallery-dialog .gallery-card .model-photo img { height:clamp(220px,17vw,246px); }
+}
+html .model-drawer .model-share :is(button,a),html .model-drawer .dialog-back { font-size:14px; line-height:1.4; min-height:44px; }
+html .model-drawer .model-detail-actions { padding-block:12px; }
+html .model-drawer .detail-model-switch { font-size:16px; min-height:46px; }
+html .model-drawer .model-dialog-scroll,html .gallery-dialog .model-dialog-scroll { overscroll-behavior:contain; overflow-y:auto; }
+html .site-footer .footer-copyright,html main .visualization-note,html main .section-heading .eyebrow { font-size:13px; line-height:1.5; }
+.dryer-finder .regime-note,.capacity-picker .regime-note {
+ max-width:78ch; margin:12px auto; font-size:15px; line-height:1.5; padding:12px 16px;
+ color:var(--foreground); text-align:start; border-radius:12px; border-inline-start:3px solid var(--primary);
+ background:color-mix(in srgb,var(--primary) 7%,var(--surface));
+}
+@media(min-width:1600px) {
+ html .hero .hero-mobile-art.hero-product-art img { scale:1.34; }
+ html .hero .hero-copy .hero-summary { max-width:46ch; text-wrap:balance; }
+}
+@media(max-width:700px){
+ html .gallery-dialog .gallery-card .model-photo img { height:104px; }
+ html .gallery-dialog .gallery-resume { font-size:14px; }
+ html .model-drawer .model-dialog-scroll > .model-photo img { width:34%; }
+ html .model-drawer .model-share { gap:8px; }
+}

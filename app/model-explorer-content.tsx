@@ -5,6 +5,7 @@ import {Bookmark} from 'lucide-react';
 import {groupSpecifications} from '@/lib/model-specification-groups';
 import {ModelPrint} from './model-print';
 import { ModelSpecifications } from './model-specifications';
+import {RegimeNote} from './regime-note';
 import {dryerFit} from './dryer-fit';
 import {CapacityBar, ModelPairComparison, specificationsDiffer} from './model-pair-comparison';
 import { ModelPhoto } from './model-photo';
@@ -24,7 +25,7 @@ export function ModelExplorer({en,savedIds,setSavedIds,onCalculate,open: control
   const scrollPosition=useRef(0);
   const rememberPosition=()=>{if(scrollBody.current)scrollPosition.current=scrollBody.current.scrollTop;};
   const restorePosition=()=>{requestAnimationFrame(()=>{if(scrollBody.current)scrollBody.current.scrollTop=scrollPosition.current;});};
-  const selectedCard=useRef<HTMLElement|null>(null);
+  const switchedModel=useRef<string|null>(null);
   // The gallery mounts on first open. Restore before the first interactive frame.
 
   const [sessionOnly,setSessionOnly]=useState(false);
@@ -68,10 +69,12 @@ export function ModelExplorer({en,savedIds,setSavedIds,onCalculate,open: control
   const setOpen=(value:boolean)=>{if(!value){rememberPosition();setConfirmClear(false);}setLocalOpen(value);onOpenChange?.(value);};
   const t=(uk:string,english:string)=>en?english:uk;
   return <>
-    <Dialog open={open} onOpenChange={value=>{if(!value&&onResume){rememberPosition();onResume();}else setOpen(value);}} onOpenChangeComplete={value=>{if(value && scrollBody.current?.scrollTop===0){if(initialModelId){selectedCard.current?.scrollIntoView({block:'start',behavior:'instant'});}else scrollBody.current.scrollTop=scrollPosition.current;}}}><DialogContent id="model-gallery" data-covered={detailId!==null} className="arqon-dialog gallery-dialog" showCloseButton={false}>
+    <Dialog open={open} onOpenChange={value=>{if(!value&&onResume){rememberPosition();onResume();}else setOpen(value);}} onOpenChangeComplete={value=>{if(!value||!scrollBody.current)return;
+        if(initialModelId)jumpToModel(initialModelId);
+        else scrollBody.current.scrollTop=scrollPosition.current;}}><DialogContent id="model-gallery" data-covered={detailId!==null} className="arqon-dialog gallery-dialog" showCloseButton={false}>
       <div className="model-dialog-header"><DialogClose className="modal-close" aria-label={t('Закрити галерею','Close gallery')}>×</DialogClose>
       <DialogTitle>{t('Моделі SAHARA','SAHARA models')}</DialogTitle>
-      <DialogDescription>{t('Оберіть модель, перегляньте доступні характеристики та відкрийте розрахунок.','Choose a model, review available specifications, and open the calculator.')}</DialogDescription>{onResume&&<button type="button" className="text-link gallery-resume" onClick={()=>{rememberPosition();onResume();}}>{t("Повернутися до розрахунку","Return to calculation")}</button>}
+      <DialogDescription>{onResume&&initialModelId?t('У розрахунку вибрано ','Current selection: ')+site.models.find(m=>m.id===initialModelId)?.name:t('Оберіть модель, перегляньте доступні характеристики та відкрийте розрахунок.','Choose a model, review available specifications, and open the calculator.')}</DialogDescription>{onResume&&<button type="button" className="text-link gallery-resume" onClick={()=>{rememberPosition();onResume();}}>{t("Повернутися до розрахунку","Return to calculation")}</button>}
       </div><div className="model-dialog-scroll" ref={scrollBody} onClickCapture={rememberPosition}>
       {savedIds.length>0&&<div className="saved-models">
         <strong>{t('Обране','Favourites')}</strong>
@@ -93,6 +96,7 @@ export function ModelExplorer({en,savedIds,setSavedIds,onCalculate,open: control
         </div>
         <span id="harvest-hours-help">{t('Щоб отримати рекомендацію, вкажіть доступний час. Наприклад, 10 днів по 12 годин — це 120 годин.','Enter the time available for a recommendation. For example, 10 days at 12 hours a day gives you 120 hours.')}</span>
         <p aria-live="polite">{localText(crop.label,en)}. {invalid?t('Введіть додатне число до 9 цифр перед комою.','Enter a positive number with up to 9 digits before the decimal point.'):dried>0?t('Орієнтовний час без простоїв за умовами цієї таблиці.','Estimated running time without downtime under the conditions shown.'):t('Введіть обсяг, щоб побачити час сушіння.','Enter a volume to see drying time.')}  {t('Оберіть модель, щоб перейти до її картки.','Choose a model to jump to its card.')}</p>
+        <RegimeNote en={en} index={crops.indexOf(crop)}/>
         {dried>0&&!invalid&&<output className="harvest-overview">
           <span>{t('Після сушіння','After drying')} ≈ {dried<0.05?t('< 0,1','< 0.1'):dried.toLocaleString(en?'en-GB':'uk-UA',{maximumFractionDigits:1})} {t('т','t')}</span>
           {budget>0&&<strong>{fits.length
@@ -127,18 +131,23 @@ export function ModelExplorer({en,savedIds,setSavedIds,onCalculate,open: control
       </details>
       <details className="calculator-help model-choice-help"><summary>{t('Чим відрізняються моделі?','How do the models differ?')}</summary><p>{t('Почніть із продуктивності: скільки висушеного зерна модель видає за годину. Порівнюйте той самий рядок культури, вологості та температури на різних картках. Більша продуктивність не визначає окупність сама по собі — для цього відкрийте розрахунок зі своїм обсягом і цінами.','Start with capacity: how much dried grain the model produces per hour. Compare the same crop, moisture and temperature row across cards. Higher capacity alone does not determine payback — use your volume and prices in the calculator.')}</p></details>
       <div className="gallery-grid">
-        {site.models.map(m=><article id={"gallery-"+m.id} className="gallery-card" data-selected={compareIds.includes(m.id)} key={m.id} ref={m.id===initialModelId?selectedCard:undefined}>
+        {site.models.map(m=><article id={"gallery-"+m.id} className="gallery-card" data-selected={compareIds.includes(m.id)} key={m.id} data-current={onResume&&m.id===initialModelId?true:undefined}>
           <ModelPhoto name={m.name} src={m.image} en={en} onReturn={restorePosition} />
           <div className="gallery-card-copy"><h3 tabIndex={-1}>{m.name}</h3><label className="model-card-compare"><input type="checkbox" aria-label={t("До порівняння ","Compare ")+m.name} checked={compareIds.includes(m.id)} disabled={compareIds.length===3&&!compareIds.includes(m.id)} onChange={event=>setCompareIds(ids=>event.target.checked?[...ids,m.id]:ids.filter(id=>id!==m.id))}/>{t("До порівняння","Compare")}</label><dl className="gallery-capacity">{m.specifications.slice(0,3).map(spec=>{const label=localText(spec.label,en), display=localText(spec.value,en), split=label.indexOf(':'), match=display.match(/^(\d+(?:[.,]\d+)?)\s+(.+)$/);return <div key={spec.id}><dt>{split<0?label:<><span className="spec-crop">{label.slice(0,split)}</span><span className="spec-conditions">{label.slice(split+1).trim()}</span></>}</dt><dd>{match?<><span className="spec-amount">{match[1]}</span> <span className="spec-unit">{match[2]}</span></>:display}</dd></div>;})}</dl><div className="model-card-actions">
             <button type="button" className="save-model" aria-label={t('Обране','Favourite')+' '+m.name} aria-pressed={savedIds.includes(m.id)} onClick={()=>toggleSaved(m.id)}>
               <Bookmark size={17} aria-hidden="true" fill={savedIds.includes(m.id)?'currentColor':'none'}/>
               {savedIds.includes(m.id)?t('В обраному','Saved'):t('В обране','Save model')}
             </button>
-            <button type="button" className="button button-secondary model-specifications-button" aria-haspopup="dialog" aria-expanded={detailId===m.id} onClick={event=>{event.currentTarget.focus();setDetailId(m.id);}}>{t("Відкрити характеристики","Open specifications")}</button><button type="button" className="button" onClick={()=>{setOpen(false);onCalculate(m.id);}}>{t('Розрахувати','Calculate')} {m.name}</button></div></div>
+            <button type="button" className="button button-secondary model-specifications-button" aria-haspopup="dialog" aria-expanded={detailId===m.id} onClick={event=>{event.currentTarget.focus();switchedModel.current=null;setDetailId(m.id);}}>{t("Відкрити характеристики","Open specifications")}</button><button type="button" className="button" onClick={()=>{setOpen(false);onCalculate(m.id);}}>{t('Розрахувати','Calculate')} {m.name}</button></div></div>
         </article>)}
       </div>
       </div><div className="gallery-comparison-bar" data-empty={compareIds.length===0}><div><strong>{t('Обрані моделі','Selected models')} ({compareIds.length}/3)</strong><div className="comparison-chips">{compared.length?compared.map(m=><span className="comparison-chip" key={m.id}><button type="button" aria-label={t("Перейти до ","Go to ")+m.name} onClick={()=>jumpToModel(m.id)}>{m.name}</button><button type="button" aria-label={t('Прибрати ','Remove ')+m.name} onClick={()=>setCompareIds(ids=>ids.filter(id=>id!==m.id))}>×</button></span>):<span>{t('Позначте 2–3 моделі для порівняння','Select 2–3 models to compare')}</span>}</div><output className="model-selection-hint">{compareIds.length===1?t("Оберіть ще одну модель","Select one more model"):compareIds.length===3?t("Максимум 3 моделі. Зніміть вибір, щоб обрати іншу.","Maximum 3 models. Deselect one to choose another."):compareIds.length===2?t("Можна порівняти або додати третю","Compare now or add a third model"):null}</output></div><button type="button" className="button" disabled={compareIds.length<2} onClick={()=>{rememberPosition();setComparisonOpen(true);}}>{t('Порівняти характеристики','Compare specifications')}</button></div><SpecificationDialog en={en} compared={compared} comparisonOpen={comparisonOpen} setComparisonOpen={setComparisonOpen} restorePosition={restorePosition} onCalculate={id=>{setOpen(false);onCalculate(id);}}/>
-    <ModelDetails en={en} onReturn={restorePosition} onSwitch={setDetailId} id={detailId} onClose={()=>setDetailId(null)} onCalculate={id=>{setDetailId(null);setOpen(false);onCalculate(id);}}/></DialogContent></Dialog></>;
+    <ModelDetails en={en} onReturn={()=>{
+      const switched=switchedModel.current;
+      switchedModel.current=null;
+      if(switched&&scrollBody.current)jumpToModel(switched);
+      else restorePosition();
+    }} onSwitch={id=>{switchedModel.current=id;setDetailId(id);}} id={detailId} onClose={()=>setDetailId(null)} onCalculate={id=>{setDetailId(null);setOpen(false);onCalculate(id);}}/></DialogContent></Dialog></>;
 }
 export function ModelDetails({en,id,onClose,onCalculate,onReturn,onSwitch}:{onSwitch:(id:string)=>void;en:boolean;id:string|null;onClose:()=>void;onCalculate:(id:string)=>void;onReturn?:()=>void}) {
   useEffect(()=>{

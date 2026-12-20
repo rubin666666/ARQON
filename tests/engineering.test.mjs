@@ -156,3 +156,31 @@ await test('all models preserve grain balance at the supported volume boundaries
     for(const volume of [0,1e9+1])assert.equal(calculateEngineering({...params,volume},actual).status,'invalid');
   }
 });
+
+await test('both catalogue languages match each model and the calculator only uses confirmed regimes',()=>{
+  const site=JSON.parse(fs.readFileSync(new URL('../config/site.json',import.meta.url)));
+  assert.deepEqual(site.models.map(m=>m.id),actual.models.map(m=>m.id));
+  for(const model of actual.models){
+    const catalogue=site.models.find(m=>m.id===model.id);
+    assert.equal(catalogue.name,model.name);
+    for(const lang of ['uk','en']){
+      const power=id=>Number.parseFloat(catalogue.specifications.find(row=>row.id===id).value[lang].replace(',','.'));
+      assert.equal(power('spec-11')*power('spec-13'),power('burner-total'),model.name);
+      assert.equal(power('burner-total'),model.burnerPower,model.name);
+      assert.equal(power('electrical-working'),model.electricalPower,model.name);
+      for(const [i,ref] of model.reference.entries()){
+        const row=catalogue.specifications[i];
+        const crop=actual.crops.find(c=>c.id===ref.cropId);
+        assert.deepEqual(row.label[lang].match(/\d+/g).map(Number),[ref.input,ref.output,ref.temperature],model.name+' '+row.label[lang]);
+        assert.equal(power(row.id),ref.capacity);
+        const scenario=calculateEngineering({...input,modelId:model.id,cropId:ref.cropId,initialMoisture:crop.maxIncomingMoisture,finalMoisture:ref.output},actual);
+        const confirmed=model.correctionPoints.find(p=>p.cropId===ref.cropId&&p.input===crop.maxIncomingMoisture&&p.output===ref.output);
+        assert.equal(scenario.capacity,confirmed?.capacity??(crop.maxIncomingMoisture===ref.input?ref.capacity:null));
+        if(scenario.capacity===null){
+          assert.equal(scenario.own.hours,null);
+          assert.equal(scenario.paybackSeasons,null);
+        }
+      }
+    }
+  }
+});

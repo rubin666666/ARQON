@@ -1,3 +1,4 @@
+import {RegimeNote} from './regime-note';
 import {advanceEstimate} from './estimate-keyboard';
 import {useRef,useState} from 'react';
 import {Droplets,Wind,Warehouse,ArrowRight,Check} from 'lucide-react';
@@ -88,6 +89,7 @@ export function DryerFinder({en,details,calculate,ids,setIds}:{ids:string[];setI
       <ul>{estimates.map(({model,maxWet})=><li key={model.id}><b>{model.name}</b> {maxWet>0?amount(Math.floor(maxWet*100)/100)+t(' т',' t'):'—'}</li>)}</ul>
     </details>}
     <p className="finder-mode">{localText(crop.label,en)}</p>
+    <RegimeNote en={en} index={index}/>
     <details className="finder-help"><summary>{t('Як читати показники','How to read the figures')}</summary><p>{t('Відсотки показують вологість до й після сушіння. Продуктивність у т/год — скільки тонн сухого зерна виходить за годину.','Percentages show moisture before and after drying. Output in t/h means tonnes of dried grain per hour.')}</p></details>
     <div aria-live="polite">
       {invalid?<p className="estimate-error" id="finder-error">{t('Вкажіть додатні числа, до 9 цифр перед комою.','Enter positive numbers with up to 9 digits before the decimal point.')}</p>:tonnes>0&&budget>0&&(
@@ -98,7 +100,7 @@ export function DryerFinder({en,details,calculate,ids,setIds}:{ids:string[];setI
             {slower?t('Менш продуктивній моделі','The next smaller model')+' '+slower.model.name+' '+t('забракне','would need')+' '+amount(Math.ceil((slower.duration!-budget)*100)/100)+' '+t('год.','h more.'):
               t('Це найменша за продуктивністю модель серії.','This is the lowest-output model in the series.')}
           </p>
-          {regime.maxIncomingMoisture!==Number(crop.label.en.match(/(\d+)%/)?.[1])&&<p>{t('У калькуляторі початкова вологість інша','The calculator uses a different incoming moisture')} — {regime.maxIncomingMoisture}%. {t('Час може відрізнятися або бути недоступним.','Time may differ or be unavailable.')}</p>}
+
           <div className="fit-grid">
             {[recommended,...(next?[next]:[])].map(item=><article key={item.model.id}>
               <span>{item===recommended?t('Рекомендована','Recommended'):t('Наступна за продуктивністю','Next higher output')}</span>

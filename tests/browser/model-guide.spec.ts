@@ -8,7 +8,8 @@ test('crop guide uses manufacturer values and comparison returns to the same pos
   await guide.locator('summary').click();
   for(const [index,spec] of config.models[0].specifications.slice(0,3).entries()){
     await guide.locator('fieldset button').nth(index).click();
-    await expect(guide.locator('p')).toContainText(spec.label.en);
+    await expect(guide.locator('p[aria-live]')).toContainText(spec.label.en);
+    await expect(guide.locator('.regime-note')).toHaveCount(index===0?0:1);
     const links=guide.locator('.capacity-shortcuts button');
     for(const [i,model] of config.models.entries()){
       await expect(links.nth(i)).toContainText(model.specifications[index].value.en);
