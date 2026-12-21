@@ -35,14 +35,19 @@ test('sections remain visible immediately after fast scrolling',async({page})=>{
  await page.emulateMedia({reducedMotion:'no-preference'});
  await page.goto('./');
  await page.locator('.hero-calculator').waitFor();
- for(const id of ['faq','products','technology','about','calculator']){
-  const visible=await page.locator('#'+id).evaluate(el=>{
-   el.scrollIntoView({behavior:'instant',block:'start'});
-   const style=getComputedStyle(el);
-   return {opacity:Number(style.opacity),visibility:style.visibility,height:el.getBoundingClientRect().height};
-  });
-  expect(visible.opacity).toBe(1);
-  expect(visible.visibility).toBe('visible');
-  expect(visible.height).toBeGreaterThan(0);
+ // Keep the jumps in one browser task so no animation frame can mask a delayed section.
+ const sections=await page.evaluate(()=>['faq','products','technology','about','calculator'].map(id=>{
+  const el=document.getElementById(id);
+  if(!el)throw new Error('Missing section #'+id);
+  el.scrollIntoView({behavior:'instant',block:'start'});
+  const style=getComputedStyle(el);
+  const rect=el.getBoundingClientRect();
+  return {id,opacity:Number(style.opacity),visibility:style.visibility,height:rect.height,inView:rect.top<innerHeight&&rect.bottom>0};
+ }));
+ for(const section of sections){
+  expect(section.opacity,section.id).toBe(1);
+  expect(section.visibility,section.id).toBe('visible');
+  expect(section.height,section.id).toBeGreaterThan(0);
+  expect(section.inView,section.id).toBe(true);
  }
 });
