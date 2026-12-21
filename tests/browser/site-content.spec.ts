@@ -105,8 +105,8 @@ test('drying stages stay attached to the diagram when enlarged',async({page},tes
  await page.getByRole('button',{name:'Zoom in',exact:true}).click();
  expect(await relative()).toBeCloseTo(.5,2);
  await page.getByRole('button',{name:'Close diagram',exact:true}).click();
- await page.locator('.technology-next').getByRole('link',{name:'View models',exact:true}).click();
- await expect(page).toHaveURL(/#products$/);
+ await expect(page.locator('#technology + #products .dryer-finder')).toBeVisible();
+ await expect(page.locator('.technology-next')).toHaveCount(0);
  await page.getByRole('button',{name:'Open model gallery',exact:true}).click();
  await page.getByRole('button',{name:'Calculate S10',exact:true}).click();
  await expect(page.locator('#calc-model')).toHaveValue('sahara-s10');

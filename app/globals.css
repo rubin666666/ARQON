@@ -7138,17 +7138,17 @@ html main :is(.faq-topic,.product-benefit-grid article,.about-overview > section
 }
 html.dark main :is(.faq-topic,.product-benefit-grid article,.about-overview > section) { background:var(--surface); }
 html.dark .model-drawer .model-spec-nav { background:var(--background); }
-html .model-drawer .model-specification-group { border:0; padding-block:14px; }
+html .model-drawer .model-specification-group { border:0; padding-block:6px; }
 html .model-drawer .model-specification-group h3 { font-weight:600; line-height:1.35; margin-bottom:12px; }
 html .model-drawer .model-specification-group .model-specs { display:grid; gap:5px; margin:0; }
 html .model-drawer .model-specification-group .model-specs > div {
- border:0; border-radius:10px; padding:11px 12px; gap:3px 14px; background:transparent;
+ border:0; border-radius:8px; padding:7px 10px; gap:3px 14px; background:transparent;
 }
 html .model-drawer .model-specification-group .model-specs > div:nth-child(odd) {
  background:color-mix(in srgb,var(--foreground) 5%,transparent);
 }
 html .model-drawer .model-specification-group .model-specs[data-group="performance"] > div:nth-child(-n+3) {
- background:color-mix(in srgb,var(--primary) 7%,var(--surface)); padding-block:13px;
+ background:color-mix(in srgb,var(--primary) 7%,var(--surface)); padding-block:9px;
 }
 html .model-drawer .model-specification-group .model-specs[data-group="performance"] > div:nth-child(-n+3) dd {
  color:var(--primary); font-size:16px;
@@ -7965,7 +7965,7 @@ html .site-footer .footer-copyright,html main .visualization-note,html main .sec
 }
 
 /* Secondary information stays available without extending the initial page. */
-.home-extra { margin:18px auto 0; min-width:0; text-align:center; }
+.home-extra { margin:14px auto 0; min-width:0; text-align:center; }
 .home-extra > summary, #products .model-chart > summary {
   display:flex; align-items:center; justify-content:center; gap:12px;
   width:fit-content; max-width:100%; min-height:44px; margin:auto; padding:10px 14px;
@@ -7978,6 +7978,8 @@ html .site-footer .footer-copyright,html main .visualization-note,html main .sec
 }
 .home-extra[open] > summary::after, #products .model-chart[open] > summary::after { transform:rotate(225deg); }
 #products .model-chart { margin-top:4px; }
+#products .model-list[open] + .model-chart { margin-top:18px; }
+.why-dry .drying-options[open] > .grain-path { margin-top:12px; }
 #products .model-list { width:100%; }
 .dryer-dialog-panel .dryer-note { color:var(--muted); line-height:1.6; margin:16px 0; }
 .about-dialog .mobile-company-summary { display:block; margin-block:16px; }
@@ -8006,3 +8008,30 @@ html #faq .faq-topic > .faq-list { padding:0 18px 12px; }
 .calculator-window .calc-advanced[open] > summary { padding-inline:4px; }
 .calculator-window .cost-breakdown { margin-block:14px; }
 html .gallery-dialog .gallery-card-copy .gallery-capacity { grid-template-columns:minmax(0,1fr); }
+
+/* Single action per description, with the full row as its target. */
+html main :is(#technology,#about) > .dryer-description-launch:not([hidden]) {
+ min-height:72px; padding:16px clamp(14px,2vw,28px); gap:14px;
+ flex-direction:row; align-items:center; text-align:start; border:0; box-shadow:none;
+}
+html main .dryer-description-launch .description-entry-icon {
+ flex:0 0 32px; width:32px; height:32px; border:0; background:none;
+}
+html main .dryer-description-launch .description-entry-icon svg { width:28px; height:28px; }
+html main .dryer-description-launch .dryer-description-label { flex:1; text-align:start; min-width:0; }
+html main .dryer-description-launch .dryer-description-label strong { font-size:clamp(17px,1.45vw,22px); line-height:1.35; }
+html main .dryer-description-launch .detail-arrow { flex:none; color:var(--primary); }
+html main .dryer-description-launch:is(:hover,:focus-visible) .dryer-description-label { color:var(--primary); }
+html .model-drawer[data-slot=dialog-content] .model-dialog-header {
+ display:flex; flex-wrap:wrap; align-items:center; gap:4px 16px; padding:8px 66px 8px 18px; min-height:60px;
+}
+html .model-drawer .model-dialog-header .modal-close { top:8px; right:12px; }
+html .model-drawer .model-dialog-header :is(.dialog-back,h2) { margin:0; }
+html .model-drawer .model-dialog-header p:not(.sr-only) { flex-basis:100%; margin:0; }
+html .model-drawer .model-specification-groups { gap:12px; margin-block:12px; }
+html .model-drawer .model-detail-actions { padding-block:9px; }
+html .model-drawer .model-spec-nav button:not([aria-current="location"]) { border-color:transparent; background:transparent; }
+@media(max-width:760px) {
+ html main #technology > .dryer-description-launch:not([hidden]) { display:flex; gap:10px; }
+ html .model-drawer .model-share > button { border-color:transparent; }
+}

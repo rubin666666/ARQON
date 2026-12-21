@@ -10,7 +10,6 @@ export function WhyDry({en}:{en:boolean}){
   const t=(ua:string,eng:string)=>en?eng:ua;
   return <section className="section why-dry" id="why-dry">
     <div className="section-heading">
-      <p className="eyebrow">{t('Від поля до складу','From field to storage')}</p>
       <h2>{t('Навіщо вам зерносушарка?','Why do you need a grain dryer?')}</h2>
       <p>{t('Після збору зерно може бути надто вологим для зберігання. Сушарка видаляє зайву вологу, щоб зменшити ризик псування врожаю.','Freshly harvested grain can be too wet to store. A dryer removes excess moisture to reduce the risk of spoilage.')}</p>
     </div>
@@ -36,7 +35,6 @@ export function WhyDry({en}:{en:boolean}){
         <p>{t('Ви оплачуєте паливо, електрику та обслуговування.','Pay for fuel, electricity and maintenance.')}</p>
       </div>
     </div>
-    <a className="finder-shortcut text-link" href="#products">{t('Підібрати сушарку за обсягом зерна','Find a dryer for your harvest size')} <ArrowRight size={18} aria-hidden="true"/></a>
     </details>
   </section>;
 }
@@ -72,7 +70,6 @@ export function DryerFinder({en,details,calculate,ids,setIds}:{ids:string[];setI
   const preset={...(byDays?{dailyHours:daily}:{}),cropId:regime.id,volume:volume.trim().replace(',','.'),availableHours:hours.trim().replace(',','.')};
   return <div className="dryer-finder">
     <div className="section-heading">
-      <p className="eyebrow">{t('Підбір моделі','Model finder')}</p>
       <h2 tabIndex={-1}>{t('Яка сушарка підійде вашому господарству?','Which dryer fits your farm?')}</h2>
       <p>{t('Вкажіть, скільки зерна потрібно висушити й скільки часу маєте.','Enter the wet grain weight and the time available for drying.')}</p>
     </div>
