@@ -7082,8 +7082,8 @@ html:not(.dark) .gallery-launch-copy .eyebrow { color:#903207; }
 
 .menu-dialog .menu-calculator { min-height:48px; gap:10px; }
 .menu-dialog .menu-links > div > a { display:flex; justify-content:flex-start; gap:12px; min-height:48px; }
-.menu-dialog .menu-links > div > a > svg:first-child:not(:only-child) { color:var(--primary); width:20px; height:20px; }
-.menu-dialog .menu-links > div > a > svg:last-child { margin-inline-start:auto; color:var(--muted); }
+.menu-dialog .menu-links > div > a > svg:first-child { color:var(--primary); width:20px; height:20px; }
+
 .menu-dialog .menu-links > div + div { border-top:1px solid var(--border); }
 .menu-dialog .menu-model-picker { padding-inline:8px; }
 .menu-dialog .menu-model-picker summary { color:var(--muted); padding-inline-start:32px; }
@@ -7942,7 +7942,7 @@ html:not(.dark) [data-slot=dialog-content] .modal-close:hover { border-color:var
 .gallery-dialog .gallery-resume { display:inline-flex; align-items:center; gap:6px; color:var(--primary); font-weight:600; }
 .gallery-dialog .gallery-resume:hover { text-decoration:underline; text-underline-offset:4px; }
 @media(min-width:1024px) {
- html .gallery-dialog .gallery-card .model-photo img { height:clamp(220px,17vw,246px); }
+ html .gallery-dialog .gallery-card .model-photo img { height:clamp(148px,21vh,214px); }
 }
 html .model-drawer .model-share :is(button,a),html .model-drawer .dialog-back { font-size:14px; line-height:1.4; min-height:44px; }
 html .model-drawer .model-detail-actions { padding-block:12px; }
@@ -8035,3 +8035,46 @@ html .model-drawer .model-spec-nav button:not([aria-current="location"]) { borde
  html main #technology > .dryer-description-launch:not([hidden]) { display:flex; gap:10px; }
  html .model-drawer .model-share > button { border-color:transparent; }
 }
+
+/* Navigation and secondary actions */
+html :is(header .header-actions, .menu-dialog .menu-links) button.icon svg,
+html .menu-dialog .menu-links > div > a svg { width:20px; height:20px; stroke-width:1.75; }
+html :is(.button,.text-link,.save-model,.footer-nav a,.dryer-description-launch) > svg {
+ width:18px; height:18px; flex:none; stroke-width:1.75;
+}
+html .gallery-dialog .gallery-card .gallery-card-copy {
+ display:grid; grid-template-columns:auto minmax(0,1fr); grid-template-rows:auto 1fr auto auto;
+ align-items:center; gap:8px 12px;
+}
+html .gallery-dialog .gallery-card-copy h3 { grid-area:1/1; margin:0; align-self:center; }
+html .gallery-dialog .gallery-card-copy .save-model {
+ grid-area:1/2; justify-self:end; min-height:44px; padding:6px 8px; border:0; background:transparent;
+}
+html .gallery-dialog .gallery-card-copy .save-model:is(:hover,[aria-pressed=true]) { color:var(--primary); }
+html .gallery-dialog .gallery-card-copy .gallery-capacity { grid-area:2/1/3/-1; margin:0; grid-template-rows:auto; }
+html .gallery-dialog .gallery-card-copy .gallery-capacity > div {
+ display:grid; grid-row:auto; grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);
+ grid-template-rows:auto; align-items:center; gap:10px; padding:4px 0; background:none;
+}
+html .gallery-dialog .gallery-card-copy .gallery-capacity dd { text-align:end; align-items:flex-end; }
+html .gallery-dialog .gallery-card-copy .model-card-compare {
+ grid-area:3/1/4/-1; justify-self:stretch; min-height:52px; border:0; padding:4px 0; background:transparent;
+}
+html .gallery-dialog .gallery-card-copy .model-card-actions { grid-area:4/1/5/-1; margin-top:0; gap:8px; }
+html .gallery-dialog .gallery-card .model-photo { background:var(--surface); box-shadow:none; }
+html .gallery-dialog .gallery-card { gap:6px; box-shadow:none; }
+html .gallery-dialog .model-dialog-header { min-height:60px; }
+html .gallery-dialog .model-dialog-header .modal-close { top:8px; }
+html .calculator-window .calc-advanced .advanced-group {
+ min-width:0; margin:12px 0 22px; padding:0; border:0; background:none;
+}
+html .calculator-window .advanced-group legend { max-width:100%; margin-bottom:12px; font-weight:600; line-height:1.4; }
+html .calculator-window .advanced-group .fields { margin-block:10px; }
+html .calculator-window .price-progress { background:none; border:0; padding:0; box-shadow:none; }
+html .calculator-window fieldset.calc-group { background:var(--surface); box-shadow:none; }
+html main #calculator .calculator-launch-card { border-color:var(--border); box-shadow:none; }
+
+/* Keep the fields stationary when the help text changes. */
+.dryer-finder .section-heading .finder-hint { display:grid; align-items:center; }
+.finder-hint > span { grid-area:1/1; }
+.finder-hint > [aria-hidden="true"] { visibility:hidden; }

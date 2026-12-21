@@ -206,8 +206,8 @@ export default function Home({
   const menuIcons:Record<string,typeof Cog> = {products:Boxes, technology:Cog, about:Building2, faq:CircleHelp};
   const nav = [
     ['technology', t('Технологія', 'Technology')],
-    ['products', t('Продукти', 'Products')],
-    ['calculator', t('Калькулятор окупності', 'Payback calculator')],
+    ['products', t('Моделі', 'Models')],
+    ['calculator', t('Калькулятор', 'Calculator')],
     ['about', t('Про компанію', 'About')],
     ['equipment', t('Обладнання', 'Equipment')],
     ['photo', t('Фото', 'Photos')],
@@ -239,7 +239,7 @@ export default function Home({
             }}
             aria-label={en ? 'Українська' : 'English'}
           >
-            {en ? 'EN' : 'UA'} ⌄
+            {en ? 'EN' : 'UA'}
           </button>
           <button
             className="icon"
@@ -279,11 +279,10 @@ export default function Home({
                 return <div key={id}>
                   <a href={'#' + id} aria-current={activeSection===id?'location':undefined} onClick={() => M(false)}>
                     {Icon&&<Icon aria-hidden="true" size={20}/>}
-                    {label}
-                    <ArrowUpRight aria-hidden="true" size={17} />
+                    {id==='products'?t('Підбір за обсягом зерна','Find by grain volume'):label}
                   </a>
                   {id === 'products' && (
-                    <CompactDisclosure className="menu-model-picker" label={t('Моделі SAHARA','SAHARA models')}><div className="menu-models">
+                    <CompactDisclosure className="menu-model-picker" label={t('Усі моделі SAHARA','All SAHARA models')}><div className="menu-models">
                       {site.models.map((m) => (
                         <a
                           key={m.id}
@@ -305,9 +304,9 @@ export default function Home({
         <div className="first-screen">
         <section className="hero">
           <div className="hero-copy">
-            <p className="eyebrow hero-slogan">{t('Ваш урожай. Наша технологія.', 'Your harvest. Our technology.')}</p>
+            <p className="eyebrow hero-slogan">{t('Продаж обладнання ARQON', 'Equipment sales by ARQON')}</p>
             <h1>{t('Зерносушарки','Grain dryers')} <em>SAHARA</em> <span>{t('для вашого господарства','for your farm')}</span></h1>
-            <p className="hero-summary">{t('SAHARA сушить і охолоджує зерно перед зберіганням. Порівняйте витрати на власну сушарку й послуги елеватора.','SAHARA dries and cools grain for storage. Compare the cost of owning a dryer with paying a grain elevator.')}</p>
+            <p className="hero-summary">{t('Сушіть і охолоджуйте зерно перед зберіганням. Порівняйте вартість сушіння у себе й на елеваторі.','Dry and cool your grain before storage. Compare drying costs on your farm and at a grain elevator.')}</p>
             <figure className="hero-mobile-art hero-product-art">
               <picture>
                 <source media="(max-width: 640px)" srcSet={asset('/images/sahara-product-v2-640.webp')} />
@@ -318,7 +317,7 @@ export default function Home({
             </figure>
             <div className="hero-links" aria-label={t('Що зробити далі','Choose your next step')}>
               <a className="button" href="#products">{t('Підібрати сушарку','Find a dryer')}<ArrowRight size={16}/></a>
-              <button type="button" className="button button-secondary hero-calculator" aria-haspopup="dialog" onClick={event=>{event.currentTarget.focus();setCalculatorOpen(true);}}>{t('Дізнатися, скільки можна заощадити','Estimate your savings')}<ArrowRight size={16}/></button>
+              <button type="button" className="button button-secondary hero-calculator" aria-haspopup="dialog" onClick={event=>{event.currentTarget.focus();setCalculatorOpen(true);}}>{t('Калькулятор витрат','Compare drying costs')}<ArrowRight size={16}/></button>
               <a className="hero-how" href="#technology">{t('Як працює сушарка','How the dryer works')} ↓</a>
             </div>
             {savedIds.length>0&&<div className="saved-models hero-favourites">
