@@ -310,6 +310,7 @@ export default function Home({
             <figure className="hero-mobile-art hero-product-art">
               <picture>
                 <source media="(max-width: 640px)" srcSet={asset('/images/sahara-product-v2-640.webp')} />
+                <source media="(min-width: 1600px)" srcSet={asset('/images/sahara-product-v2.webp')} />
                 <source media="(max-width: 1000px), (max-resolution: 1dppx)" srcSet={asset('/images/sahara-product-v2-800.webp')} />
                 <StaticImage width={800} height={408} src={asset('/images/sahara-product-v2-1200.webp')}
                   alt={t('Зерносушарка SAHARA','SAHARA grain dryer')} fetchPriority="high"/>

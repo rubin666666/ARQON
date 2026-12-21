@@ -61,7 +61,7 @@ test('mobile hero and window content load only the required resources',async({pa
 
 
 test('unavailable hero keeps its dimensions and uses a placeholder',async({page})=>{
- await page.route('**/images/sahara-product-v2-*.webp',route=>route.abort());
+ await page.route('**/images/sahara-product-v2*.webp',route=>route.abort());
  await page.goto('en/');
  const image=page.locator('.hero-art img:visible, .hero-mobile-art img:visible');
  await expect(image).toHaveAttribute('data-unavailable','true');
@@ -113,4 +113,21 @@ test('all information windows work after the loaded page loses network access',a
  await expect(page.locator('.model-specs [data-spec-id]')).toHaveCount(18);
  for(const group of await page.locator('.model-specs').all())await expect(group).toBeVisible();
  } finally {await context.setOffline(false);}
+});
+
+test('wide hero aligns with the header and requests one full-size image',async({page},info)=>{
+  test.skip(info.project.name!=='desktop','Wide desktop viewport');
+  await page.setViewportSize({width:2534,height:1258});
+  const requests:string[]=[];
+  page.on('request',r=>{if(r.url().includes('/images/sahara-product-v2'))requests.push(r.url());});
+  await page.goto('./');
+  await page.evaluate(()=>document.fonts.ready);
+  const art=page.locator('.hero-product-art img');
+  await expect.poll(()=>art.evaluate((i:HTMLImageElement)=>i.naturalWidth)).toBeGreaterThan(1500);
+  expect(requests).toHaveLength(1);
+  await expect(page.locator('.hero-links .button').last()).toBeInViewport({ratio:1});
+  const title=await page.locator('.hero h1').boundingBox();
+  const logo=await page.locator('header .brand').boundingBox();
+  expect(Math.abs(title!.x-logo!.x)).toBeLessThan(32);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
 });
