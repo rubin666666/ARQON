@@ -54,7 +54,10 @@ function FaqSection({ en,onCalculate }: { en: boolean; onCalculate:(target:Calcu
           <div className="faq-groups" data-filtered={!!query}>
             {matches.map(group=>{
               const questions=group.questions;
-              return <section className="faq-topic" key={group.id} aria-labelledby={'faq-topic-'+group.id}><h3 tabIndex={-1} id={'faq-topic-'+group.id}>{en?group.en:group.uk}</h3><div className="faq-list">{questions.map(f=><FaqItem onCalculate={onCalculate} key={f.question.en} question={f.question} answer={f.answer} en={en}/>)}</div></section>;
+              return <details className="faq-topic" key={group.id} open={!!query.trim()}>
+                <summary id={'faq-topic-'+group.id}><h3>{en?group.en:group.uk}</h3></summary>
+                <div className="faq-list">{questions.map(f=><FaqItem onCalculate={onCalculate} key={f.question.en} question={f.question} answer={f.answer} en={en}/>)}</div>
+              </details>;
             })}
           </div>
         </section>

@@ -84,6 +84,7 @@ for(const locale of ['./','en/'])test('open FAQ and landscape calculator stay re
   await page.setViewportSize({width:568,height:320});
   await page.goto(locale);
   await page.evaluate(()=>document.fonts.ready);
+  for(const topic of await page.locator('#faq .faq-topic > summary').all())await topic.click();
   const questions=page.locator('#faq .faq-list summary');
   expect(await questions.count()).toBeGreaterThan(0);
   for(const summary of await questions.all()){

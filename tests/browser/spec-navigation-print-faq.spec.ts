@@ -46,9 +46,11 @@ for(const en of [false,true])test(`specification navigation and clean print ${en
 for(const en of [false,true])test(`FAQ links open the exact answer ${en?'EN':'UK'}`,async({page})=>{
  await page.addInitScript(()=>{Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:()=>Promise.reject(new Error('Clipboard unavailable'))}});});
  await page.goto(en?'en/':'./');
- const items=page.locator('#faq details');
+ const items=page.locator('#faq .faq-list details');
  for(let index=0;index<await items.count();index++){
   const item=items.nth(index);
+  const topic=item.locator('xpath=ancestor::details[1]');
+  if(await topic.getAttribute('open')===null)await topic.locator(':scope > summary').click();
   await item.locator('summary').click();
   const expectedAnswer=await item.locator('p').innerText();
   expect(expectedAnswer.length).toBeGreaterThan(0);

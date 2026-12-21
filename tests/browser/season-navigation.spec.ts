@@ -88,9 +88,17 @@ test('partial results link to missing data and seasonal time',async({page})=>{
   await page.goto('en/');
   await page.locator('#calculator-launch').click();
   await page.getByRole('button',{name:'Next',exact:true}).click();
+  await page.locator('.calc-advanced > summary').click();
   const hours=page.locator('#eng-availableHours');
   await page.locator('details').filter({has:hours}).last().locator('summary').first().click();
   await hours.fill('1');
+  const settings=page.locator('.calc-advanced > summary');
+  await settings.click();
+  await expect(hours).toBeHidden();
+  await expect(settings).toContainText('Included in calculation');
+  await settings.click();
+  await expect(hours).toHaveValue('1');
+  await settings.click();
   await page.getByRole('button',{name:'Results',exact:true}).click();
   await page.locator('.missing-jump').click();
   await expect(page.locator('#missing-summary')).toBeFocused();

@@ -62,7 +62,8 @@ test('company and dryer tabs and FAQ remain usable on a narrow screen',async({pa
     await page.keyboard.press('Escape');
     await expect(launcher).toBeFocused();
   }
-  const questions=page.locator('#faq details');
+  for(const topic of await page.locator('#faq .faq-topic > summary').all())await topic.click();
+  const questions=page.locator('#faq .faq-list details');
   expect(await questions.count()).toBeGreaterThan(0);
   for(const question of await questions.all()) {
     await question.locator('summary').click();

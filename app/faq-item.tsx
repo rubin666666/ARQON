@@ -19,7 +19,9 @@ export function FaqItem({question,answer,en,onCalculate}:{onCalculate:(target:Ca
  const [shared,setShared]=useState<{url:string;copied:boolean}|null>(null);
  useEffect(()=>{
   let frame=0;
-  const reveal=()=>{if(location.hash!=='#'+id)return;cancelAnimationFrame(frame);frame=requestAnimationFrame(()=>{if(details.current){details.current.open=true;details.current.scrollIntoView({block:'start',behavior:'instant'});details.current.querySelector('summary')?.focus({preventScroll:true});}});};
+  const reveal=()=>{if(location.hash!=='#'+id)return;cancelAnimationFrame(frame);frame=requestAnimationFrame(()=>{if(details.current){const topic=details.current.closest<HTMLDetailsElement>('.faq-topic');
+    if(topic)topic.open=true;
+    details.current.open=true;details.current.scrollIntoView({block:'start',behavior:'instant'});details.current.querySelector('summary')?.focus({preventScroll:true});}});};
   reveal();window.addEventListener('hashchange',reveal);
   return ()=>{cancelAnimationFrame(frame);window.removeEventListener('hashchange',reveal);};
  },[id]);

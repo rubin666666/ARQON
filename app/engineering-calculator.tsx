@@ -641,7 +641,13 @@ export function Calculator({ choice,clearChoice,en, model, onModelChange, open, 
         <fieldset className="calc-group"><legend>{t('Ціна сушарки','Dryer price')}</legend><div className="fields">
           {numeric('dryerPrice',t(`Вартість сушарки ${selected?.name??model}, грн`,`Dryer price ${selected?.name??model}, UAH`),true)}
 </div><details className="calculator-help"><summary>{t('Умови вартості обладнання','Equipment pricing terms')}</summary><p className="engineering-caption">{t('Ціни обладнання уточнюються. Вкажіть отриману пропозицію або залиште поля порожніми для часткового розрахунку. Порівнюйте всі суми на однаковій основі щодо ПДВ.','Equipment prices are pending. Enter a received quote or leave the field blank for partial results. Compare all amounts on the same VAT basis.')}</p></details></fieldset>
-        </div><p className="eyebrow optional-title">{t('Додаткові умови — за бажанням','Optional scenario details')}</p><p className="calculator-step-guide">{t('Ці розділи заповнюйте, лише якщо вони стосуються вашого господарства. Для звичайного сушіння власного зерна послуги та відкладений продаж вмикати не потрібно.','Complete these sections only if they apply to your farm. For ordinary drying of your own grain, leave services and delayed sale switched off.')}</p>
+        </div>
+        <details className="calc-advanced">
+          <summary><span>{t('Розширені налаштування','Advanced settings')}
+            {(draft.serviceEnabled||draft.delayedSale||[draft.elevatorDistanceKm,draft.elevatorOtherPerTonne,draft.ownOtherPerTonne,draft.operatorPerHour,draft.availableHours].some(value=>(number(value)??0)>0))&&
+              <span className="condition-summary">{t(' · Враховано в розрахунку',' · Included in calculation')}</span>}
+          </span></summary>
+          <p className="calculator-step-guide">{t('Ці розділи заповнюйте, лише якщо вони стосуються вашого господарства. Для звичайного сушіння власного зерна послуги та відкладений продаж вмикати не потрібно.','Complete these sections only if they apply to your farm. For ordinary drying of your own grain, leave services and delayed sale switched off.')}</p>
         <details className="engineering-details"><summary>{t('Послуги іншим господарствам','Services for other farms')}{draft.serviceEnabled && <span className="condition-summary">{t(' · Увімкнено',' · Enabled')}{Number(draft.serviceVolume)>0?` · ${format(Number(draft.serviceVolume))} ${t('т','t')}`:''}</span>}</summary>
           <p className="engineering-caption">{t('Увімкніть, якщо плануєте за плату сушити зерно інших господарств.','Enable this if you plan to dry grain for other farms for a fee.')}</p>{checkbox('serviceEnabled',t('Сушити зерно для інших господарств','Dry grain for other farms'))}
           {draft.serviceEnabled && <><div className="fields">{numeric('serviceVolume',t('Стороннє зерно за сезон, т','Service grain per season, t'),true)}{numeric('serviceTariff',t('Тариф послуги, грн/т вхідного зерна','Service tariff, UAH/t of incoming grain'),true)}</div><p className="engineering-caption">{t('Для послуги застосовується та сама культура й вологість. Виручка та прибуток рахуються окремо від власного зерна.','Service uses the same crop and moisture. Revenue and profit are separate from your own grain.')}</p></>}
@@ -658,6 +664,7 @@ export function Calculator({ choice,clearChoice,en, model, onModelChange, open, 
         </div><p className="engineering-caption">{t('Додаткові витрати за весь сезон на тонну вхідного власного зерна; за замовчуванням не враховані (0).','Additional full-season costs per tonne of your incoming grain; excluded by default (0).')}</p>
         <p className="engineering-caption">{t('Увімкніть наступну опцію, якщо плануєте зберігати зерно й продати його пізніше.','Enable the option below if you plan to store grain and sell it later.')}</p>{checkbox('delayedSale',t('Порівняти продаж зараз і після зберігання','Compare immediate and delayed sale'))}
         {draft.delayedSale && <><div className="fields">{numeric('currentGrainPrice',t('Ціна продажу зараз, грн/т','Immediate sale price, UAH/t'),true)}{numeric('futureGrainPrice',t('Очікувана ціна після зберігання, грн/т','Expected later price, UAH/t'),true)}{numeric('storageCostPerTonne',t('Зберігання та супутні витрати, грн/т сухого зерна','Storage and related costs, UAH/t dried grain'),true)}</div><p className="engineering-caption">{t('Потенційний ефект, не гарантований прибуток. Врахуйте зберігання, вентиляцію, електроенергію, контроль, очікувані втрати й вартість оборотних коштів. Не дублюйте ці витрати в інших полях.','Potential effect, not guaranteed profit. Include storage, ventilation, electricity, monitoring, expected losses and working-capital costs. Do not duplicate these costs in other fields.')}</p></>}
+        </details>
         </details>
         </div>
       </div>
@@ -696,14 +703,7 @@ export function Calculator({ choice,clearChoice,en, model, onModelChange, open, 
           </dl>
 
 
-          {mobileStep===2&&<CostGuide en={en} result={result} input={input}/>}
           </div>
-          <details className="buyer-summary">
-            <summary>{t('Підсумок для покупця','Buyer summary')} · {selected?.name}</summary>
-            <ul>{buyerSummary.map(line=><li key={line}>{line}</li>)}</ul>
-            <p>{t('Риска означає, що даних для оцінки бракує. Окупність рахуємо за економією на власному зерні.','A dash means data is missing. Payback uses savings on your own grain.')}</p>
-          </details>
-          {result.status==='partial'&&<details className="calculator-help result-available"><summary>{t("Що вже розраховано","What is already calculated")}</summary><p className="calculator-step-guide">{t('Уже доступно: ','Already available: ')}{[result.own?t('баланс зерна','grain balance'):null,result.own?.hours!=null?t('час сушіння','drying time'):null,result.own?.perTonne!=null?t('собівартість сушіння','drying cost'):null,result.savings!=null?t('порівняння з елеватором','comparison with an elevator'):null].filter(Boolean).join(' · ')}. {t('Для решти показників дивіться перелік нижче.','For the remaining results, see the list below.')}</p></details>}
           <dl className="engineering-metrics engineering-outcomes">
           {metric(t('Собівартість сушіння','Drying cost'),result.own?.perTonne,t('грн/т','UAH/t'),t('Витрати на сушіння однієї тонни вхідного зерна за введених умов.','Drying cost for one tonne of incoming grain under your entered conditions.'))}
           {metric(t('Економія за сезон','Seasonal savings'),result.savings,t('грн/сезон','UAH/season'),t('Різниця між витратами на елеватор і власну систему для вашого обсягу. Від’ємне значення означає, що власна система дорожча.','The difference between elevator and own-system costs for your volume. A negative value means the own system costs more.'))}
@@ -716,6 +716,17 @@ export function Calculator({ choice,clearChoice,en, model, onModelChange, open, 
             <progress aria-hidden="true" max={100} value={Math.min(100,result.roiPerSeason)}/>
           </div>}
         {mobileStep===2&&calculatorActions}
+        {mobileStep===2&&result.savings!=null&&<details className="cost-breakdown engineering-details">
+          <summary>{t('Витрати за сезон і порівняння з елеватором','Season costs and elevator comparison')}</summary>
+          <CostGuide en={en} result={result} input={input}/>
+        </details>}
+          <details className="buyer-summary">
+            <summary>{t('Підсумок для покупця','Buyer summary')} · {selected?.name}</summary>
+            <ul>{buyerSummary.map(line=><li key={line}>{line}</li>)}</ul>
+            <p>{t('Риска означає, що даних для оцінки бракує. Окупність рахуємо за економією на власному зерні.','A dash means data is missing. Payback uses savings on your own grain.')}</p>
+          </details>
+          {result.status==='partial'&&<details className="calculator-help result-available"><summary>{t("Що вже розраховано","What is already calculated")}</summary><p className="calculator-step-guide">{t('Уже доступно: ','Already available: ')}{[result.own?t('баланс зерна','grain balance'):null,result.own?.hours!=null?t('час сушіння','drying time'):null,result.own?.perTonne!=null?t('собівартість сушіння','drying cost'):null,result.savings!=null?t('порівняння з елеватором','comparison with an elevator'):null].filter(Boolean).join(' · ')}. {t('Для решти показників дивіться перелік нижче.','For the remaining results, see the list below.')}</p></details>}
+
         {open&&mobileStep===2&&<SeasonInsights fuelUnit={fuelUnit} key={serialized} en={en} input={input} result={result} model={selected?.name??model} data={data}/>}
         {mobileStep===2&&historyPanel}
         <details className="engineering-details result-conditions"><summary>{t('Умови цього розрахунку','Conditions for this calculation')}</summary><dl><div><dt>{t('Обсяг зерна','Grain volume')}</dt><dd>{format(input.volume)} {t('т','t')}</dd></div><div><dt>{t('Вологість до → після','Moisture before → after')}</dt><dd>{draft.initialMoisture}% → {draft.finalMoisture}%</dd></div><div><dt>{t('Робочий графік','Operating schedule')}</dt><dd>{draft.dailyHours} {t('год/добу','h/day')}</dd></div></dl><button type="button" className="text-link" onClick={()=>goToStep(0)}>{t('Редагувати умови','Edit conditions')}</button></details>

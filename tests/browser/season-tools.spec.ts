@@ -39,7 +39,8 @@ test('search FAQ by answer and compare six models for another crop',async({page}
   await page.goto('en/');
   const query=page.locator('.faq-search input');
   await query.fill('recovery');
-  await expect(page.locator('.faq-topic')).toHaveCount(1);
+  await expect(page.locator('.faq-topic[open]')).toHaveCount(1);
+  await expect(page.locator('.faq-list summary').first()).toBeVisible();
   await query.fill('zzzzzzz');
   await expect(page.locator('.faq-search output')).toContainText('No matches');
   await page.locator('.faq-search button').click();
