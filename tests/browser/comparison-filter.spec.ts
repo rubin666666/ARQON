@@ -7,6 +7,9 @@ for(const en of [false,true])test(`comparison hides only matching specifications
  const rows=dialog.locator('tr[data-spec-id]');
  await expect(dialog.locator('.comparison-group-heading')).toHaveCount(3);
  await expect(rows).toHaveCount(18);
+ const fastest=rows.first().locator('td:has(.capacity-bar[data-leading=true])');
+ await expect(fastest).toHaveCount(1);
+ await expect(fastest).toHaveText(await rows.first().locator('td').last().innerText());
  const baseline=await rows.evaluateAll(elements=>elements.map(el=>({label:el.querySelector('th')!.textContent,values:[...el.querySelectorAll('td')].map(td=>td.textContent!.trim().replace(/\s+/g,' '))})));
  const differing=baseline.filter(row=>new Set(row.values).size>1).map(row=>row.label);
  expect(differing.length).toBeGreaterThan(0);expect(differing.length).toBeLessThan(baseline.length);

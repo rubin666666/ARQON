@@ -11,7 +11,7 @@ export function WhyDry({en}:{en:boolean}){
   return <section className="section why-dry" id="why-dry">
     <div className="section-heading">
       <h2>{t('Навіщо вам зерносушарка?','Why do you need a grain dryer?')}</h2>
-      <p>{t('Після збору зерно може бути надто вологим для зберігання. Сушарка видаляє зайву вологу, щоб зменшити ризик псування врожаю.','Freshly harvested grain can be too wet to store. A dryer removes excess moisture to reduce the risk of spoilage.')}</p>
+      <p>{t('Вологе зерно може зіпсуватися на складі. Сушарка видаляє зайву вологу перед зберіганням.','Damp grain can spoil in storage. A dryer removes excess moisture before you store it.')}</p>
     </div>
     <details className="home-extra drying-options">
       <summary>{t('Як сушать зерно на елеваторі та у господарстві','Drying at a grain elevator or on your farm')}</summary>

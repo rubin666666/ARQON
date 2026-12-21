@@ -87,6 +87,7 @@ export default function Home({
     [dark, D] = useState(false),
     [themeReady, setThemeReady] = useState(false),
     [menu, M] = useState(false),
+    [wideMenu, setWideMenu] = useState(false),
     [modal, O] = useState(''),
     [selectedModel, setSelectedModel] = useState(site.models[0].id),
     [faqTarget,setFaqTarget]=useState<CalculatorTarget|null>(null),
@@ -203,6 +204,14 @@ export default function Home({
       : 'Arqon — інженерно-технологічна компанія: промислова автоматизація, інтелектуальне обладнання та промислове ПЗ. Зерносушарки SAHARA та калькулятор окупності.');
     document.querySelector('link[rel="canonical"]')?.setAttribute('href', site.origin + localeUrl(en));
   }, [en]);
+  useEffect(() => {
+    const desktop = matchMedia('(min-width: 1001px)');
+    const sync = () => setWideMenu(desktop.matches);
+    sync();
+    desktop.addEventListener('change', sync);
+    return () => desktop.removeEventListener('change', sync);
+  }, []);
+  const desktopSections = ['about', 'products', 'technology', 'calculator', 'contacts', 'faq'];
   const menuIcons:Record<string,typeof Cog> = {products:Boxes, technology:Cog, about:Building2, faq:CircleHelp};
   const nav = [
     ['technology', t('Технологія', 'Technology')],
@@ -225,7 +234,7 @@ export default function Home({
           <StaticImage className="brand-light-letters" src={asset('/arqon-logo-600.webp')} srcSet={asset('/arqon-logo-360.webp')+' 360w, '+asset('/arqon-logo-600.webp')+' 600w'} sizes="160px" width={600} height={247} alt="" aria-hidden="true" />
         </a>
         <nav className="desktop-nav">
-          {nav.filter(([id]) => ['about', 'products', 'technology', 'calculator', 'contacts', 'faq'].includes(id)).map(([id, label]) => <a key={id} href={'#' + id} aria-current={activeSection === id ? 'location' : undefined}>{id==='faq'?'FAQ':label}</a>)}
+          {nav.filter(([id]) => desktopSections.includes(id)).map(([id, label]) => <a key={id} href={'#' + id} aria-current={activeSection === id ? 'location' : undefined}>{id==='faq'?'FAQ':label}</a>)}
         </nav>
         <div className="header-actions">
           <button
@@ -254,15 +263,16 @@ export default function Home({
           <button
             className="icon"
             aria-label={t('Меню', 'Menu')}
+            title={wideMenu?t('Швидкий вибір моделі','Quick model selection'):undefined}
             aria-expanded={menu}
             onClick={event => {event.currentTarget.focus();M(!menu);}}
           >
-            {menu ? <X /> : <Menu />}
+            {menu ? <X /> : wideMenu ? <Boxes /> : <Menu />}
           </button>
         </div>
         <Dialog open={menu} onOpenChange={M}>
           <DialogContent className="menu-dialog" showCloseButton={false}>
-            <DialogTitle>{t('Навігація', 'Navigation')}</DialogTitle>
+            <DialogTitle>{wideMenu?t('Виберіть модель SAHARA','Choose a SAHARA model'):t('Навігація', 'Navigation')}</DialogTitle>
             <DialogDescription className="sr-only">
               {t('Розділи сайту ARQON', 'ARQON website sections')}
             </DialogDescription>
@@ -274,7 +284,7 @@ export default function Home({
             </DialogClose>
             <a className="button menu-calculator" href="#calculator" onClick={()=>{M(false);setCalculatorOpen(true);}}><CalculatorIcon size={18} aria-hidden="true"/>{t('Відкрити калькулятор','Open calculator')} <ArrowUpRight size={18}/></a>
             <nav className="menu-links">
-              {nav.filter(([id])=>id!=="calculator").map(([id, label]) => {
+              {nav.filter(([id])=>id!=="calculator" && (!wideMenu || id==="products" || !desktopSections.includes(id))).map(([id, label]) => {
                 const Icon=menuIcons[id];
                 return <div key={id}>
                   <a href={'#' + id} aria-current={activeSection===id?'location':undefined} onClick={() => M(false)}>
@@ -346,7 +356,6 @@ export default function Home({
             <div className="gallery-launch-copy">
 
               <h2>{t('Шість моделей SAHARA','Six SAHARA models')}</h2>
-              <p className="engineering-caption">{t('Порівняйте характеристики 2–3 моделей.','Compare specifications for 2–3 models.')}</p>
               <ModelExplorer savedIds={savedIds} setSavedIds={setSavedIds} en={en} onResume={galleryFromCalculator?()=>{setGalleryOpen(false);setGalleryFromCalculator(false);setCalculatorOpen(true);}:undefined} open={galleryOpen} initialModelId={galleryModel} onOpenChange={value=>{setGalleryOpen(value);if(!value){setGalleryModel(null);setGalleryFromCalculator(false);}}} onCalculate={calculateModel} />
               <a className="text-link" href="#calculator" aria-haspopup="dialog" onClick={event=>{event.currentTarget.focus();setCalculatorOpen(true);}}>{t('Відкрити калькулятор','Open calculator')}<ArrowUpRight size={18}/></a>
             </div>

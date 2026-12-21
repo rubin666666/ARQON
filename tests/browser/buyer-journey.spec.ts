@@ -192,7 +192,12 @@ test('a first-time visitor can see drying time without prices',async({page})=>{
   await page.goto('en/');
   await page.locator('.hero-calculator').click();
   await page.locator('.time-only').click();
-  await expect(page.locator('#calculator-result .buyer-verdict')).toBeVisible();
+  await expect(page.locator('#calculator-result .buyer-verdict strong')).toHaveText(/\d h$/);
+  const details=page.locator('#calculator-result .output-details');
+  await expect(details.locator('dl')).toBeHidden();
+  await details.locator('summary').click();
+  await expect(details.locator('dl')).toBeVisible();
+  await expect(details.locator('dd')).toHaveCount(2);
   await expect(page.locator('#calculator-result .purchase-note')).toHaveCount(0);
 });
 

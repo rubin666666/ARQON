@@ -38,6 +38,7 @@ test('desktop keeps menu models and calculator guidance expanded',async({page})=
  await page.setViewportSize({width:1440,height:900});await page.goto('./');
  await page.getByRole('button',{name:'Меню',exact:true}).click();
  await expect(page.locator('.menu-models')).toBeVisible();
+ await expect(page.locator('.menu-links a[href="#technology"],.menu-links a[href="#faq"],.menu-links a[href="#about"]')).toHaveCount(0);
  await expect(page.locator('.menu-model-picker > summary')).toBeHidden();
  await page.getByRole('button',{name:'Закрити меню',exact:true}).click();
  await page.locator('#calculator-launch').click();

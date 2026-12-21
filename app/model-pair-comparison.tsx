@@ -11,7 +11,7 @@ export function CapacityBar({models,model,row}:{models:Model[];model:Model;row:s
   const rates=models.map(m=>cropRate(m,row));
   const max=Math.max(...rates);
   if(!Number.isFinite(max)||max<=0)return null;
-  return <span className="capacity-bar" aria-hidden="true"><span style={{width:`${100*rates[models.indexOf(model)]/max}%`}}/></span>;
+  return <span className="capacity-bar" data-leading={rates[models.indexOf(model)]===max && rates.some(rate=>rate<max)} aria-hidden="true"><span style={{width:`${100*rates[models.indexOf(model)]/max}%`}}/></span>;
 }
 export function specificationsDiffer(models:Model[],id:string,en:boolean){
  return new Set(models.map(model=>localText(model.specifications.find(row=>row.id===id)?.value??{uk:'—',en:'—'},en).trim().replace(/\s+/g,' '))).size>1;

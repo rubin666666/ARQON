@@ -7706,9 +7706,48 @@ html:not(.dark) :is(.dry-options > div,.fit-grid article,.calculator-launch-card
  html main #calculator .calculator-launch-card > #calculator-launch svg:last-child { display:none; }
 }
 
-html main > section.section { padding-block:clamp(26px,2.4vw,44px); }
-html main > #calculator { padding-block:clamp(24px,2vw,36px); }
-html main > #products { padding-top:clamp(18px,1.5vw,28px); }
+html main > section.section { padding-block:clamp(28px,2.6vw,52px); }
+html main .section :is(.section-heading,.dryer-finder,.gallery-launch-copy,.calculator-launch-card) h2 {
+ font-size:clamp(28px,2.6vw,44px); line-height:1.16; letter-spacing:-.03em; text-wrap:balance;
+}
+html main :is(.why-dry .section-heading,.calculator-launch-card,.flow-description li) p:not(.eyebrow) {
+ font-size:clamp(16px,1.08vw,18px); line-height:1.55; text-wrap:pretty;
+}
+@media(min-width:1734px) {
+ html main { --desktop-gutter:max(5%,calc((100% - 1720px) / 2)); }
+ html .gallery-dialog[data-slot=dialog-content] { width:min(90vw,1360px); max-width:1360px; }
+}
+html main :is(#calculator .calculator-launch-card,.dryer-description-launch,.dryer-finder) {
+ border-color:transparent; box-shadow:none;
+}
+html main :is(.home-extra,.calculator-entry-details) > summary {
+ color:var(--foreground); font-weight:500; line-height:1.4; min-height:44px;
+}
+html main .flow-description .process-number { font-variant-numeric:tabular-nums; }
+html .gallery-dialog .gallery-card-copy .gallery-capacity .spec-amount {
+ font-size:clamp(26px,2vw,32px); font-variant-numeric:tabular-nums; color:var(--foreground);
+}
+html .gallery-dialog .gallery-card-copy .gallery-capacity .spec-conditions {
+ color:var(--muted); line-height:1.45; text-wrap:pretty;
+}
+html .model-comparison-dialog .capacity-bar > span { background:var(--muted); }
+html .model-comparison-dialog .capacity-bar[data-leading=true] > span { background:var(--primary); }
+html .model-comparison-dialog :is(td,dd):has(.capacity-bar[data-leading=true]) {
+ background:color-mix(in srgb,var(--primary) 10%,var(--surface)); font-weight:700;
+}
+html #calculator-result :is(.buyer-verdict,.seasonal-difference) {
+ display:grid; grid-template-columns:minmax(0,1fr); gap:8px; margin:16px 0; padding:clamp(16px,2vw,24px);
+ border:0; border-radius:14px; text-align:start; line-height:1.45;
+}
+html #calculator-result :is(.buyer-verdict strong,.seasonal-difference b) {
+ font-size:clamp(26px,3vw,38px); line-height:1.15; font-variant-numeric:tabular-nums; overflow-wrap:anywhere;
+}
+html #calculator-result .buyer-verdict span { font-weight:400; color:var(--muted); }
+html #calculator-result .output-details { margin-block:12px; }
+html:not(.dark) :is(.gallery-dialog .gallery-card,.calculator-launch-card,.dryer-finder,.flow-description li) {
+ background:#fff; color:#22282c; border-color:#d5dadf;
+}
+html:not(.dark) #calculator-result .buyer-verdict { background:#fff2e6; color:#282420; }
 html main .finder-result { background:transparent; padding:12px 0 0; }
 html main .time-saving { margin-top:14px; }
 html main #about .about-locations li { background:transparent; padding-block:8px; }
