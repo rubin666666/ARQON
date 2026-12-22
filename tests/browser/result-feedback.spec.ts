@@ -6,7 +6,8 @@ for(const en of [false,true])test(`large results fit narrow screens ${en?'EN':'U
  for(const [id,value] of [['dryerPrice','999999999'],['fuelPrice','99'],['electricityPrice','10'],['elevatorTariff','999']]){const field=page.locator('#eng-'+id);const section=field.locator('xpath=ancestor::details[1]');if(await section.count()&&await section.getAttribute('open')===null)await section.locator('summary').first().click();await field.click();await field.fill(value);await page.locator('#eng-'+id).press('Tab');}
  await page.getByRole('button',{name:en?'Results':'Результат',exact:true}).click();
  const costs=page.locator('.seasonal-costs');
- await expect(costs).toBeHidden();
+ await expect(costs).toBeVisible();
+ await expect(page.locator('.cost-breakdown')).not.toHaveAttribute('open','');
  await expect(page.locator('#calculator-result .engineering-outcomes')).toBeVisible();
  await page.locator('.cost-breakdown > summary').click();
  await expect(costs).toBeVisible();

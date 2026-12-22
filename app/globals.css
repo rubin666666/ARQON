@@ -8276,3 +8276,26 @@ html .gallery-dialog .gallery-card-copy .gallery-capacity dt { min-height:0; ali
   .why-dry .dry-options { grid-template-columns:minmax(0,1fr); }
   .why-dry .dry-options dl { gap:10px 12px; font-size:15px; }
 }
+
+html .hero .hero-copy > .hero-summary { color:var(--muted); text-wrap:balance; }
+html .hero .hero-links .hero-how {
+  display:inline-flex; align-items:center; gap:8px; min-height:44px; justify-content:inherit;
+}
+.hero-how svg, .hero-links .button svg, .model-card-actions .button svg { flex:none; }
+html .hero .hero-links .hero-how:hover { color:var(--primary); }
+@media(min-width:1024px) {
+  html .hero .hero-copy h1 span { font-size:.51em; line-height:1.22; letter-spacing:-.025em; }
+  html .hero .hero-copy > .hero-summary { font-size:clamp(18px,1.12vw,22px); line-height:1.55; max-width:48ch; }
+  html .hero .hero-links > .button { min-height:48px; gap:10px; }
+}
+.gallery-dialog .capacity-picker[open] ~ .gallery-conditions { display:none; }
+.gallery-dialog .gallery-card-copy .model-card-actions > button { min-height:48px; line-height:1.35; }
+#calculator-result > .seasonal-costs { min-width:0; margin:16px 0; }
+#calculator-result > .seasonal-costs figcaption { font-weight:600; line-height:1.4; }
+#calculator-result > .seasonal-costs > div { min-width:0; padding:12px 16px; border-radius:12px; }
+@media(max-width:700px) {
+  #calculator-result > .seasonal-costs > div { display:grid; grid-template-columns:minmax(0,1fr); gap:6px; padding:12px; }
+  #calculator-result > .seasonal-costs strong { margin:0; text-align:start; }
+  #calculator-result > .seasonal-costs .cost-label { justify-content:space-between; }
+}
+#calculator-result > .seasonal-costs .cost-per-tonne { font-size:14px; line-height:1.4; }

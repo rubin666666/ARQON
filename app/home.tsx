@@ -29,6 +29,7 @@ import {
 } from '@/lib/site';
 import {
   ArrowUpRight,
+  ArrowDown,
   ArrowRight,
   Boxes, Cog, Building2, CircleHelp, Calculator as CalculatorIcon,
   Menu,
@@ -324,7 +325,7 @@ export default function Home({
           <div className="hero-copy">
             <p className="eyebrow hero-slogan">{t('Продаж обладнання ARQON', 'Equipment sales by ARQON')}</p>
             <h1>{t('Зерносушарки','Grain dryers')} <em>SAHARA</em> <span>{t('для вашого господарства','for your farm')}</span></h1>
-            <p className="hero-summary">{t('Сушіть зерно у себе. Порахуйте, чи це дешевше за послуги елеватора.','Dry grain on your farm. See how the cost compares with a grain elevator.')}</p>
+            <p className="hero-summary">{t('Підберіть сушарку для свого врожаю й порівняйте витрати з тарифом елеватора.','Find a dryer for your harvest and compare your costs with grain elevator fees.')}</p>
             <figure className="hero-mobile-art hero-product-art">
               <picture>
                 <source media="(max-width: 640px)" srcSet={asset('/images/sahara-product-v2-640.webp')} />
@@ -335,9 +336,9 @@ export default function Home({
               </picture>
             </figure>
             <div className="hero-links" aria-label={t('Що зробити далі','Choose your next step')}>
-              <a className="button" href="#products">{t('Підібрати сушарку','Find a dryer')}<ArrowRight size={16}/></a>
-              <button type="button" className="button button-secondary hero-calculator" aria-haspopup="dialog" onClick={event=>{event.currentTarget.focus();setCalculatorOpen(true);}}>{t('Калькулятор витрат','Compare drying costs')}<ArrowRight size={16}/></button>
-              <a className="hero-how" href="#technology">{t('Як працює сушарка','How the dryer works')} ↓</a>
+              <a className="button" href="#products">{t('Підібрати сушарку','Find a dryer')}<ArrowRight size={16} aria-hidden="true"/></a>
+              <button type="button" className="button button-secondary hero-calculator" aria-haspopup="dialog" onClick={event=>{event.currentTarget.focus();setCalculatorOpen(true);}}>{t('Калькулятор витрат','Compare drying costs')}<ArrowRight size={16} aria-hidden="true"/></button>
+              <a className="hero-how" href="#technology">{t('Як працює сушарка','How the dryer works')} <ArrowDown size={16} aria-hidden="true"/></a>
             </div>
             {savedIds.length>0&&<div className="saved-models hero-favourites">
               <strong>{t('Обране','Favourites')}</strong>

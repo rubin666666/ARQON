@@ -1,6 +1,6 @@
 'use client';
 import {advanceEstimate} from './estimate-keyboard';
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {createPortal} from 'react-dom';
 import {formatPayback} from '@/lib/payback-format.mjs';
 import { CompactDisclosure } from './compact-disclosure';
@@ -122,7 +122,11 @@ export function Calculator({ choice,clearChoice,en, model, onModelChange, open, 
   const selected = data.models.find(m => m.id === model);
   const reference = selected?.reference.find(p => p.cropId === storedDraft.cropId);
   // The client requests a fixed maximum incoming moisture for each crop.
-  const draft: Draft = {...storedDraft,priceModelId:model,dryerPrice:modelPrices[model]??'', ...(reference ? {initialMoisture:String(data.crops.find(c=>c.id===storedDraft.cropId)?.maxIncomingMoisture ?? reference.input),finalMoisture:String(reference.output)} : {})};
+  const moistureIn=reference ? String(data.crops.find(c=>c.id===storedDraft.cropId)?.maxIncomingMoisture ?? reference.input) : storedDraft.initialMoisture;
+  const moistureOut=reference ? String(reference.output) : storedDraft.finalMoisture;
+  const draft:Draft=useMemo(()=>({
+    ...storedDraft,priceModelId:model,dryerPrice:modelPrices[model]??'',initialMoisture:moistureIn,finalMoisture:moistureOut
+  }),[storedDraft,model,modelPrices,moistureIn,moistureOut]);
   const [hasSavedScenario,setHasSavedScenario]=useState(false);
   const [loaded, setLoaded] = useState(false);
   const [notice, setNotice] = useState('');
@@ -252,8 +256,8 @@ export function Calculator({ choice,clearChoice,en, model, onModelChange, open, 
     }
   },[serialized,initialSerialized,loaded]);
   function set<K extends keyof Draft>(key: K, value: Draft[K]) { if(draft[key]===value)return; if(editing!==key)setEditKey(null); rememberEdit(key,editing!==key); setHasSavedScenario(true); if(key==='dryerPrice')setModelPrices(prices=>({...prices,[model]:String(value)})); setDraft(d => ({...d,[key]:value,...(key==='dryerPrice'?{priceModelId:model}:{})})); setNotice(''); setLink(''); }
-  const input=buildInput(draft,model);
-  const result = calculateEngineering(input,data);
+  const input=useMemo(()=>buildInput(draft,model),[draft,model]);
+  const result=useMemo(()=>calculateEngineering(input,data),[input]);
   const fuel = data.fuels.find(f => f.id === draft.fuelId)!;
   const fuelUnit = fuel.unit === 'L' ? t('л','L') : fuel.unit === 'kg' ? t('кг','kg') : t('м³','m³');
   const format = (value: number | null | undefined, digits=2) => value == null || !Number.isFinite(value) ? '—' : value.toLocaleString(en?'en-GB':'uk-UA',{maximumFractionDigits:digits});
@@ -405,7 +409,11 @@ export function Calculator({ choice,clearChoice,en, model, onModelChange, open, 
   const metric = (label: string, value: number | null | undefined, unit: string) => <div data-value-state={value == null ? "missing" : value < 0 ? "negative" : "available"}><dt>{label}</dt><dd>{value!=null ? <><span className={Math.abs(value)>=1e6?'metric-large':undefined}>{unit===t('сезонів','seasons')?formatPayback(value,en):format(value)}</span> <small>{unit}</small></> : <span className="metric-state">{t("Недостатньо даних","Insufficient data")}</span>}</dd></div>;
   const financialMetric=(label:string,value:number|null|undefined,unit:string)=>value==null?null:metric(label,value,unit);
   function chooseModel(id:string) { if(id===model)return; setEditKey(null);rememberEdit('model',true); setHasSavedScenario(true); setEditing(null); onModelChange(id); }
-  function comparison(m:EngineeringData['models'][number]):EngineeringResult { return calculateEngineering({...input,modelId:m.id,dryerPrice:number(modelPrices[m.id]??''),installation:null},data); }
+  const modelEstimates=useMemo(()=>{
+    if(!(open&&mobileStep===0)&&!showComparison)return null;
+    return new Map(data.models.map(m=>[m.id,calculateEngineering({...input,modelId:m.id,dryerPrice:number(modelPrices[m.id]??''),installation:null},data)]));
+  },[open,mobileStep,showComparison,input,modelPrices]);
+  function comparison(m:EngineeringData['models'][number]) { return modelEstimates!.get(m.id)!; }
   const other=data.models.find(m=>m.id===otherModel&&m.id!==model);
   const comparisonModels=other&&selected?[selected,other]:data.models;
   const otherHours=showComparison&&other?comparison(other).totalHours:null;
@@ -609,7 +617,7 @@ export function Calculator({ choice,clearChoice,en, model, onModelChange, open, 
         {mobileStep===0&&historyPanel}
         <fieldset className="calc-group" data-step="0" hidden={mobileStep!==0}><legend><Wheat size={18}/>{t('Що й скільки сушимо?','What are you drying and how much?')}</legend><div className="fields">
           {select('calc-model',t('Модель сушарки','Dryer model'),model,data.models.map(m=>{
-            const rate=open?(m.id===model?result.capacity:comparison(m).capacity):null;
+            const rate=open&&mobileStep===0?(m.id===model?result.capacity:comparison(m).capacity):null;
             return {value:m.id,label:rate==null?m.name:m.name+' · '+format(rate)+t(' т/год',' t/h')};
           }),chooseModel)}
           {select('calc-crop',t('Культура','Crop'),draft.cropId,data.crops.map(c=>{
@@ -716,7 +724,7 @@ export function Calculator({ choice,clearChoice,en, model, onModelChange, open, 
               {missingItems.length>0&&<span>{t('Для порівняння з елеватором потрібні додаткові дані.','More details are needed to compare costs with the elevator.')}</span>}
             </>:
             t('Вагу зерна після сушіння розраховано. Щоб визначити час, потрібні дані про швидкість сушіння.','The weight after drying is available. We need the drying rate to estimate the time.')}</p>}
-          {mobileStep===2&&<SeasonDifference en={en} result={result}/>}
+          {mobileStep===2&&<><SeasonDifference en={en} result={result}/><SeasonChart en={en} result={result} input={input}/></>}
           <details className="engineering-details output-details">
           <summary>{t('Час і продуктивність','Time and capacity')}</summary>
           <dl className="engineering-metrics engineering-primary-metrics" aria-live="polite">
@@ -738,7 +746,7 @@ export function Calculator({ choice,clearChoice,en, model, onModelChange, open, 
         {mobileStep===2&&calculatorActions}
         {mobileStep===2&&result.savings!=null&&<details className="cost-breakdown engineering-details">
           <summary>{t('Витрати за сезон і порівняння з елеватором','Season costs and elevator comparison')}</summary>
-          <CostGuide en={en} result={result} input={input}/>
+          <CostGuide en={en} result={result} input={input} showChart={false}/>
         </details>}
           <details className="buyer-summary">
             <summary>{t('Підсумок для покупця','Buyer summary')} · {selected?.name}</summary>
@@ -912,8 +920,8 @@ function SeasonDifference({en,result}:{en:boolean;result:EngineeringResult}){
   </p>;
 }
 
-function CostGuide({en,result,input}:{en:boolean;result:EngineeringResult;input:EngineeringInput}){
-  const [expanded,setExpanded]=useState(false);
+type CostProps={en:boolean;result:EngineeringResult;input:EngineeringInput};
+function SeasonChart({en,result,input}:CostProps){
   const t=(uk:string,english:string)=>en?english:uk;
   const format=(n:number,digits=2)=>n.toLocaleString(en?'en-GB':'uk-UA',{maximumFractionDigits:digits});
   const seasonalCosts=result.ownSystemCost!=null && result.elevatorCost!=null
@@ -922,9 +930,7 @@ function CostGuide({en,result,input}:{en:boolean;result:EngineeringResult;input:
     : [];
   const peakCost=Math.max(0,...seasonalCosts.map(item=>item.amount));
   if(!seasonalCosts.length||result.savings==null||input.volume<=0)return null;
-  const unit=t('грн','UAH');
-  const difference=result.savings/input.volume;
-  return <div className="cost-guide">
+  return (
           <figure className="seasonal-costs">
             <figcaption>{t('Скільки коштує висушити врожай','What it costs to dry your harvest')}</figcaption>
             {seasonalCosts.map(({label,amount})=><div key={label} data-cheaper={amount<peakCost}>
@@ -933,6 +939,17 @@ function CostGuide({en,result,input}:{en:boolean;result:EngineeringResult;input:
               {input.volume>0&&<span className="cost-per-tonne">{format(amount/input.volume)} {t('грн за тонну вологого зерна','UAH per tonne of wet grain')}</span>}
             </div>)}
           </figure>
+  );
+}
+function CostGuide({en,result,input,showChart=true}:CostProps&{showChart?:boolean}){
+  const [expanded,setExpanded]=useState(false);
+  const t=(uk:string,english:string)=>en?english:uk;
+  const format=(n:number,digits=2)=>n.toLocaleString(en?'en-GB':'uk-UA',{maximumFractionDigits:digits});
+  if(result.ownSystemCost==null||result.elevatorCost==null||result.savings==null||input.volume<=0)return null;
+  const unit=t('грн','UAH');
+  const difference=result.savings/input.volume;
+  return <div className="cost-guide">
+    {showChart&&<SeasonChart en={en} result={result} input={input}/>}
     <details className="tonne-note"><summary>{t('Як рахуємо витрати на тонну','How we calculate cost per tonne')}</summary>
     <p className="tonne-explanation">
       {t('Вартість сушіння тонни — це витрати за сезон, поділені на масу зерна до сушіння','Cost per tonne is the seasonal cost divided by the weight before drying')} ({format(input.volume,6)} {t('т','t')}).
@@ -951,7 +968,7 @@ function CostGuide({en,result,input}:{en:boolean;result:EngineeringResult;input:
           t('% ціни сушарки. Залишиться повернути ','% of the dryer price. Remaining amount: ')+format(result.investment-result.savings)+' '+unit+'.'}</span>
       </>:<b>{t('За цих тарифів економії для окупності немає.','These rates yield no savings to repay the dryer.')}</b>}
     </div>}
-    {result.investment!=null&&<SeasonCosts en={en} price={result.investment} own={seasonalCosts[0].amount} elevator={seasonalCosts[1].amount}/>}
+    {result.investment!=null&&<SeasonCosts en={en} price={result.investment} own={result.ownSystemCost} elevator={result.elevatorCost}/>}
     <SeasonPlan en={en} input={input} result={result}/>
     {input.fuelPrice!=null&&result.investment!=null&&<FuelCheck en={en} input={input} result={result} price={input.fuelPrice}/>}
     <details className="volume-check scenario-check" onToggle={e=>setExpanded(e.currentTarget.open)}>

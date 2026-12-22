@@ -106,7 +106,7 @@ export function ModelExplorer({en,savedIds,setSavedIds,onCalculate,open: control
           <label>{t('Доступні години (необов’язково)','Available hours (optional)')}<input aria-describedby="harvest-hours-help" inputMode="decimal" autoComplete="off" enterKeyHint="done" onKeyDown={advanceEstimate} value={hours} aria-invalid={!!hours&&!budget} onChange={e=>setHours(e.target.value)}/></label>
         </div>
         <span id="harvest-hours-help">{t('Для підбору моделі вкажіть загальний час роботи. Наприклад, 10 днів по 12 годин — це 120 годин.','Enter the time available for a recommendation. For example, 10 days at 12 hours a day gives you 120 hours.')}</span>
-        <p aria-live="polite">{localText(crop.label,en)}. {invalid?t('Введіть додатне число до 9 цифр перед комою.','Enter a positive number with up to 9 digits before the decimal point.'):dried>0?t('Орієнтовний час без простоїв за умовами цієї таблиці.','Estimated running time without downtime under the conditions shown.'):t('Введіть обсяг, щоб побачити час сушіння.','Enter a volume to see drying time.')}  {t('Оберіть модель, щоб перейти до її картки.','Choose a model to jump to its card.')}</p>
+        <p aria-live="polite">{localText(crop.label,en)}. {invalid?t('Введіть додатне число до 9 цифр перед комою.','Enter a positive number with up to 9 digits before the decimal point.'):dried>0?t('Орієнтовний час без простоїв за умовами цієї таблиці.','Estimated running time without downtime under the conditions shown.'):t('Введіть обсяг, щоб побачити час сушіння.','Enter a volume to see drying time.')}</p>
         <RegimeNote en={en} index={crops.indexOf(crop)}/>
         {dried>0&&!invalid&&<output className="harvest-overview">
           <span>{t('Після сушіння','After drying')} ≈ {dried<0.05?t('< 0,1','< 0.1'):dried.toLocaleString(en?'en-GB':'uk-UA',{maximumFractionDigits:1})} {t('т','t')}</span>
@@ -140,9 +140,8 @@ export function ModelExplorer({en,savedIds,setSavedIds,onCalculate,open: control
           })}
         </div>
       </details>
-      <details className="calculator-help model-choice-help"><summary>{t('Чим відрізняються моделі?','How do the models differ?')}</summary><p>{t('Більше тонн за годину означає, що сушарка швидше впорається з вашим урожаєм. Порівнюйте одну культуру за однакової вологості й температури. Витрати й окупність перевірте в калькуляторі.','More tonnes per hour means less time to dry your harvest. Compare the same crop at the same moisture levels and temperature. Use the calculator to check costs and payback.')}</p></details>
       <p className="gallery-conditions" aria-live="polite">{localText(crop.label,en)}</p>
-      <p className="gallery-series-note">{t('Фото спільне для всієї серії. Порівнюйте вихід сухого зерна за годину.','All models share one photo. Compare the tonnes of dry grain produced per hour.')}</p>
+      <p className="gallery-series-note">{t('Більше тонн за годину — швидше сушіння. Фото спільне для всієї серії.','More tonnes per hour means faster drying. One photo represents the series.')}</p>
       <div className="gallery-grid">
         {site.models.map(m=><article id={"gallery-"+m.id} className="gallery-card" data-selected={compareIds.includes(m.id)} key={m.id} data-current={onResume&&m.id===initialModelId?true:undefined}>
           <ModelPhoto name={m.name} src={m.image} en={en} onReturn={restorePosition} />
