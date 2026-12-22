@@ -72,9 +72,17 @@ export function ModelExplorer({en,savedIds,setSavedIds,onCalculate,open: control
   const setOpen=(value:boolean)=>{if(!value){rememberPosition();setConfirmClear(false);}setLocalOpen(value);onOpenChange?.(value);};
   const t=(uk:string,english:string)=>en?english:uk;
   return <>
-    <Dialog open={open} onOpenChange={value=>{if(!value&&onResume){rememberPosition();onResume();}else setOpen(value);}} onOpenChangeComplete={value=>{if(!value||!scrollBody.current)return;
-        if(initialModelId)jumpToModel(initialModelId);
-        else scrollBody.current.scrollTop=scrollPosition.current;}}><DialogContent id="model-gallery" data-covered={detailId!==null} className="arqon-dialog gallery-dialog" showCloseButton={false}>
+    <Dialog open={open} onOpenChange={value=>{if(!value&&onResume){rememberPosition();onResume();}else setOpen(value);}}>
+      <DialogContent id="model-gallery" initialFocus={()=>{
+        // Set the initial position before interaction, never after the opening animation.
+        const body=scrollBody.current;
+        if(!body)return true;
+        const card=initialModelId?document.getElementById('gallery-'+initialModelId):null;
+        if(!card){body.scrollTop=scrollPosition.current;return true;}
+        card.scrollIntoView({block:'start',behavior:'instant'});
+        rememberPosition();
+        return card.querySelector<HTMLElement>('h3')??true;
+      }} data-covered={detailId!==null} className="arqon-dialog gallery-dialog" showCloseButton={false}>
       <div className="model-dialog-header"><DialogClose className="modal-close" aria-label={t('Закрити галерею','Close gallery')}>×</DialogClose>
       <DialogTitle>{t('Моделі SAHARA','SAHARA models')}</DialogTitle>
       <DialogDescription className={onResume&&initialModelId?undefined:"sr-only"}>{onResume&&initialModelId?t('У розрахунку вибрано ','Current selection: ')+site.models.find(m=>m.id===initialModelId)?.name:t('Оберіть модель, перегляньте доступні характеристики та відкрийте розрахунок.','Choose a model, review available specifications, and open the calculator.')}</DialogDescription>{onResume&&<button type="button" className="text-link gallery-resume" onClick={()=>{rememberPosition();onResume();}}>{t("Повернутися до розрахунку","Return to calculation")}</button>}
