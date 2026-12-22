@@ -290,7 +290,7 @@ export default function Home({
             >
               ×
             </DialogClose>
-            <a className="button menu-calculator" href="#calculator" onClick={()=>{M(false);setCalculatorOpen(true);}}><CalculatorIcon size={18} aria-hidden="true"/>{t('Відкрити калькулятор','Open calculator')} <ArrowUpRight size={18}/></a>
+            <a className="button menu-calculator" href="#calculator" aria-haspopup="dialog" onClick={event=>{event.preventDefault();M(false);setCalculatorOpen(true);}}><CalculatorIcon size={18} aria-hidden="true"/>{t('Відкрити калькулятор','Open calculator')} <ArrowUpRight size={18}/></a>
             <nav className="menu-links">
               {nav.filter(([id])=>id!=="calculator" && (!wideMenu || id==="products" || !desktopSections.includes(id))).map(([id, label]) => {
                 const Icon=menuIcons[id];
@@ -365,7 +365,7 @@ export default function Home({
 
               <h2>{t('Шість моделей SAHARA','Six SAHARA models')}</h2>
               <ModelExplorer savedIds={savedIds} setSavedIds={setSavedIds} en={en} onResume={galleryFromCalculator?()=>{setGalleryOpen(false);setGalleryFromCalculator(false);setCalculatorOpen(true);}:undefined} open={galleryOpen} initialModelId={galleryModel} onOpenChange={value=>{setGalleryOpen(value);if(!value){setGalleryModel(null);setGalleryFromCalculator(false);}}} onCalculate={calculateModel} />
-              <a className="text-link" href="#calculator" aria-haspopup="dialog" onClick={event=>{event.currentTarget.focus();setCalculatorOpen(true);}}>{t('Відкрити калькулятор','Open calculator')}<ArrowUpRight size={18}/></a>
+              <a className="text-link" href="#calculator" aria-haspopup="dialog" onClick={event=>{event.preventDefault();event.currentTarget.focus();setCalculatorOpen(true);}}>{t('Відкрити калькулятор','Open calculator')}<ArrowUpRight size={18}/></a>
             </div>
           </div>
           <details className="home-extra model-list">

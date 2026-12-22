@@ -10,6 +10,8 @@ test('crop guide uses manufacturer values and comparison returns to the same pos
     await guide.locator('fieldset button').nth(index).click();
     await expect(guide.locator('p[aria-live]')).toContainText(spec.label.en);
     await expect(guide.locator('.regime-note')).toHaveCount(index===0?0:1);
+    await expect(page.locator('.gallery-conditions')).toHaveText(spec.label.en);
+    await expect(page.locator('.gallery-card .spec-conditions')).toHaveCount(0);
     const cards=page.locator('.gallery-card .gallery-capacity > div');
     await expect(cards).toHaveCount(6);
     await expect(cards.first().locator('.spec-crop')).toHaveText(spec.label.en.split(':')[0]);

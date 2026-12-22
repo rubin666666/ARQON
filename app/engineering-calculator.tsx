@@ -558,7 +558,7 @@ export function Calculator({ choice,clearChoice,en, model, onModelChange, open, 
         ].map(([label,value])=><tr key={label}><th scope="row">{label}</th><td>{value}</td></tr>)}</tbody></table>
         <h2>{t('Результати','Results')}</h2>
         <table><tbody>{[
-          [t('Продуктивність за висушеним зерном','Dried grain capacity'),printValue(result.capacity,t('т/год','t/h'))],
+          [t('Скільки зерна висохне за годину','Dried grain per hour'),printValue(result.capacity,t('т/год','t/h'))],
           [t('Тривалість власного сушіння','Own drying duration'),printValue(result.own?.days,t('діб','days'))],
           [t('Собівартість сушіння','Drying cost'),printValue(result.own?.perTonne,t('грн/т','UAH/t'))],
           [t('Власна сушарка','Own dryer'),printValue(result.ownSystemCost,currency)],
@@ -589,7 +589,7 @@ export function Calculator({ choice,clearChoice,en, model, onModelChange, open, 
         return;
       }
       if(value){const body=document.querySelector('.calculator-window-body');if(body && !body.contains(document.activeElement))body.scrollTop=savedScroll.current;}}} onOpenChange={value=>{if(!value){clearChoice();clearTarget();cancelPdf();setFocusTarget(null);setLeadInput(null);setPdfOpen(false);setClientName('');setClientContact('');}onOpenChange(value);}}><DialogContent className="engineering-calculator calculator-window calculator-wizard" showCloseButton={false}>
-      <div className="calculator-window-heading"><div><DialogTitle>{t('Калькулятор ефективності','Efficiency calculator')}</DialogTitle><DialogDescription>{mobileStep===0?t('Виберіть модель, культуру й обсяг зерна. Ціни можна додати пізніше.','Choose a model, crop and grain volume. You can add prices later.'):mobileStep===1?t('Введіть відомі ціни. Невідомі залиште порожніми.','Enter the prices you know. Leave unknown prices blank.'):t('Оцінка за вашими умовами на один сезон.','Estimate for one season under your conditions.')}</DialogDescription></div><DialogClose className="modal-close" aria-label={t('Закрити калькулятор','Close calculator')}/></div>
+      <div className="calculator-window-heading"><div><DialogTitle>{t('Калькулятор ефективності','Efficiency calculator')}</DialogTitle><DialogDescription>{mobileStep===0?t('Скільки часу займе сушіння? Для цього кроку ціни не потрібні.','How long will drying take? No prices needed for this step.'):mobileStep===1?t('Скільки коштує сушіння? Заповніть лише відомі ціни.','What will drying cost? Enter only the prices you know.'):t('Ваш результат за один сезон.','Your estimate for one season.')}</DialogDescription></div><DialogClose className="modal-close" aria-label={t('Закрити калькулятор','Close calculator')}/></div>
       <ol className="calculator-progress" aria-label={t('Кроки калькулятора','Calculator steps')}>{[t('Зерно та модель','Grain and model'),t('Ціни й витрати','Prices and costs'),t('Результат','Results')].map((label,index)=><li key={label} data-complete={index<mobileStep} aria-current={mobileStep===index?'step':undefined}><button type="button" aria-current={mobileStep===index?'step':undefined} onClick={()=>{if(index===mobileStep)return;if(index===2)viewResults();else if(index===0||!revealError('#calculator-inputs [data-step="0"]'))goToStep(index);}}><span>{index<mobileStep?<Check size={16} aria-label={t('Пройдено','Completed')}/>:index+1}</span>{label}</button></li>)}</ol>
       <div className="calculator-context" aria-label={t('Обрані умови','Selected conditions')}><strong>{selected?.name}</strong><span>{data.crops.find(c=>c.id===draft.cropId)?.[en?'en':'uk']}</span><span>{format(input.volume)} {t('т','t')}</span><span>{draft.initialMoisture}% → {draft.finalMoisture}%</span></div>
       <div className="calculator-window-body" onScroll={event=>{if(open)savedScroll.current=event.currentTarget.scrollTop;}}>
@@ -602,7 +602,7 @@ export function Calculator({ choice,clearChoice,en, model, onModelChange, open, 
         {mobileStep===1&&<p className="engineering-caption">{t('Для порівняння вкажіть ціни на паливо й електроенергію та тариф елеватора. Для окупності додайте ціну сушарки.','Enter fuel and electricity prices and the elevator rate to compare costs. Add the dryer price to estimate payback.')}</p>}
         </CompactDisclosure>
         {mobileStep===0&&historyPanel}
-        <fieldset className="calc-group" data-step="0" hidden={mobileStep!==0}><legend><Wheat size={18}/>{t('01 — Зерно та модель','01 — Grain and model')}</legend><div className="fields">
+        <fieldset className="calc-group" data-step="0" hidden={mobileStep!==0}><legend><Wheat size={18}/>{t('Що й скільки сушимо?','What are you drying and how much?')}</legend><div className="fields">
           {select('calc-model',t('Модель сушарки','Dryer model'),model,data.models.map(m=>{
             const rate=open?(m.id===model?result.capacity:comparison(m).capacity):null;
             return {value:m.id,label:rate==null?m.name:m.name+' · '+format(rate)+t(' т/год',' t/h')};
@@ -613,8 +613,8 @@ export function Calculator({ choice,clearChoice,en, model, onModelChange, open, 
             const label=regime ? cropName+' · '+(c.maxIncomingMoisture ?? regime.input)+'% → '+regime.output+'%' : cropName;
             return {value:c.id,label};
           }),applyReference)}
-          {numeric('dailyHours',t('Робочих годин на добу','Operating hours per day'),true)}
-          {numeric('volume',t('Прогнозований урожай за сезон, т','Forecast total seasonal harvest, t'),true)}
+          {numeric('dailyHours',t('Скільки годин на добу?','How many hours a day?'),true)}
+          {numeric('volume',t('Скільки тонн до сушіння?','How many tonnes before drying?'),true)}
         </div>
         {mobileStep===0&&result.status!=='invalid'&&result.own?.hours!=null&&<output className="time-preview">
           {t('Час сушіння вашого зерна','Drying time for your grain')} · <b>{format(result.own.hours)} {t('год','h')}</b>
@@ -629,8 +629,8 @@ export function Calculator({ choice,clearChoice,en, model, onModelChange, open, 
             <span>{t('Основні ціни й тарифи','Key prices and rates')} · {priceCount}/{priceKeys.length}</span>
             <progress value={priceCount} max={priceKeys.length}/>
           </label>
-          <div className="calculator-price-grid"><fieldset className="calc-group"><legend><Fuel size={18}/>{t('Енергоносії','Energy')}</legend><div className="fields">
-          {select('eng-fuel',t('Паливо для розрахунку','Scenario fuel'),draft.fuelId,data.fuels.map(f=>({value:f.id,label:f[en?'en':'uk']})),value=>{setEditKey(null);rememberEdit('fuel',true);setHasSavedScenario(true);setDraft(d=>({...d,fuelId:value,fuelPrice:''}));})}
+          <div className="calculator-price-grid"><fieldset className="calc-group"><legend><Fuel size={18}/>{t('Паливо й електрика','Fuel and electricity')}</legend><div className="fields">
+          {select('eng-fuel',t('Яке паливо використовуєте?','Which fuel do you use?'),draft.fuelId,data.fuels.map(f=>({value:f.id,label:f[en?'en':'uk']})),value=>{setEditKey(null);rememberEdit('fuel',true);setHasSavedScenario(true);setDraft(d=>({...d,fuelId:value,fuelPrice:''}));})}
           {numeric('fuelPrice',`${t('Ціна палива','Fuel price')}, ${t('грн','UAH')}/${fuelUnit}`,true)}
           {numeric('electricityPrice',t('Електроенергія, грн/кВт·год','Electricity, UAH/kWh'),true)}
         </div><details className="calculator-help"><summary id="calc-method">{t('Як рахуємо','How we calculate')}</summary><p className="engineering-caption">{t('ККД: газ і дизель — 90%, щепа — 65%. Тепловтрати 5%, потім рекуперація 20%. Нагрів сухої речовини до 50 °C. Для соняшнику — до 45 °C. Електрична потужність уже враховує коефіцієнт 0,8. Витрата розрахункова, не паспортна.','Efficiency: gas/diesel 90%, wood chips 65%. Apply 5% losses, then 20% recovery. Dry matter heated to 50 °C. Sunflower is heated to 45 °C. Electrical power already includes the 0.8 factor. Consumption is calculated, not a rated specification.')}</p><p className="engineering-caption">{t('Рекуперація — повторне використання частини тепла в процесі сушіння. ККД показує, яка частка енергії палива використовується корисно.','Heat recovery reuses part of the heat in the drying process. Efficiency describes the share of fuel energy put to useful work.')}</p></details>
@@ -691,7 +691,7 @@ export function Calculator({ choice,clearChoice,en, model, onModelChange, open, 
 
         <p className="engineering-status" data-status={result.status}>{result.status==='invalid' ? t('Перевірте введені дані','Check your inputs') : result.status==='ready' ? t('Попередня оцінка','Preliminary estimate') : t('Частковий розрахунок','Partial estimate')}</p>
         {result.status==='partial'&&missingItems.length>0&&<button type="button" className="text-link missing-jump" onClick={()=>focusField('missing-summary')}>
-          {t('Чого бракує','Missing data')} ({missingItems.length}) ↓
+          {t('Що ще ввести?','Missing data')} ({missingItems.length}) ↓
         </button>}
         </div>
         {result.status==='invalid' ? <p className="error" role="alert">{result.warnings.map(k=>warnings[k] || warnings.INVALID_INPUT).join(' ')}</p> : <>
@@ -704,9 +704,12 @@ export function Calculator({ choice,clearChoice,en, model, onModelChange, open, 
           {result.savings==null&&<p className="buyer-verdict">{result.own?.hours!=null?
             <>{t('Час сушіння вашого врожаю','Drying time for your harvest')}
               <strong>{result.own.hours>0&&result.own.hours<0.01?'< '+format(0.01):format(result.own.hours)} {t('год','h')}</strong>
-              <span>{t('Для порівняння з елеватором додайте ціни й тарифи.','Add prices and rates to compare with the elevator.')}</span>
+              {result.own.days!=null&&result.own.days>0&&<span>
+                {t('Якщо сушити по','At')} {draft.dailyHours} {t('год на добу, завершите на','hours a day, you’ll finish on day')} {format(Math.ceil(result.own.days))}{t('-й день.','.')}
+              </span>}
+              {missingItems.length>0&&<span>{t('Для порівняння з елеватором потрібні додаткові дані.','More details are needed to compare costs with the elevator.')}</span>}
             </>:
-            t('Доступний баланс зерна. Для оцінки часу бракує даних про продуктивність.','Grain balance is available. Timing needs confirmed output data.')}</p>}
+            t('Вагу зерна після сушіння розраховано. Щоб визначити час, потрібні дані про швидкість сушіння.','The weight after drying is available. We need the drying rate to estimate the time.')}</p>}
           {mobileStep===2&&<SeasonDifference en={en} result={result}/>}
           <details className="engineering-details output-details">
           <summary>{t('Час і продуктивність','Time and capacity')}</summary>
@@ -885,7 +888,7 @@ function SeasonDifference({en,result}:{en:boolean;result:EngineeringResult}){
     ? Math.abs(result.savings / result.elevatorCost) * 100 : null;
 
   return <p className="seasonal-difference" data-loss={result.savings<0}>
-    {result.savings===0?t('Витрати однакові','Costs are equal'):result.savings>0?t('Економія з власною сушаркою','Savings with your own dryer'):t('Додаткові витрати з власною сушаркою','Extra cost with your own dryer')}
+    {result.savings===0?t('Витрати однакові','Costs are equal'):result.savings>0?t('За сезон ви заощадите на власній сушарці','Savings with your own dryer this season'):t('За сезон власне сушіння обійдеться дорожче на','Extra cost with your own dryer this season')}
     <b>{format(Math.abs(result.savings))} {t('грн','UAH')}</b>
     {relativeCostChange != null && relativeCostChange > 0 && Number.isFinite(relativeCostChange) &&
       <span className="seasonal-rate">

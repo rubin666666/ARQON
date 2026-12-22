@@ -14,7 +14,7 @@ export function WhyDry({en}:{en:boolean}){
       <p>{t('Вологе зерно може зіпсуватися на складі. Сушарка видаляє зайву вологу перед зберіганням.','Damp grain can spoil in storage. A dryer removes excess moisture before you store it.')}</p>
     </div>
     <details className="home-extra drying-options">
-      <summary>{t('Як сушать зерно на елеваторі та у господарстві','Drying at a grain elevator or on your farm')}</summary>
+      <summary>{t('Своя сушарка чи елеватор?','Your own dryer or a grain elevator?')}</summary>
     <ol className="grain-path">
       {([
         [Droplets,t('Завантаження','Loading'),t('Вологе зерно потрапляє в бункер.','Wet grain enters the hopper.')],
@@ -131,7 +131,7 @@ export function DryerFinder({en,details,calculate,ids,setIds}:{ids:string[];setI
       <p>{t('Скільки тонн вологого зерна кожна модель встигне висушити за ваш графік.','How many tonnes of wet grain each model can dry in the time you have.')}</p>
       <ul>{estimates.map(({model,maxWet})=><li key={model.id}><b>{model.name}</b> {maxWet>0?amount(Math.floor(maxWet*100)/100)+t(' т',' t'):'—'}</li>)}</ul>
     </details>}
-    <details className="finder-help"><summary>{t('Як читати показники','How to read the figures')}</summary><p className="finder-mode">{localText(crop.label,en)}</p><p>{t('Відсотки показують вологість до й після сушіння. Продуктивність у т/год — скільки тонн сухого зерна виходить за годину.','Percentages show moisture before and after drying. Output in t/h means tonnes of dried grain per hour.')}</p></details>
+    <details className="finder-help"><summary>{t('Як читати показники','How to read the figures')}</summary>{!(tonnes>0&&budget>0&&!invalid)&&<p className="finder-mode">{localText(crop.label,en)}</p>}<p>{t('Відсотки показують вологість до й після сушіння. Продуктивність у т/год — скільки тонн сухого зерна виходить за годину.','Percentages show moisture before and after drying. Output in t/h means tonnes of dried grain per hour.')}</p></details>
     {saved.length>0&&<div className="saved-dryers">
       <strong>{t('Збережені моделі','Saved models')}</strong>
       {saved.map(({model})=><div key={model.id}>

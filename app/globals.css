@@ -8246,3 +8246,6 @@ html .calculator-window .field-feedback:has(.engineering-field-error) { height:a
 .faster-option summary { text-wrap:balance; }
 .faster-option[open] article { margin-top:10px; }
 html .calculator-window .calc-advanced .advanced-group { background:none; border:0; padding-inline:0; box-shadow:none; }
+
+.gallery-dialog .gallery-conditions { font-weight:600; line-height:1.5; margin:12px 0 4px; text-wrap:balance; }
+html .gallery-dialog .gallery-card-copy .gallery-capacity dt { min-height:0; align-self:center; }
