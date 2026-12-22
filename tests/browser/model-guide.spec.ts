@@ -40,6 +40,7 @@ test('returning from gallery keeps the calculator step and billing unit',async({
   const hint=page.locator('#eng-elevatorTariff-hint');
   await expect(hint).toContainText('multiplier of 10');
   await page.locator('input[name="elevator-basis"][value="tonne"]').check();
+  if(await page.locator('.calculator-model-options:not([open])').count())await page.locator('.calculator-model-options summary').click();
   await page.locator('.calculator-browse-models').click();
   await page.getByRole('button',{name:'Close gallery',exact:true}).click();
   await expect(page.locator('.calculator-progress [aria-current="step"] button')).toContainText('Prices and costs');

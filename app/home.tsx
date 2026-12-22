@@ -11,7 +11,7 @@ import { Calculator } from './engineering-calculator';
 import { CompactDisclosure } from './compact-disclosure';
 import { About } from './about';
 
-import {DryerFinder,WhyDry} from './buyer-guide';
+import {DryerFinder} from './buyer-guide';
 import type {DryerChoice} from './dryer-fit';
 import { Technology } from './technology';
 
@@ -320,7 +320,7 @@ export default function Home({
       </header>
       <main id="main">
         <div className="first-screen">
-        <section className="hero">
+        <div className="hero">
           <div className="hero-copy">
             <p className="eyebrow hero-slogan">{t('Продаж обладнання ARQON', 'Equipment sales by ARQON')}</p>
             <h1>{t('Зерносушарки','Grain dryers')} <em>SAHARA</em> <span>{t('для вашого господарства','for your farm')}</span></h1>
@@ -349,10 +349,9 @@ export default function Home({
             </div>}
 
           </div>
-        </section>
+        </div>
 
         </div>
-        <WhyDry en={en}/>
         <Technology en={en} />
         <section id="products" className="section" onPointerEnter={preparePreview} onFocus={preparePreview} onPointerDown={preparePreview}>
           <DryerFinder ids={savedIds} setIds={setSavedIds} en={en} details={setDetailModel} calculate={(id,preset)=>{setChoice(preset);calculateModel(id);}}/>

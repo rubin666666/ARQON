@@ -8,6 +8,7 @@ test('gallery round trip keeps crop, quantities and separate model quotes',async
  await page.locator('#calc-crop').selectOption('sunflower');
  await page.getByRole('button',{name:'Next',exact:true}).click();
  await fill(page,'dryerPrice','1111111');await fill(page,'fuelPrice','72.5');
+ if(await page.locator('.calculator-model-options:not([open])').count())await page.locator('.calculator-model-options summary').click();
  await page.getByRole('button',{name:'Browse models — inputs saved',exact:true}).click();
  await page.locator('#model-gallery').getByRole('button',{name:'Calculate S10',exact:true}).click();
  await page.getByRole('button',{name:/Grain and model/}).click();
@@ -19,6 +20,7 @@ test('gallery round trip keeps crop, quantities and separate model quotes',async
  await expect(page.locator('#eng-fuelPrice')).toHaveValue('72.5');
  await expect(page.locator('#eng-dryerPrice')).toHaveValue('');
  await fill(page,'dryerPrice','2222222');
+ if(await page.locator('.calculator-model-options:not([open])').count())await page.locator('.calculator-model-options summary').click();
  await page.getByRole('button',{name:'Browse models — inputs saved',exact:true}).click();
  await page.locator('#model-gallery').getByRole('button',{name:'Calculate S9',exact:true}).click();
  await page.getByRole('button',{name:/Prices and costs/}).click();

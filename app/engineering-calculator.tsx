@@ -479,8 +479,13 @@ export function Calculator({ choice,clearChoice,en, model, onModelChange, open, 
   ];
   const calculatorActions=<div className="calculator-actions-row">
     <div className="calculator-tools">{previousEdit&&<button type="button" className="text-link" onClick={undoEdit}><RotateCcw size={16}/>{t("Скасувати останню зміну","Undo last change")}</button>}{baseline&&<span className="engineering-caption">{t("Сценарій A зафіксовано. Змініть дані для сценарію B.","Scenario A pinned. Edit inputs for scenario B.")}</span>}</div>
-    <DialogClose className="text-link finder-return" onClick={()=>{returnToFinder.current=true;}}>{t('← Підібрати за обсягом','← Find by grain volume')}</DialogClose>
-    <button type="button" className="text-link calculator-browse-models" onClick={()=>{setPreviousEdit(null);setEditKey(null);onBrowseModels();}}>{t("Переглянути моделі","Browse models")}<span className="saved-input-note">{t(" — дані збережено"," — inputs saved")}</span></button>
+    <details key={mobileStep} className="calculator-model-options">
+      <summary>{t('Підібрати іншу сушарку','Choose another dryer')}</summary>
+      <div>
+        <DialogClose className="text-link finder-return" onClick={()=>{returnToFinder.current=true;}}>{t('← Підібрати за обсягом','← Find by grain volume')}</DialogClose>
+        <button type="button" className="text-link calculator-browse-models" onClick={()=>{setPreviousEdit(null);setEditKey(null);onBrowseModels();}}>{t("Переглянути моделі","Browse models")}<span className="saved-input-note">{t(" — дані збережено"," — inputs saved")}</span></button>
+      </div>
+    </details>
   </div>;
   const pairRows=pair.flatMap(id=>{
     const saved=restore(id);
@@ -593,7 +598,7 @@ export function Calculator({ choice,clearChoice,en, model, onModelChange, open, 
       <ol className="calculator-progress" aria-label={t('Кроки калькулятора','Calculator steps')}>{[t('Зерно та модель','Grain and model'),t('Ціни й витрати','Prices and costs'),t('Результат','Results')].map((label,index)=><li key={label} data-complete={index<mobileStep} aria-current={mobileStep===index?'step':undefined}><button type="button" aria-current={mobileStep===index?'step':undefined} onClick={()=>{if(index===mobileStep)return;if(index===2)viewResults();else if(index===0||!revealError('#calculator-inputs [data-step="0"]'))goToStep(index);}}><span>{index<mobileStep?<Check size={16} aria-label={t('Пройдено','Completed')}/>:index+1}</span>{label}</button></li>)}</ol>
       <div className="calculator-context" aria-label={t('Обрані умови','Selected conditions')}><strong>{selected?.name}</strong><span>{data.crops.find(c=>c.id===draft.cropId)?.[en?'en':'uk']}</span><span>{format(input.volume)} {t('т','t')}</span><span>{draft.initialMoisture}% → {draft.finalMoisture}%</span></div>
       <div className="calculator-window-body" onScroll={event=>{if(open)savedScroll.current=event.currentTarget.scrollTop;}}>
-      {(mobileStep!==2||result.status==='invalid')&&calculatorActions}<h3 id="calculator-step-title" className="sr-only" tabIndex={-1}>{t(`Крок ${mobileStep+1} з 3`,`Step ${mobileStep+1} of 3`)}</h3>
+      {(mobileStep===1||(mobileStep===2&&result.status==='invalid'))&&calculatorActions}<h3 id="calculator-step-title" className="sr-only" tabIndex={-1}>{t(`Крок ${mobileStep+1} з 3`,`Step ${mobileStep+1} of 3`)}</h3>
     <div className="calculator" data-editing={mobileStep!==2}>
       <div className="calc-fields" id="calculator-inputs" hidden={mobileStep===2}>
         <CompactDisclosure maxWidth={1000} className="calculator-instructions" label={t('Як заповнити','How to fill in')}>
@@ -623,6 +628,7 @@ export function Calculator({ choice,clearChoice,en, model, onModelChange, open, 
         {mobileStep===0&&result.status!=='invalid'&&result.own?.hours!=null&&priceKeys.every(key=>!draft[key])&&
           <button type="button" className="text-link time-only" onClick={viewResults}>{t('Показати результат без цін','See results without prices')} →</button>}
         {reference && <div className="engineering-reference"><p>{data.crops.find(c=>c.id===draft.cropId)?.[en?'en':'uk']}: <b className="moisture-readout"><span>{draft.initialMoisture}%</span> → <span>{draft.finalMoisture}%</span></b></p><details className="calculator-help"><summary>{t('Як читати ці цифри?','What do these numbers mean?')}</summary><p>{t('Вхідна вологість — частка води в зерні до сушіння; кінцева — після сушіння. т/год висушеного зерна — маса продукту після сушіння за одну годину, а не маса вологого зерна на вході.','Incoming moisture is the water content before drying; final moisture is the water content after drying. t/h dried grain is the mass produced after drying per hour, not the incoming wet grain mass.')}</p>{result.capacity!==null&&<p>{t('Продуктивність за даними виробника','Manufacturer capacity')}: <b>{result.capacity} {t('т/год висушеного зерна','t/h dried grain')}</b></p>}</details>{result.missing.includes('CAPACITY_CURVE')&&<p>{t('Продуктивність для оновленої вологості ще уточнюється. Баланс зерна розраховано; час, повна собівартість та окупність з’являться після підтвердження даних виробником.','Capacity for the updated moisture is pending confirmation. Grain balance is calculated; duration, full cost and payback will be available once manufacturer data is confirmed.')}</p>}</div>}</fieldset>
+        {mobileStep===0&&calculatorActions}
         <div data-step="1" hidden={mobileStep!==1}>
 
           <label className="price-progress">
@@ -744,7 +750,7 @@ export function Calculator({ choice,clearChoice,en, model, onModelChange, open, 
         {open&&mobileStep===2&&<SeasonInsights fuelUnit={fuelUnit} key={serialized} en={en} input={input} result={result} model={selected?.name??model} data={data}/>}
         {mobileStep===2&&historyPanel}
         <details className="engineering-details result-conditions"><summary>{t('Умови цього розрахунку','Conditions for this calculation')}</summary><dl><div><dt>{t('Обсяг зерна','Grain volume')}</dt><dd>{format(input.volume)} {t('т','t')}</dd></div><div><dt>{t('Вологість до → після','Moisture before → after')}</dt><dd>{draft.initialMoisture}% → {draft.finalMoisture}%</dd></div><div><dt>{t('Робочий графік','Operating schedule')}</dt><dd>{draft.dailyHours} {t('год/добу','h/day')}</dd></div></dl><button type="button" className="text-link" onClick={()=>goToStep(0)}>{t('Редагувати умови','Edit conditions')}</button></details>
-          {missingItems.length>0 && <details className="engineering-details missing-inputs" open>
+          {missingItems.length>0 && <details className="engineering-details missing-inputs">
             <summary id="missing-summary">{t('Що потрібно для повного розрахунку','What is needed for a complete calculation')} ({missingItems.length})</summary>
             <ul>{missingItems.map(({id,label},index) => <li key={id || label}>
               <span id={'missing-label-'+index}>{label}</span>

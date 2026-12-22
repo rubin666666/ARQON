@@ -8,11 +8,7 @@ import {dryerFit,type DryerChoice} from './dryer-fit';
 
 export function WhyDry({en}:{en:boolean}){
   const t=(ua:string,eng:string)=>en?eng:ua;
-  return <section className="section why-dry" id="why-dry">
-    <div className="section-heading">
-      <h2>{t('Навіщо вам зерносушарка?','Why do you need a grain dryer?')}</h2>
-      <p>{t('Вологе зерно може зіпсуватися на складі. Сушарка видаляє зайву вологу перед зберіганням.','Damp grain can spoil in storage. A dryer removes excess moisture before you store it.')}</p>
-    </div>
+  return <div className="why-dry" id="why-dry">
     <details className="home-extra drying-options">
       <summary>{t('Своя сушарка чи елеватор?','Your own dryer or a grain elevator?')}</summary>
     <ol className="grain-path">
@@ -26,17 +22,24 @@ export function WhyDry({en}:{en:boolean}){
     <div className="dry-options">
       <div>
         <h3>{t('На елеваторі','At a grain elevator')}</h3>
-        <p>{t('Купувати обладнання не потрібно.','No equipment purchase required.')}</p>
-        <p>{t('Ви відвозите зерно й оплачуєте сушіння за тарифом елеватора.','Deliver the grain and pay the elevator’s drying rate.')}</p>
+        <dl>
+          <dt>{t('Покупка','Purchase')}</dt><dd>{t('Купувати сушарку не потрібно.','No dryer purchase needed.')}</dd>
+          <dt>{t('Графік','Schedule')}</dt><dd>{t('Узгоджуєте час приймання зерна з елеватором.','Arrange delivery with the elevator.')}</dd>
+          <dt>{t('Витрати','Costs')}</dt><dd>{t('Тариф за сушіння й доставка зерна.','Drying fees and grain transport.')}</dd>
+        </dl>
       </div>
       <div>
         <h3>{t('У своєму господарстві','On your farm')}</h3>
-        <p>{t('Ви купуєте сушарку й самі плануєте роботу.','Buy a dryer and set your own schedule.')}</p>
-        <p>{t('Ви оплачуєте паливо, електрику та обслуговування.','Pay for fuel, electricity and maintenance.')}</p>
+        <dl>
+          <dt>{t('Покупка','Purchase')}</dt><dd>{t('Купуєте власну сушарку.','Buy your own dryer.')}</dd>
+          <dt>{t('Графік','Schedule')}</dt><dd>{t('Самі вирішуєте, коли сушити зерно.','Decide when to dry your grain.')}</dd>
+          <dt>{t('Витрати','Costs')}</dt><dd>{t('Паливо, електрика й обслуговування.','Fuel, electricity and maintenance.')}</dd>
+        </dl>
       </div>
     </div>
+    <a className="finder-shortcut" href="#products">{t('Підібрати сушарку','Find a dryer')} <ArrowRight size={16} aria-hidden="true"/></a>
     </details>
-  </section>;
+  </div>;
 }
 
 export function DryerFinder({en,details,calculate,ids,setIds}:{ids:string[];setIds:(ids:string[])=>void;en:boolean;details:(id:string)=>void;calculate:(id:string,choice:DryerChoice)=>void}){
@@ -69,7 +72,7 @@ export function DryerFinder({en,details,calculate,ids,setIds}:{ids:string[];setI
   };
   const preset={...(byDays?{dailyHours:daily}:{}),cropId:regime.id,volume:volume.trim().replace(',','.'),availableHours:hours.trim().replace(',','.')};
   const hints=[
-    t('Вкажіть культуру, вагу зерна й час. Ми підберемо сушарку.','Enter your crop, grain weight and time to find a dryer.'),
+    t('Вкажіть вагу зерна й час у годинах або днях.','Enter your grain weight and time in hours or days.'),
     t('Залишилося вказати, скільки тонн зерна потрібно висушити.','Enter the weight of your grain in tonnes to see a recommendation.'),
     t('Вкажіть, скільки годин маєте на сушіння, або виберіть «Робочі дні».','Enter the hours available for drying or choose “Working days”.'),
   ];
@@ -112,7 +115,8 @@ export function DryerFinder({en,details,calculate,ids,setIds}:{ids:string[];setI
           <p className="fit-reason">
             {t('На ваш урожай потрібно','Your harvest takes')} <b>{amount(Math.ceil(recommended.duration!*100)/100)} {t('год','h')}</b> {t('із доступних','out of')} {amount(budget)} {t('год','available hours')}.{' '}
             {slower?t('Менш продуктивній моделі','The next smaller model')+' '+slower.model.name+' '+t('забракне','would need')+' '+amount(Math.ceil((slower.duration!-budget)*100)/100)+' '+t('год.','h more.'):
-              t('Це найменша за продуктивністю модель серії.','This is the lowest-output model in the series.')}
+              t('Для цього обсягу вистачить найменшої моделі.','The smallest model can handle this amount.')}
+            {byDays&&<> {t('За вашим графіком сушіння завершиться на','On your schedule, drying finishes on day')} {Math.ceil(recommended.duration!/Number(daily))}{t('-й день.','.')}</>}
           </p>
 
           <div className="fit-grid">

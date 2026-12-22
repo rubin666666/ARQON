@@ -2,6 +2,7 @@
 /* oxlint-disable jsx-a11y/no-noninteractive-tabindex -- The stage description must support keyboard scrolling. */
 import { useRef, useState } from 'react';
 import { site, localText, asset } from '@/lib/site';
+import { WhyDry } from './buyer-guide';
 import { DiagramViewer } from './diagram-viewer';
 import { DryingMarkers, DryingProcess } from './drying-process';
 import { MobileDisclosure } from './mobile-disclosure';
@@ -70,7 +71,8 @@ export function Technology({en}:{en:boolean}){
  const flows=[['hot',t('Гаряче повітря','Hot air')],['warm',t('Тепле повітря','Warm air')],['medium',t('Повітря середньої температури','Intermediate-temperature air')],['cold',t('Холодне повітря','Cold air')],['grain',t('Рух зерна','Grain movement')]];
  const alt=t('Розріз сушарки SAHARA з кольоровими стрілками потоків повітря та руху зерна.','SAHARA dryer cutaway with colored airflow arrows and grain movement.');
  const legend=<ul className="flow-legend">{flows.map(([id,label])=><li key={id}><span className={'flow-key flow-'+id} aria-hidden="true"><ArrowRight size={20} strokeWidth={2.25}/></span>{label}</li>)}</ul>;
- return <section id="technology" className="section dryer-technology"><div className="section-heading"><div><h2>{t('Як працює','How it works')} <em>SAHARA</em></h2></div></div>
+ return <section id="technology" className="section dryer-technology"><div className="section-heading"><div><h2>{t('Як працює','How it works')} <em>SAHARA</em></h2>
+ <p className="drying-purpose">{t('Вологе зерно може зіпсуватися на складі. Сушарка видаляє зайву вологу й охолоджує зерно перед зберіганням.','Damp grain can spoil in storage. The dryer removes excess moisture and cools the grain before storage.')}</p></div></div>
  <nav className="technology-stage-nav" aria-label={t('Етапи на схемі','Stages on the diagram')}>{[description.steps[0],description.steps[1],description.steps[4]].map((stage,index)=><button type="button" key={stage.title.en} aria-pressed={activeStage===index+1} aria-controls="drying-stage-description" onClick={()=>selectStage(index+1)}><span>{index+1}</span>{copy(stage.title)}</button>)}</nav>
  <figure className="flow-figure"><div className="flow-visual"><Dialog><div className="flow-image-button"><span className="flow-image-stage"><picture><source media="(max-width: 760px)" srcSet={asset('/images/sahara-flow-mobile.webp')}/><Image src={asset('/images/sahara-flow-v2.webp')} srcSet={`${asset('/images/sahara-flow-mobile.webp')} 768w, ${asset('/images/sahara-flow-v2.webp')} 1536w`} sizes="(max-width: 760px) min(90vw, 39svh), 65vw" decoding="async" alt={alt} width={1536} height={864} loading="lazy" fetchPriority="low"/></picture><DryingMarkers activeStage={activeStage} en={en} onSelect={selectStage}/></span><DialogTrigger className="flow-enlarge-button" aria-label={t('Збільшити схему сушіння','Enlarge drying diagram')}><span className="flow-zoom">{t('Збільшити схему','Enlarge diagram')}<ArrowUpRight size={18}/></span></DialogTrigger></div><DialogContent className="arqon-dialog flow-dialog" showCloseButton={false} aria-describedby={undefined}><DialogTitle>{t('Як працює SAHARA','How SAHARA works')}</DialogTitle><DialogClose className="modal-close" aria-label={t('Закрити схему','Close diagram')}>×</DialogClose><DryingProcess en={en} compact activeStage={activeStage}/><DiagramViewer annotations={<DryingMarkers activeStage={activeStage}/>} src={asset('/images/sahara-flow-v2.webp')} alt={alt} en={en}/>{legend}</DialogContent></Dialog><div className="flow-caption"><h3>{t('Пояснення потоків','Flow legend')}</h3>{legend}<p className="visualization-note">{t('Схематична візуалізація за матеріалами виробника.','Conceptual visualization adapted from the manufacturer’s illustration.')}</p></div></div><section id="drying-stage-description" ref={descriptionPanel} className="flow-description" onScroll={event=>trackStage(event.currentTarget)} tabIndex={0} aria-label={t('Опис етапів сушіння — прокручуйте','Drying stages — scroll to read')}><p className="flow-scroll-hint">{t('Натисніть 1–3 на схемі або гортайте опис ↓','Tap 1–3 on the diagram or scroll the description ↓')}</p><DryingProcess en={en} activeStage={activeStage}/></section></figure>
 
@@ -87,5 +89,6 @@ export function Technology({en}:{en:boolean}){
      <DryerPanels en={en}/>
    </DialogContent>
  </Dialog>
+ <WhyDry en={en}/>
  </section>;
 }

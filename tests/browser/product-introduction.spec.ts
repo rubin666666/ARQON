@@ -12,7 +12,10 @@ for(const en of [false,true])test(`${en?'EN':'UA'} introduction explains the pro
  await expect(page.locator('.grain-path')).toBeVisible();
  const order=await page.locator('main section[id]').evaluateAll(nodes=>nodes.map(node=>node.id));
  expect(order).not.toContain('dryer-benefits');
- expect(order.indexOf('why-dry')).toBeLessThan(order.indexOf('technology'));
+ await expect(page.locator('#technology #why-dry')).toHaveCount(1);
+ await expect(page.locator('.dry-options dt')).toHaveCount(6);
+ await expect(page.locator('.finder-shortcut')).toHaveAttribute('href','#products');
+ expect(order.filter(id=>['technology','products','calculator','about','faq'].includes(id))).toEqual(['technology','products','calculator','about','faq']);
  expect(order.indexOf('technology')).toBeLessThan(order.indexOf('products'));
  await expect(page.locator('.product-preview')).toHaveCount(6);
  await expect(page.locator('.product-preview').first()).toBeHidden();

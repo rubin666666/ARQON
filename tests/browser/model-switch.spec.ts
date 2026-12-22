@@ -24,6 +24,7 @@ for(const en of [true,false])test('gallery keeps the current dryer in view and r
   await page.locator('.hero-calculator').click();
   await page.locator('#calc-model').selectOption('sahara-s16');
   await page.locator('#eng-volume').fill('850');
+  if(await page.locator('.calculator-model-options:not([open])').count())await page.locator('.calculator-model-options summary').click();
   await page.locator('.calculator-browse-models').click();
   const selected=page.locator('#gallery-sahara-s16');
   await expect(selected.locator('h3')).toBeInViewport();

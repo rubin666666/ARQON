@@ -46,6 +46,9 @@ test('model and crop selection reach a partial result without invented prices', 
   await expect(page.locator('#calculator-result')).toBeFocused();
   await expect(page.locator('#calculator-result')).toContainText('S10');
   await expect(page.locator('#calculator-result')).toContainText('What is needed for a complete calculation');
+  await expect(page.locator('.missing-inputs li').first()).toBeHidden();
+  await page.locator('.missing-jump').click();
+  await expect(page.locator('.missing-inputs li').first()).toBeVisible();
   await page.getByRole('button', { name: 'Enter value', exact: true }).first().click();
   await expect(page.locator('#calculator-inputs input:focus')).toBeVisible();
 });
@@ -55,6 +58,9 @@ test('partial results link directly to each missing price and allow closing from
   await footer.getByText('Next').click();
   await footer.getByText('Results').click();
   await expect(page.locator('summary').filter({hasText:'What is needed for a complete calculation'})).toHaveCount(1);
+  await expect(page.locator('.missing-inputs li').first()).toBeHidden();
+  await page.locator('.missing-jump').click();
+  await expect(page.locator('.missing-inputs li').first()).toBeVisible();
   const items = page.locator('.missing-inputs li');
   await expect(items.filter({hasText:'Fuel price'})).toHaveCount(1);
   await items.filter({hasText:'Electricity price'}).getByRole('button').click();

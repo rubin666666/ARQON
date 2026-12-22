@@ -37,6 +37,7 @@ test('finder explains the recommendation and passes grain and time to the detail
   await expect(page.locator('#calc-model')).toHaveValue('sahara-s10');
   await expect(page.locator('#eng-volume')).toHaveValue('850');
   await expect(page.locator('#eng-availableHours')).toHaveValue('124');
+  if(await page.locator('.calculator-model-options:not([open])').count())await page.locator('.calculator-model-options summary').click();
   await page.locator('.finder-return').click();
   await expect(finder.locator('h2')).toBeFocused();
   await expect(finder.locator('input').first()).toHaveValue('850');

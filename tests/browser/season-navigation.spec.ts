@@ -55,6 +55,7 @@ test('native mobile dismiss closes the top dialog only',async({page,isMobile,bro
   await expect(page.locator(selector)).toHaveCount(0);
  };
  await page.locator('#calculator-launch').click();
+ if(await page.locator('.calculator-model-options:not([open])').count())await page.locator('.calculator-model-options summary').click();
  await page.locator('.calculator-browse-models').click();
  await page.locator('.model-specifications-button').first().click();
  await page.locator('.model-drawer .model-photo').click();

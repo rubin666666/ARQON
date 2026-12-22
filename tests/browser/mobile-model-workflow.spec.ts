@@ -51,6 +51,7 @@ test('calculator resumes the step and gallery return is contextual',async({page}
  await expect.poll(()=>body.evaluate(el=>el.scrollTop)).toBe(120);
  await expect(page.getByRole('button',{name:/Prices and costs/})).toHaveAttribute('aria-current','step');
  await expect(page.locator('#eng-fuelPrice')).toHaveValue('72.5');
+ if(await page.locator('.calculator-model-options:not([open])').count())await page.locator('.calculator-model-options summary').click();
  await page.getByRole('button',{name:'Browse models — inputs saved',exact:true}).click();
  await page.getByRole('button',{name:'Return to calculation',exact:true}).click();
  await expect(page.getByRole('button',{name:/Prices and costs/})).toHaveAttribute('aria-current','step');
