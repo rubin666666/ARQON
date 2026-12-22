@@ -5067,7 +5067,7 @@ html:not(.dark) :is(.about-modal-card, .dryer-description-item) { box-shadow:non
 @media(min-width:1100px) {
  .calculator-window.calculator-wizard[data-slot="dialog-content"] { width:calc(100vw - 48px); max-width:1440px; }
  .calculator-window.calculator-wizard .calculator[data-editing="true"] { display:grid; grid-template-columns:minmax(0,1.65fr) minmax(280px,1fr); gap:24px; max-width:none; align-items:start; }
- .calculator-live-summary { display:block; position:sticky; top:0; padding:20px; border:1px solid var(--border); border-radius:16px; background:var(--surface); max-height:calc(90dvh - 290px); overflow:auto; overscroll-behavior:contain; }
+ .calculator-live-summary { display:block; position:static; padding:20px; border:1px solid var(--border); border-radius:16px; background:var(--surface); }
  .calculator-live-summary h3 { margin:0 0 12px; font-size:22px; }
  .calculator-live-summary .eyebrow { margin-bottom:10px; }
  .calculator-wizard .calculator-live-summary .engineering-outcomes { grid-template-columns:1fr; gap:10px; }
@@ -8178,4 +8178,55 @@ html main #calculator .calculator-launch-card { border-color:var(--border); box-
  html .calculator-window .calculator-input-wrap:focus-within {
    outline:2px solid var(--primary); outline-offset:2px; border-radius:12px;
  }
+}
+
+/* Keep a single scroll area in the calculator and let long labels wrap at zoom. */
+html main #calculator .calculator-launch-card > :is(.estimate-toggle,#calculator-launch) {
+ height:auto; min-height:68px; padding:10px 16px; line-height:1.35;
+}
+html #calculator :is(.estimate-toggle,#calculator-launch) > span { min-width:0; text-wrap:balance; }
+html #calculator :is(.estimate-toggle,#calculator-launch) small {
+ display:block; font-size:14px; line-height:1.4; font-weight:400; color:var(--muted); margin-top:3px;
+}
+html #calculator #calculator-launch small { color:inherit; }
+html .calculator-window .calculator-live-summary { max-height:none; overflow:visible; position:static; }
+html .calculator-window #calculator-result .engineering-outcomes:empty,html .calculator-live-summary .engineering-outcomes:empty {
+ min-height:0; border:0; padding:0; margin:0; background:none;
+}
+html #calculator-result .engineering-outcomes {
+ grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr)); align-items:start;
+ gap:10px; padding:0; margin-block:12px; background:none; border:0;
+}
+html .calculator-window #calculator-result .engineering-outcomes > div {
+ gap:4px; padding:12px; border-radius:12px; background:var(--surface); border:0; min-width:0;
+}
+html #calculator-result .engineering-outcomes dt { min-height:0; font-size:15px; margin:0 0 5px; }
+html #calculator-result .engineering-outcomes dd { line-height:1.3; margin:0; overflow-wrap:anywhere; }
+html #calculator-result .season-heading { gap:4px 12px; margin:0; align-items:center; }
+html #calculator-result .season-heading :is(.engineering-status,.missing-jump) { margin:0; font-size:14px; }
+html #calculator-result :is(.seasonal-difference,.buyer-verdict) { margin-block:10px 14px; }
+html #calculator-result > :is(.engineering-details,.buyer-summary,.calculator-help) {
+ border:0; border-bottom:1px solid var(--border); border-radius:0; background:none; padding:0; margin:0;
+}
+html #calculator-result > :is(.engineering-details,.buyer-summary,.calculator-help) > summary {
+ padding:12px 0; font-size:16px; font-weight:500; min-height:48px; line-height:1.5; color:var(--foreground);
+}
+html #calculator-result .estimate-limit { font-size:14px; line-height:1.5; color:var(--muted); margin-block:14px; }
+html:not(.dark) :is(.calculator-window,.calculator-launch-card,.gallery-dialog,.model-drawer,.dryer-finder) {
+ --muted:#465464; --danger:#982429;
+}
+html :is(.calculator-window,.dryer-finder,.quick-season,.capacity-picker) :is(input,select)[aria-invalid="true"] {
+ border-color:var(--danger); box-shadow:inset 0 0 0 1px var(--danger);
+}
+html .calculator-window .field-feedback .engineering-field-error,
+html .calculator-window .error,html .dryer-finder .estimate-error,html .quick-season output.estimate-error:not(:empty) {
+ font-size:14px; line-height:1.5; font-weight:500; color:var(--danger); text-align:start;
+ padding:8px 10px; border:0; border-inline-start:3px solid var(--danger); border-radius:8px;
+ background:color-mix(in srgb,var(--danger) 7%,var(--surface)); overflow-wrap:anywhere;
+}
+html .calculator-window .field-feedback:has(.engineering-field-error) { height:auto; overflow:visible; }
+@media(max-width:700px) {
+ html .calculator-window .engineering-result#calculator-result { padding:12px; }
+ html #calculator-result .engineering-outcomes > div { padding:10px 12px; }
+ html #calculator-result .engineering-outcomes dd { display:flex; align-items:baseline; flex-wrap:wrap; gap:4px 8px; }
 }

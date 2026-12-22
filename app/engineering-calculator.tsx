@@ -402,7 +402,7 @@ export function Calculator({ choice,clearChoice,en, model, onModelChange, open, 
   function checkbox(key: 'serviceEnabled' | 'delayedSale', label: string) {
     return <label className="engineering-toggle"><input type="checkbox" checked={draft[key]} onChange={e=>set(key,e.target.checked)}/><span>{label}</span></label>;
   }
-  const metric = (label: string, value: number | null | undefined, unit: string, explanation?:string) => <div data-value-state={value == null ? "missing" : value < 0 ? "negative" : "available"}><dt>{label}</dt><dd>{value!=null ? <><span className={Math.abs(value)>=1e6?'metric-large':undefined}>{unit===t('сезонів','seasons')?formatPayback(value,en):format(value)}</span> <small>{unit}</small></> : <span className="metric-state">{t("Недостатньо даних","Insufficient data")}</span>}{explanation&&(value==null?<details className="missing-metric-help"><summary>{t("Пояснення","Explanation")}</summary><span className="metric-explanation">{explanation}</span></details>:<span className="metric-explanation">{explanation}</span>)}</dd></div>;
+  const metric = (label: string, value: number | null | undefined, unit: string) => <div data-value-state={value == null ? "missing" : value < 0 ? "negative" : "available"}><dt>{label}</dt><dd>{value!=null ? <><span className={Math.abs(value)>=1e6?'metric-large':undefined}>{unit===t('сезонів','seasons')?formatPayback(value,en):format(value)}</span> <small>{unit}</small></> : <span className="metric-state">{t("Недостатньо даних","Insufficient data")}</span>}</dd></div>;
   const financialMetric=(label:string,value:number|null|undefined,unit:string)=>value==null?null:metric(label,value,unit);
   function chooseModel(id:string) { if(id===model)return; setEditKey(null);rememberEdit('model',true); setHasSavedScenario(true); setEditing(null); onModelChange(id); }
   function comparison(m:EngineeringData['models'][number]):EngineeringResult { return calculateEngineering({...input,modelId:m.id,dryerPrice:number(modelPrices[m.id]??''),installation:null},data); }
@@ -529,11 +529,13 @@ export function Calculator({ choice,clearChoice,en, model, onModelChange, open, 
   </details>}</>;
   const printSummary = open && mobileStep===2 && result.status!=='invalid' && typeof document!=='undefined';
   return <section id="calculator" className="section calculator-launcher">
-    <div className="calculator-launch-card"><div><p className="eyebrow">{t('Калькулятор ефективності','Efficiency calculator')}</p><h2>{t('Чи окупиться власна сушарка?','Will a dryer pay for itself?')}</h2><p className="buyer-intro">{t('Порівняйте витрати на власну сушарку й послуги елеватора за сезон.','Compare the seasonal cost of your own dryer with grain elevator fees.')}</p><details className="calculator-entry-details"><summary>{t('Що потрібно для розрахунку','What you need to calculate')}</summary><p className="calculator-entry-guide">{t('Оберіть модель і культуру, вкажіть масу вологого зерна. Час сушіння можна дізнатися без цін.','Choose a model and crop, then enter the wet grain weight. No prices are needed to estimate drying time.')}</p>
-        <p className="calculator-payback-note">{t('Для порівняння витрат додайте ціни на паливо й електроенергію та тариф елеватора. Для оцінки окупності вкажіть і ціну сушарки.','To compare costs, add fuel and electricity prices and the elevator rate. For payback, also enter the dryer price.')}</p></details></div><button type="button" id="calculator-launch" className="button" onClick={event=>{event.currentTarget.focus();onOpenChange(true);}} aria-haspopup="dialog"><CalculatorIcon size={20}/>{hasSavedScenario?t('Продовжити мій розрахунок','Continue my calculation'):t('Детальний розрахунок','Detailed calculation')}<ArrowUpRight size={18}/></button>
+    <div className="calculator-launch-card"><div><h2>{t('Чи окупиться власна сушарка?','Will a dryer pay for itself?')}</h2><p className="buyer-intro">{t('Порівняйте, скільки коштує сушити зерно у себе й на елеваторі.','Compare the cost of drying grain on your farm and at an elevator.')}</p><details className="calculator-entry-details"><summary>{t('Що потрібно для розрахунку','What you need to calculate')}</summary><p className="calculator-entry-guide">{t('Оберіть модель і культуру, вкажіть масу вологого зерна. Час сушіння можна дізнатися без цін.','Choose a model and crop, then enter the wet grain weight. No prices are needed to estimate drying time.')}</p>
+        <p className="calculator-payback-note">{t('Для порівняння витрат додайте ціни на паливо й електроенергію та тариф елеватора. Для оцінки окупності вкажіть і ціну сушарки.','To compare costs, add fuel and electricity prices and the elevator rate. For payback, also enter the dryer price.')}</p></details></div><button type="button" id="calculator-launch" className="button" onClick={event=>{event.currentTarget.focus();onOpenChange(true);}} aria-haspopup="dialog"><span>{hasSavedScenario?t('Продовжити мій розрахунок','Continue my calculation'):t('Детальний розрахунок','Detailed calculation')}<small aria-hidden="true">{t('Витрати й окупність','Costs and payback')}</small></span><ArrowUpRight size={18}/></button>
       {(['quick','example'] as const).map(id=><button key={id} type="button" className="button button-secondary estimate-toggle"
         id={'toggle-'+id} aria-expanded={panel===id} aria-controls={'panel-'+id} onClick={()=>setPanel(panel===id?null:id)}>
-        {id==='quick'?t('Швидкий розрахунок','Quick estimate'):t('Спробувати на прикладі','Try an example')}
+        <span>{id==='quick'?t('Швидкий розрахунок','Quick estimate'):t('Спробувати на прикладі','Try an example')}
+          <small aria-hidden="true">{id==='quick'?t('Час сушіння без цін','Drying time without prices'):t('З готовими даними','With sample data')}</small>
+        </span>
       </button>)}
       <section className="estimate-panel" id="panel-quick" aria-labelledby="toggle-quick" hidden={panel!=='quick'}><QuickSeason en={en} saved={hasSavedScenario} transfer={transferEstimate}/></section>
       <section className="estimate-panel" id="panel-example" aria-labelledby="toggle-example" hidden={panel!=='example'}><SeasonExample en={en}/></section>
@@ -542,7 +544,7 @@ export function Calculator({ choice,clearChoice,en, model, onModelChange, open, 
       <article className="model-print-sheet calculator-print-sheet">
         <p>ARQON · SAHARA</p>
         <h1>{t('Ваш сезон','Your season')} · {selected?.name} · {data.crops.find(c=>c.id===draft.cropId)?.[en?'en':'uk']}</h1>
-        <p>{result.status==='ready'?t('Попередня оцінка','Preliminary estimate'):t('Доступний частковий розрахунок','Partial calculation available')}</p>
+        <p>{result.status==='ready'?t('Попередня оцінка','Preliminary estimate'):t('Частковий розрахунок','Partial estimate')}</p>
 
         <h2>{t('Умови цього розрахунку','Conditions for this calculation')}</h2>
         <table><tbody>{[
@@ -676,18 +678,18 @@ export function Calculator({ choice,clearChoice,en, model, onModelChange, open, 
       </div>
       {mobileStep!==2 && <aside className="calculator-live-summary" aria-label={t('Короткий результат','Quick results')}>
         <p className="eyebrow">{t('Ваш сезон','Your season')}</p><h3>{selected?.name} · {data.crops.find(c=>c.id===draft.cropId)?.[en?'en':'uk']}</h3>
-        <p className="engineering-status" data-status={result.status}>{result.status==='invalid'?t('Перевірте введені дані','Check your inputs'):result.status==='ready'?t('Попередня оцінка','Preliminary estimate'):t('Доступний частковий розрахунок','Partial calculation available')}</p>
+        <p className="engineering-status" data-status={result.status}>{result.status==='invalid'?t('Перевірте введені дані','Check your inputs'):result.status==='ready'?t('Попередня оцінка','Preliminary estimate'):t('Частковий розрахунок','Partial estimate')}</p>
         {result.status==='invalid'?<p className="error">{result.warnings.map(k=>warnings[k]||warnings.INVALID_INPUT).join(' ')}</p>:<><dl className="engineering-metrics live-primary-metrics" aria-live="polite">{metric(t("Продуктивність за висушеним зерном","Dried grain capacity"),result.capacity,t("т/год","t/h"))}{metric(t("Тривалість власного сушіння","Own drying duration"),result.own?.days,t(`діб по ${draft.dailyHours} год`,`days at ${draft.dailyHours} h/day`))}</dl><dl className="engineering-metrics engineering-outcomes" aria-live="polite">
-            {metric(t('Собівартість сушіння','Drying cost'),result.own?.perTonne,t('грн/т','UAH/t'))}
-            {metric(t('Економія за сезон','Seasonal savings'),result.savings,t('грн/сезон','UAH/season'))}
-            {result.warnings.includes('NO_PAYBACK')?<div data-value-state="negative"><dt>{t('Окупність','Payback')}</dt><dd className="engineering-no-payback">{t('Не досягається','Not reached')}</dd></div>:metric(t('Окупність','Payback'),result.paybackSeasons,t('сезонів','seasons'))}
-          </dl>{result.missing.length>0&&<p className="engineering-caption">{t('Прочерк означає, що даних для показника поки недостатньо.','A dash means there is not enough data for that result yet.')}</p>}</>}
+            {result.own?.perTonne!=null&&metric(t('Вартість сушіння 1 т','Drying cost per tonne'),result.own?.perTonne,t('грн/т','UAH/t'))}
+            {result.savings!=null&&metric(t('Економія за сезон','Seasonal savings'),result.savings,t('грн/сезон','UAH/season'))}
+            {result.warnings.includes('NO_PAYBACK')?<div data-value-state="negative"><dt>{t('Окупність','Payback')}</dt><dd className="engineering-no-payback">{t('Не досягається','Not reached')}</dd></div>:result.paybackSeasons!=null&&metric(t('Окупність','Payback'),result.paybackSeasons,t('сезонів','seasons'))}
+          </dl></>}
         <button type="button" className="text-link" onClick={viewResults}>{t('Переглянути повний результат','View full results')}<ArrowUpRight size={18}/></button>
       </aside>}
       <aside className="result engineering-result" id="calculator-result" hidden={mobileStep!==2} tabIndex={-1} aria-busy={pdfBusy} aria-label={t('Результати','Results')}>
-        <div className="season-heading"><p className="result-label">{t('Ваш сезон','Your season')}</p><h3 className="result-model">{selected?.name} <span>· {data.crops.find(c=>c.id===draft.cropId)?.[en?'en':'uk']}</span></h3>
+        <div className="season-heading"><h3 className="result-model">{selected?.name} <span>· {data.crops.find(c=>c.id===draft.cropId)?.[en?'en':'uk']}</span></h3>
 
-        <p className="engineering-status" data-status={result.status}>{result.status==='invalid' ? t('Перевірте введені дані','Check your inputs') : result.status==='ready' ? t('Попередня оцінка','Preliminary estimate') : t('Доступний частковий розрахунок','Partial calculation available')}</p>
+        <p className="engineering-status" data-status={result.status}>{result.status==='invalid' ? t('Перевірте введені дані','Check your inputs') : result.status==='ready' ? t('Попередня оцінка','Preliminary estimate') : t('Частковий розрахунок','Partial estimate')}</p>
         {result.status==='partial'&&missingItems.length>0&&<button type="button" className="text-link missing-jump" onClick={()=>focusField('missing-summary')}>
           {t('Чого бракує','Missing data')} ({missingItems.length}) ↓
         </button>}
@@ -702,21 +704,21 @@ export function Calculator({ choice,clearChoice,en, model, onModelChange, open, 
           {result.savings==null&&<p className="buyer-verdict">{result.own?.hours!=null?
             <>{t('Час сушіння вашого врожаю','Drying time for your harvest')}
               <strong>{result.own.hours>0&&result.own.hours<0.01?'< '+format(0.01):format(result.own.hours)} {t('год','h')}</strong>
-              <span>{t('Щоб порівняти витрати, заповніть відсутні дані про ціни й тарифи.','Enter the missing prices and rates to compare costs.')}</span>
+              <span>{t('Для порівняння з елеватором додайте ціни й тарифи.','Add prices and rates to compare with the elevator.')}</span>
             </>:
             t('Доступний баланс зерна. Для оцінки часу бракує даних про продуктивність.','Grain balance is available. Timing needs confirmed output data.')}</p>}
           {mobileStep===2&&<SeasonDifference en={en} result={result}/>}
           <details className="engineering-details output-details">
-          <summary>{t('Детальніше про продуктивність і час сушіння','Capacity and drying time details')}</summary>
+          <summary>{t('Час і продуктивність','Time and capacity')}</summary>
           <dl className="engineering-metrics engineering-primary-metrics" aria-live="polite">
             {metric(t('Продуктивність за висушеним зерном','Dried grain capacity'),result.capacity,t('т/год','t/h'))}
             {metric(t('Тривалість власного сушіння','Own drying duration'),result.own?.days,t(`діб по ${draft.dailyHours} год`,`days at ${draft.dailyHours} h/day`))}
           </dl>
           </details>
           <dl className="engineering-metrics engineering-outcomes">
-          {metric(t('Собівартість сушіння','Drying cost'),result.own?.perTonne,t('грн/т','UAH/t'),t('Витрати на сушіння однієї тонни вхідного зерна за введених умов.','Drying cost for one tonne of incoming grain under your entered conditions.'))}
-          {metric(t('Економія за сезон','Seasonal savings'),result.savings,t('грн/сезон','UAH/season'),t('Різниця між витратами на елеватор і власну систему для вашого обсягу. Від’ємне значення означає, що власна система дорожча.','The difference between elevator and own-system costs for your volume. A negative value means the own system costs more.'))}
-          {result.warnings.includes('NO_PAYBACK')?<div data-value-state="negative"><dt>{t('Окупність','Payback')}</dt><dd className="engineering-no-payback">{t('Не досягається','Not reached')}<span className="metric-explanation">{t('За введених умов економія на власному зерні не є додатною, тому вона не повертає інвестицію.','Under the entered conditions, own-grain savings are not positive, so they do not recover the investment.')}</span></dd></div>:metric(t('Окупність','Payback'),result.paybackSeasons,t('сезонів','seasons'),t('Скільки сезонів із такими самими умовами потрібно для повернення врахованих інвестицій за рахунок економії на власному зерні. Сезон не обов’язково дорівнює року.','The number of seasons with the same conditions needed to recover the included investment through savings on your own grain. A season is not necessarily a year.'))}
+          {result.own?.perTonne!=null&&metric(t('Вартість сушіння 1 т','Drying cost per tonne'),result.own?.perTonne,t('грн/т','UAH/t'))}
+          {result.ownSystemCost!=null&&metric(t('Власне сушіння за сезон','On-farm drying for the season'),result.ownSystemCost,t('грн','UAH'))}
+          {result.warnings.includes('NO_PAYBACK')?<div data-value-state="negative"><dt>{t('Окупність','Payback')}</dt><dd className="engineering-no-payback">{t('Не досягається','Not reached')}<span className="metric-explanation">{t('За введених умов економія на власному зерні не є додатною, тому вона не повертає інвестицію.','Under the entered conditions, own-grain savings are not positive, so they do not recover the investment.')}</span></dd></div>:result.paybackSeasons!=null&&metric(t('Окупність','Payback'),result.paybackSeasons,t('сезонів','seasons'))}
         </dl>
         {result.paybackSeasons!=null&&result.roiPerSeason!=null&&result.roiPerSeason>0&&
           <div className="season-recovery">
@@ -734,7 +736,7 @@ export function Calculator({ choice,clearChoice,en, model, onModelChange, open, 
             <ul>{buyerSummary.map(line=><li key={line}>{line}</li>)}</ul>
             <p>{t('Риска означає, що даних для оцінки бракує. Окупність рахуємо за економією на власному зерні.','A dash means data is missing. Payback uses savings on your own grain.')}</p>
           </details>
-          {result.status==='partial'&&<details className="calculator-help result-available"><summary>{t("Що вже розраховано","What is already calculated")}</summary><p className="calculator-step-guide">{t('Уже доступно: ','Already available: ')}{[result.own?t('баланс зерна','grain balance'):null,result.own?.hours!=null?t('час сушіння','drying time'):null,result.own?.perTonne!=null?t('собівартість сушіння','drying cost'):null,result.savings!=null?t('порівняння з елеватором','comparison with an elevator'):null].filter(Boolean).join(' · ')}. {t('Для решти показників дивіться перелік нижче.','For the remaining results, see the list below.')}</p></details>}
+
 
         {open&&mobileStep===2&&<SeasonInsights fuelUnit={fuelUnit} key={serialized} en={en} input={input} result={result} model={selected?.name??model} data={data}/>}
         {mobileStep===2&&historyPanel}
@@ -747,6 +749,11 @@ export function Calculator({ choice,clearChoice,en, model, onModelChange, open, 
                 : <p className="engineering-caption">{t('Потрібне підтвердження виробника. Додаткових полів для вас немає.','Manufacturer confirmation is needed. There are no additional fields for you to complete.')}</p>}
             </li>)}</ul>
           </details>}
+          {result.investment!=null&&<p className="estimate-limit">{t('Попередня оцінка. Для окупності враховано ціну сушарки без монтажу та підключення.','Estimate only. Payback uses the dryer price excluding installation and connections.')}</p>}
+          <details className="engineering-details calculation-notes">
+            <summary>{t('Як отримано результат','How we calculated this')}</summary>
+            {result.own?.perTonne!=null&&<p className="engineering-caption">{t('Вартість за тонну рахуємо за масою зерна до сушіння. Витрати за сезон охоплюють увесь ваш урожай.','The cost per tonne uses the grain weight before drying. The seasonal cost covers your entire harvest.')}</p>}
+            {result.paybackSeasons!=null&&<p className="engineering-caption">{t('Окупність показує, за скільки таких сезонів економія на сушінні власного зерна покриє ціну сушарки. Один сезон може тривати менше року.','Payback is the number of similar seasons needed for savings on your own grain to cover the dryer price. A season can be shorter than a year.')}</p>}
           {result.own&&<figure className="engineering-balance"><figcaption>{t('Баланс власного зерна','Own grain balance')}<strong>{format(result.own.rawKg/1000)} {t('т до сушіння','t before drying')}</strong></figcaption><div className="engineering-balance-bar" aria-hidden="true"><span style={{width:(result.own.finalKg/result.own.rawKg*100)+'%'}}/><span style={{width:(result.own.waterKg/result.own.rawKg*100)+'%'}}/></div><div className="engineering-balance-key"><p><i/>{t('Після сушіння','After drying')}<b>{format(result.own.finalKg/1000)} {t('т','t')}</b></p><p><i/>{t('Видалена вода','Water removed')}<b>{format(result.own.waterKg/1000)} {t('т','t')}</b></p></div></figure>}
 
 
@@ -765,18 +772,20 @@ export function Calculator({ choice,clearChoice,en, model, onModelChange, open, 
             {draft.delayedSale && financialMetric(t('Потенційний ефект відкладеного продажу','Potential delayed-sale effect'),result.priceEffect,t('грн','UAH'))}
             {financialMetric(t('Сумарний потенційний ефект','Combined potential effect'),result.economicEffect,t('грн/сезон','UAH/season'))}
             {financialMetric(t('Окупність на власному зерні','Own grain payback'),result.paybackSeasons,t('сезонів','seasons'))}
-          </dl></details>{result.missing.length>0&&<p className="engineering-pending">{t('Прочерк означає, що даних для показника поки недостатньо. Вище вказано, що потрібно додати.','A dash means there is not enough data for that result yet. See the specific requirements above.')}</p>}
-          {result.warnings.filter(code=>code!=='SEASON_TOO_SHORT').map(code=><p key={code} className="notice">{warnings[code]}</p>)}
+          </dl></details>
 
-          <details className="calculator-help"><summary>{t('Припущення та обмеження розрахунку','Calculation assumptions and limitations')}</summary><p className="engineering-caption">{t('Окупність враховує лише ціну сушарки; монтаж, підключення та додаткове обладнання не включені. Обслуговування: 1% ціни сушарки за сезон. Амортизація не враховується. Зарплата оператора включається лише за наявності введеного тарифу. Маса розрахована без втрат сухої речовини. Продуктивність доступна лише для наданих виробником режимів. Прочерк означає відсутні дані, а не нульові витрати.','Payback uses the dryer price only; installation, connections and additional equipment are excluded. Maintenance: 1% of dryer price per season. Depreciation is excluded. Operator wages are included only when a rate is entered. Mass assumes no dry-matter loss. Capacity is available only for manufacturer-supplied regimes. A dash means missing data, not zero costs.')}</p></details>
+
+          <details className="calculator-help"><summary>{t('Припущення та обмеження розрахунку','Calculation assumptions and limitations')}</summary><p className="engineering-caption">{t('Зарплата оператора включається лише за наявності введеного тарифу. Маса розрахована без втрат сухої речовини. Продуктивність доступна лише для наданих виробником режимів. Прочерк означає відсутні дані, а не нульові витрати.','Operator wages are included only when a rate is entered. Mass assumes no dry-matter loss. Capacity is available only for manufacturer-supplied regimes. A dash means missing data, not zero costs.')}</p></details>
 
           <p className="engineering-caption engineering-scope-note" role="note">{scopeNote}</p>
-          <details className="engineering-details"><summary>{t('Матеріальний баланс та енергія','Material balance and energy')}</summary><dl className="engineering-metrics">
+          <details className="engineering-details"><summary>{t('Зерно, паливо й електроенергія','Grain, fuel and electricity')}</summary><dl className="engineering-metrics">
             {metric(t('Суха речовина','Dry matter'),result.own?.dryMatterKg,t('кг','kg'))}{metric(t('Енергія палива з урахуванням ККД','Fuel energy including efficiency'),result.own?.burnerMJ,t('МДж','MJ'))}
             {metric(t('Паливо для власного зерна','Fuel for own grain'),result.own?.fuelQuantity,fuelUnit)}{metric(t('Електроенергія для власного зерна','Electricity for own grain'),result.own?.electricityKwh,t('кВт·год','kWh'))}
             {metric(t('Загальний час із послугами','Total time including service'),result.totalHours,t('год','h'))}{metric(t('Інвестиції','Investment'),result.investment,t('грн','UAH'))}
             {metric(t('ROI за сезон','ROI per season'),result.roiPerSeason,'%')}
           </dl></details>
+          </details>
+          {result.warnings.filter(code=>code!=='SEASON_TOO_SHORT').map(code=><p key={code} className="notice">{warnings[code]}</p>)}
         </>}
         <div className="engineering-actions">{site.calculationEndpoint.startsWith('https://') && localText(site.privacy,en) && <button type="button" className="button" disabled={result.status==='invalid'} onClick={()=>setLeadInput({...input})}>{t('Отримати персональний звіт','Get personalized report')}</button>}<button type="button" className="button button-secondary" onClick={()=>{
           setShowComparison(!showComparison);
