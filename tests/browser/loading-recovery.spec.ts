@@ -55,6 +55,10 @@ test('mobile hero and window content load only the required resources',async({pa
   await page.keyboard.press('Escape');
   await page.getByRole('button',{name:'Open model gallery',exact:true}).click();
   await expect(page.locator('.gallery-card')).toHaveCount(6);
+  await expect(page.locator('.gallery-series-note')).toHaveCount(1);
+  await page.locator('.gallery-card .model-specifications-button').first().click();
+  await page.locator('.model-drawer .model-photo img').evaluate((img:HTMLImageElement)=>img.decode());
+  expect(requests.filter(url=>url.endsWith('/sahara-preview.webp'))).toHaveLength(1);
   expect(requests.some(url=>url.includes('model-explorer-content'))).toBe(false);
 });
 

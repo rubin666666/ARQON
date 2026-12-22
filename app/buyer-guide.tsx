@@ -124,7 +124,7 @@ export function DryerFinder({en,details,calculate,ids,setIds}:{ids:string[];setI
       )}
     </div>
     {budget>0&&<details className="finder-help capacity-guide"><summary>{t('Для якого обсягу підійде кожна модель?','How much can each model dry?')}</summary>
-      <p>{t('Максимальна маса вологого зерна за ваш графік при вибраному режимі.','Maximum wet grain weight for your schedule and selected moisture levels.')}</p>
+      <p>{t('Скільки тонн вологого зерна кожна модель встигне висушити за ваш графік.','How many tonnes of wet grain each model can dry in the time you have.')}</p>
       <ul>{estimates.map(({model,maxWet})=><li key={model.id}><b>{model.name}</b> {maxWet>0?amount(Math.floor(maxWet*100)/100)+t(' т',' t'):'—'}</li>)}</ul>
     </details>}
     <details className="finder-help"><summary>{t('Як читати показники','How to read the figures')}</summary><p>{t('Відсотки показують вологість до й після сушіння. Продуктивність у т/год — скільки тонн сухого зерна виходить за годину.','Percentages show moisture before and after drying. Output in t/h means tonnes of dried grain per hour.')}</p></details>

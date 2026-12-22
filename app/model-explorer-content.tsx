@@ -1,6 +1,7 @@
 'use client';
 /* oxlint-disable jsx-a11y/no-noninteractive-tabindex -- The horizontally scrollable comparison region supports keyboard scrolling. */
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import {advanceEstimate} from './estimate-keyboard';
 import {Bookmark} from 'lucide-react';
 import {groupSpecifications} from '@/lib/model-specification-groups';
 import {ModelPrint} from './model-print';
@@ -20,6 +21,7 @@ export function readFavourites():string[]{
     return [];
 }
 
+const crops=site.models[0].specifications.slice(0,3);
 export function ModelExplorer({en,savedIds,setSavedIds,onCalculate,open: controlledOpen,onOpenChange,initialModelId,onResume}: {savedIds:string[];setSavedIds:(ids:string[])=>void;onResume?:()=>void;en:boolean;onCalculate:(id:string)=>void;open?:boolean;onOpenChange?: (open:boolean)=>void;initialModelId?:string|null}) {
   const scrollBody=useRef<HTMLDivElement|null>(null);
   const scrollPosition=useRef(0);
@@ -57,12 +59,13 @@ export function ModelExplorer({en,savedIds,setSavedIds,onCalculate,open: control
   };
   const [comparisonOpen,setComparisonOpen]=useState(false);
   const compared=site.models.filter(m=>compareIds.includes(m.id));
-  const crops=site.models[0].specifications.slice(0,3);
   const [harvest,setHarvest]=useState('');
   const [hours,setHours]=useState('');
   const [cropRow,setCropRow]=useState(crops[0].id);
-  const crop=crops.find(spec=>spec.id===cropRow)??crops[0];
-  const {tonnes,budget,dried,invalid,estimates,fits,recommended}=dryerFit(crop,harvest,hours);
+  const {crop,tonnes,budget,dried,invalid,estimates,fits,recommended}=useMemo(()=>{
+    const crop=crops.find(spec=>spec.id===cropRow)??crops[0];
+    return {crop,...dryerFit(crop,harvest,hours)};
+  },[cropRow,harvest,hours]);
   const [detailId,setDetailId]=useState<string|null>(null);
   const [localOpen,setLocalOpen]=useState(false);
   const open=controlledOpen ?? localOpen;
@@ -91,10 +94,10 @@ export function ModelExplorer({en,savedIds,setSavedIds,onCalculate,open: control
         </fieldset>
         <span className="capacity-basis">{t('т/год — вихід сухого зерна за годину для обраної культури.','t/h is the dried grain output per hour for the selected crop.')}</span>
         <div className="harvest-guide">
-          <label>{t('Зерно до сушіння, т','Incoming grain, t')}<input inputMode="decimal" value={harvest} aria-invalid={!!harvest&&!tonnes} onChange={e=>setHarvest(e.target.value)}/></label>
-          <label>{t('Доступні години (необов’язково)','Available hours (optional)')}<input aria-describedby="harvest-hours-help" inputMode="decimal" value={hours} aria-invalid={!!hours&&!budget} onChange={e=>setHours(e.target.value)}/></label>
+          <label>{t('Зерно до сушіння, т','Incoming grain, t')}<input inputMode="decimal" autoComplete="off" enterKeyHint="next" onKeyDown={advanceEstimate} value={harvest} aria-invalid={!!harvest&&!tonnes} onChange={e=>setHarvest(e.target.value)}/></label>
+          <label>{t('Доступні години (необов’язково)','Available hours (optional)')}<input aria-describedby="harvest-hours-help" inputMode="decimal" autoComplete="off" enterKeyHint="done" onKeyDown={advanceEstimate} value={hours} aria-invalid={!!hours&&!budget} onChange={e=>setHours(e.target.value)}/></label>
         </div>
-        <span id="harvest-hours-help">{t('Щоб отримати рекомендацію, вкажіть доступний час. Наприклад, 10 днів по 12 годин — це 120 годин.','Enter the time available for a recommendation. For example, 10 days at 12 hours a day gives you 120 hours.')}</span>
+        <span id="harvest-hours-help">{t('Для підбору моделі вкажіть загальний час роботи. Наприклад, 10 днів по 12 годин — це 120 годин.','Enter the time available for a recommendation. For example, 10 days at 12 hours a day gives you 120 hours.')}</span>
         <p aria-live="polite">{localText(crop.label,en)}. {invalid?t('Введіть додатне число до 9 цифр перед комою.','Enter a positive number with up to 9 digits before the decimal point.'):dried>0?t('Орієнтовний час без простоїв за умовами цієї таблиці.','Estimated running time without downtime under the conditions shown.'):t('Введіть обсяг, щоб побачити час сушіння.','Enter a volume to see drying time.')}  {t('Оберіть модель, щоб перейти до її картки.','Choose a model to jump to its card.')}</p>
         <RegimeNote en={en} index={crops.indexOf(crop)}/>
         {dried>0&&!invalid&&<output className="harvest-overview">
@@ -129,7 +132,8 @@ export function ModelExplorer({en,savedIds,setSavedIds,onCalculate,open: control
           })}
         </div>
       </details>
-      <details className="calculator-help model-choice-help"><summary>{t('Чим відрізняються моделі?','How do the models differ?')}</summary><p>{t('Почніть із продуктивності: скільки висушеного зерна модель видає за годину. Порівнюйте той самий рядок культури, вологості та температури на різних картках. Більша продуктивність не визначає окупність сама по собі — для цього відкрийте розрахунок зі своїм обсягом і цінами.','Start with capacity: how much dried grain the model produces per hour. Compare the same crop, moisture and temperature row across cards. Higher capacity alone does not determine payback — use your volume and prices in the calculator.')}</p></details>
+      <details className="calculator-help model-choice-help"><summary>{t('Чим відрізняються моделі?','How do the models differ?')}</summary><p>{t('Більше тонн за годину означає, що сушарка швидше впорається з вашим урожаєм. Порівнюйте одну культуру за однакової вологості й температури. Витрати й окупність перевірте в калькуляторі.','More tonnes per hour means less time to dry your harvest. Compare the same crop at the same moisture levels and temperature. Use the calculator to check costs and payback.')}</p></details>
+      <p className="gallery-series-note">{t('На картках показано спільну ілюстрацію серії SAHARA.','All cards show the same SAHARA series illustration.')}</p>
       <div className="gallery-grid">
         {site.models.map(m=><article id={"gallery-"+m.id} className="gallery-card" data-selected={compareIds.includes(m.id)} key={m.id} data-current={onResume&&m.id===initialModelId?true:undefined}>
           <ModelPhoto name={m.name} src={m.image} en={en} onReturn={restorePosition} />
@@ -172,7 +176,7 @@ export function ModelDetails({en,id,onClose,onCalculate,onReturn,onSwitch}:{onSw
     </div><div className="model-dialog-scroll">{m && <><ModelPhoto name={m.name} src={m.image} en={en} returnTo="specifications" />
     <div className="model-share"><ModelPrint model={m} en={en}/><button type="button" className="text-link" onClick={()=>{void shareModel();}}>{t('Скопіювати посилання на модель','Copy model link')}</button>{sharedLink?.id===id&&<label className="field"><output>{sharedLink.copied?t('Посилання скопійовано','Link copied'):t('Скопіюйте посилання','Copy this link')}</output><input readOnly aria-label={t('Посилання на модель','Model link')} value={sharedLink.url} onFocus={e=>e.currentTarget.select()}/></label>}</div><ModelSpecifications specifications={m.specifications} en={en}/>
     {localText(m.equipment,en)&&<p>{localText(m.equipment,en)}</p>}
-    <details className="calculator-help model-preparation"><summary>{t('Що підготувати для підбору сушарки?','What should I prepare for dryer selection?')}</summary><ul><li>{t('Культура та обсяг вхідного зерна за сезон.','Crop and incoming grain volume per season.')}</li><li>{t('Бажана кількість робочих годин на добу та доступний час сезону.','Desired operating hours per day and available seasonal time.')}</li><li>{t('Доступне паливо та відомі ціни на енергоносії.','Available fuel and any known energy prices.')}</li><li>{t('Відома ціна сушарки й тариф елеватора — для порівняння витрат.','Any known dryer price and elevator tariff for cost comparison.')}</li></ul><p>{t('Кнопка «Розрахувати для» відкриє калькулятор з цією моделлю. Невідомі ціни можна залишити порожніми, а результат зберегти у PDF чи скопіювати основні параметри.','Calculate for opens the calculator with this model. Leave unknown prices blank, then save the result as a PDF or copy the basic parameters.')}</p></details>
+    <details className="calculator-help model-preparation"><summary>{t('Що підготувати для підбору сушарки?','What should I prepare for dryer selection?')}</summary><ul><li>{t('Культура й маса зерна до сушіння, у тоннах.','Crop and weight in tonnes before drying.')}</li><li>{t('Скільки днів і годин на добу можна сушити зерно.','Days available and working hours per day.')}</li><li>{t('Вид палива, його ціна й тариф на електроенергію.','Fuel type, fuel price and electricity rate.')}</li><li>{t('Тариф елеватора для порівняння витрат і ціна сушарки для оцінки окупності.','Elevator rate to compare costs and dryer price to estimate payback.')}</li></ul><p>{t('Модель уже вибрано. Якщо цін поки немає, залиште ці поля порожніми.','This model is already selected. Leave unknown prices blank.')}</p></details>
     {m.datasheet && <a className="button button-secondary" href={asset(m.datasheet)} target="_blank" rel="noreferrer">{t('Технічний PDF','Technical PDF')}</a>}
     </>}
   </div>{m&&<div className="model-detail-actions">

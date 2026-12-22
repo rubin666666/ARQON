@@ -1,4 +1,4 @@
-import {useEffect,useId,useRef,useState} from 'react';
+import {useEffect,useId,useMemo,useRef,useState} from 'react';
 import {localText, type SiteConfig} from '@/lib/site';
 
 import {groupSpecifications} from '@/lib/model-specification-groups';
@@ -6,7 +6,7 @@ import {groupSpecifications} from '@/lib/model-specification-groups';
 export function ModelSpecifications({specifications,en}:{specifications:SiteConfig['models'][number]['specifications'];en:boolean}) {
   const headingPrefix=useId();
   const navigation=useRef<HTMLElement>(null);
-  const sections = groupSpecifications(specifications);
+  const sections = useMemo(()=>groupSpecifications(specifications),[specifications]);
   const [active,setActive]=useState('');
   useEffect(()=>{
     const nav=navigation.current;
@@ -21,11 +21,16 @@ export function ModelSpecifications({specifications,en}:{specifications:SiteConf
       for(const h of headings)if(h&&(atEnd||h.getBoundingClientRect().top<=threshold))current=h;
       setActive(current?.id??'');
     }
-    const observer=new ResizeObserver(update);
+    let frame=0;
+    function scheduleUpdate(){
+      if(frame)return;
+      frame=requestAnimationFrame(()=>{frame=0;update();});
+    }
+    const observer=new ResizeObserver(scheduleUpdate);
     observer.observe(nav);
     observer.observe(body);
-    body.addEventListener('scroll',update,{passive:true});
-    return ()=>{observer.disconnect();body.removeEventListener('scroll',update);};
+    body.addEventListener('scroll',scheduleUpdate,{passive:true});
+    return ()=>{observer.disconnect();body.removeEventListener('scroll',scheduleUpdate);cancelAnimationFrame(frame);};
   },[specifications,en]);
   function jump(id:string){
     const heading=document.getElementById(`${headingPrefix}-${id}`);

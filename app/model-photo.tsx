@@ -1,12 +1,12 @@
 'use client';
 import { Maximize, Minimize } from 'lucide-react';
-import { useState } from 'react';
+import { memo, useState } from 'react';
 import Image from 'next/image';
 import { GalleryImage } from './gallery-image';
 import { Dialog, DialogContent, DialogTitle, DialogClose } from '@/components/ui/dialog';
 import { asset } from '@/lib/site';
 
-export function ModelPhoto({ name, src, en, onReturn, returnTo="models" }: { name: string; src: string; en: boolean; onReturn?:()=>void; returnTo?:"models"|"specifications" }) {
+export const ModelPhoto = memo(function ModelPhoto({ name, src, en, onReturn, returnTo="models" }: { name: string; src: string; en: boolean; onReturn?:()=>void; returnTo?:"models"|"specifications" }) {
   const [expanded,setExpanded]=useState(false);
   const [open, setOpen] = useState(false);
   const [previewState,setPreviewState]=useState<"loading"|"ready"|"error">("loading");
@@ -21,9 +21,9 @@ export function ModelPhoto({ name, src, en, onReturn, returnTo="models" }: { nam
   const move=(direction:number)=>setIndex(i=>(i+direction+images.length)%images.length);
   return <>
     <button type="button" className="model-photo" aria-label={`${en ? 'Enlarge image' : 'Збільшити зображення'} ${name}`} onClick={event => {event.currentTarget.focus();setIndex(0);setExpanded(false);setOpen(true);}}>
-      <Image width={1024} height={1024} src={asset('/sahara-preview.webp')} alt={images[0].label} loading="lazy" onLoad={()=>setPreviewState("ready")} onError={()=>setPreviewState("error")} />
+      <Image width={1024} height={1024} src={asset('/sahara-preview.webp')} alt={images[0].label} loading="eager" decoding="async" onLoad={()=>setPreviewState("ready")} onError={()=>setPreviewState("error")} />
       {previewState!=="ready"&&<output className="model-image-status">{previewState==="loading"?(en?"Loading image…":"Завантаження зображення…"):(en?"Preview unavailable · Open image":"Перегляд недоступний · Відкрити зображення")}</output>}
-      <span className="model-photo-caption">{images[0].label}</span>
+      {returnTo==="specifications"&&<span className="model-photo-caption">{images[0].label}</span>}
       <span className="model-photo-hint" aria-hidden="true">↗</span>
     </button>
     <Dialog open={open} onOpenChange={setOpen} onOpenChangeComplete={value=>{if(!value)onReturn?.();}}>
@@ -38,4 +38,4 @@ export function ModelPhoto({ name, src, en, onReturn, returnTo="models" }: { nam
       </DialogContent>
     </Dialog>
   </>;
-}
+});

@@ -8,8 +8,14 @@ test('harvest estimate uses dried grain and the selected model reaches PDF', asy
   await page.locator('.hero a[href="#products"]').click();
   await click('Open model gallery');
   await page.locator('.capacity-picker summary').click();
-  await page.locator('.harvest-guide input').first().fill('850');
-  await page.locator('.harvest-guide input').last().fill('125');
+  const mass=page.locator('.harvest-guide input').first();
+  const hours=page.locator('.harvest-guide input').last();
+  await mass.fill('850');
+  await mass.press('Enter');
+  await expect(hours).toBeFocused();
+  await hours.fill('125');
+  await hours.press('Enter');
+  await expect(hours).not.toBeFocused();
   const time=page.locator('.harvest-time').first();
   await expect(time).toContainText('125 h');
   await expect(time).toContainText('Within time');

@@ -317,8 +317,8 @@ export function Calculator({ choice,clearChoice,en, model, onModelChange, open, 
     dailyHours:t('Скільки годин на добу працюватиме сушарка без урахування простоїв.','Hours the dryer will run each day, excluding downtime.'),
     fuelPrice:t(`Ціна за 1 ${fuelUnit}. Якщо зміните паливо, введіть ціну заново.`,`Price per 1 ${fuelUnit}. Enter a new price if you switch fuels.`),
     elevatorTariff:draft.elevatorBasis==='tonne-point'
-      ? t(`Ціна за тонну за 1 відсотковий пункт. Для вашого зерна ${format(input.initialMoisture)}% → ${format(input.finalMoisture)}%, множник ${format(input.initialMoisture-input.finalMoisture)}.`,
-          `Price per tonne per percentage point. For your grain, ${format(input.initialMoisture)}% → ${format(input.finalMoisture)}% gives a multiplier of ${format(input.initialMoisture-input.finalMoisture)}.`)
+      ? t(`Введіть ціну за зниження вологості 1 тонни на один відсотковий пункт. Для ${format(input.initialMoisture)}% → ${format(input.finalMoisture)}% помножимо тариф на ${format(input.initialMoisture-input.finalMoisture)}.`,
+          `Enter the price to dry one tonne by one percentage point. ${format(input.initialMoisture)}% → ${format(input.finalMoisture)}% gives a multiplier of ${format(input.initialMoisture-input.finalMoisture)}.`)
       : t('Повна ціна сушіння однієї тонни вхідного зерна. Різниця вологості вже врахована в тарифі.','Full price for drying one tonne of incoming grain, including the entire moisture reduction.'),
     serviceTariff:t('Виручка за тонну стороннього зерна. Чистий прибуток визначається після віднімання витрат на сушіння.','Revenue per tonne of service grain. Net profit subtracts drying costs.'),
     dryerPrice:t('Ціна обраної сушарки для розрахунку окупності.','Selected dryer price for the payback calculation.'),
@@ -480,7 +480,7 @@ export function Calculator({ choice,clearChoice,en, model, onModelChange, open, 
   const calculatorActions=<div className="calculator-actions-row">
     <div className="calculator-tools">{previousEdit&&<button type="button" className="text-link" onClick={undoEdit}><RotateCcw size={16}/>{t("Скасувати останню зміну","Undo last change")}</button>}{baseline&&<span className="engineering-caption">{t("Сценарій A зафіксовано. Змініть дані для сценарію B.","Scenario A pinned. Edit inputs for scenario B.")}</span>}</div>
     <DialogClose className="text-link finder-return" onClick={()=>{returnToFinder.current=true;}}>{t('← Підібрати за обсягом','← Find by grain volume')}</DialogClose>
-    <button type="button" className="text-link calculator-browse-models" onClick={()=>{setPreviousEdit(null);setEditKey(null);onBrowseModels();}}>{t("Переглянути моделі — дані збережено","Browse models — inputs saved")}</button>
+    <button type="button" className="text-link calculator-browse-models" onClick={()=>{setPreviousEdit(null);setEditKey(null);onBrowseModels();}}>{t("Переглянути моделі","Browse models")}<span className="saved-input-note">{t(" — дані збережено"," — inputs saved")}</span></button>
   </div>;
   const pairRows=pair.flatMap(id=>{
     const saved=restore(id);
@@ -595,9 +595,9 @@ export function Calculator({ choice,clearChoice,en, model, onModelChange, open, 
     <div className="calculator" data-editing={mobileStep!==2}>
       <div className="calc-fields" id="calculator-inputs" hidden={mobileStep===2}>
         <CompactDisclosure maxWidth={1000} className="calculator-instructions" label={t('Як заповнити','How to fill in')}>
-        <p className="engineering-caption">{t('Поля з * потрібні для повного розрахунку. Якщо ціни ще невідомі, залиште їх порожніми — покажемо доступний частковий результат.','Fields marked * are needed for a full calculation. Leave unknown prices blank to see the available partial results.')}</p>
+        <p className="engineering-caption">{t('Зірочкою (*) позначено поля для повного розрахунку.','Fields marked * are needed for a full calculation.')}</p>
         {mobileStep===0&&<p className="calculator-step-guide">{t('Вкажіть масу до сушіння й перевірте, скільки годин на добу працюватиме сушарка.','Use the weight before drying and check how many hours the dryer will run each day.')}</p>}
-        {mobileStep===1&&<p className="engineering-caption">{t('Для оцінки часу ціни можна пропустити. Для порівняння витрат додайте свої тарифи.','Skip prices for a time estimate. Enter your rates to compare costs.')}</p>}
+        {mobileStep===1&&<p className="engineering-caption">{t('Для порівняння вкажіть ціни на паливо й електроенергію та тариф елеватора. Для окупності додайте ціну сушарки.','Enter fuel and electricity prices and the elevator rate to compare costs. Add the dryer price to estimate payback.')}</p>}
         </CompactDisclosure>
         {mobileStep===0&&historyPanel}
         <fieldset className="calc-group" data-step="0" hidden={mobileStep!==0}><legend><Wheat size={18}/>{t('01 — Зерно та модель','01 — Grain and model')}</legend><div className="fields">

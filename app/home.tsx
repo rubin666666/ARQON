@@ -1,6 +1,6 @@
 'use client';
 import { FavouriteComparison, ModelExplorer, ModelDetails, readFavourites } from './model-explorer';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import Image from 'next/image';
 import {ChartButton} from './chart-button';
 import {CapacityBar,cropRate} from './model-pair-comparison';
@@ -211,6 +211,14 @@ export default function Home({
     desktop.addEventListener('change', sync);
     return () => desktop.removeEventListener('change', sync);
   }, []);
+  const previewImage = useRef<HTMLImageElement | null>(null);
+  const preparePreview = () => {
+    if (previewImage.current) return;
+    const image = new window.Image();
+    previewImage.current = image;
+    image.onerror = () => { previewImage.current = null; };
+    image.src = asset('/sahara-preview.webp');
+  };
   const desktopSections = ['about', 'products', 'technology', 'calculator', 'contacts', 'faq'];
   const menuIcons:Record<string,typeof Cog> = {products:Boxes, technology:Cog, about:Building2, faq:CircleHelp};
   const nav = [
@@ -292,7 +300,7 @@ export default function Home({
                     {id==='products'?t('Підбір за обсягом зерна','Find by grain volume'):label}
                   </a>
                   {id === 'products' && (
-                    <CompactDisclosure className="menu-model-picker" label={t('Усі моделі SAHARA','All SAHARA models')}><div className="menu-models">
+                    <CompactDisclosure className="menu-model-picker" label={t('Усі моделі SAHARA','All SAHARA models')}><div className="menu-models" onPointerEnter={preparePreview} onFocus={preparePreview}>
                       {site.models.map((m) => (
                         <a
                           key={m.id}
@@ -346,7 +354,7 @@ export default function Home({
         </div>
         <WhyDry en={en}/>
         <Technology en={en} />
-        <section id="products" className="section">
+        <section id="products" className="section" onPointerEnter={preparePreview} onFocus={preparePreview} onPointerDown={preparePreview}>
           <DryerFinder ids={savedIds} setIds={setSavedIds} en={en} details={setDetailModel} calculate={(id,preset)=>{setChoice(preset);calculateModel(id);}}/>
           {lastModel&&<button type="button" className="button button-secondary recent-model" aria-haspopup="dialog" onClick={()=>setDetailModel(lastModel.id)}>
             {t('Останній перегляд','Last viewed')} · SAHARA {lastModel.name} <ArrowUpRight size={16}/>

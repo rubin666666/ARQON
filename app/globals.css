@@ -8145,3 +8145,37 @@ html main #calculator .calculator-launch-card { border-color:var(--border); box-
 .dryer-finder .section-heading .finder-hint { display:grid; align-items:center; }
 .finder-hint > span { grid-area:1/1; }
 .finder-hint > [aria-hidden="true"] { visibility:hidden; }
+
+.gallery-dialog .gallery-series-note {
+ margin:0 0 12px; font-size:14px; line-height:1.45; color:var(--muted); text-wrap:pretty;
+}
+@media(max-width:700px) {
+ html .calculator-window .calculator-actions-row {
+   display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 8px;
+ }
+ html .calculator-window .calculator-actions-row .calculator-tools { grid-column:1/-1; }
+ html .calculator-window .calculator-actions-row :is(.finder-return,.calculator-browse-models) {
+   font-size:14px; line-height:1.35; justify-content:center; text-align:center; text-wrap:balance;
+ }
+ .calculator-browse-models .saved-input-note {
+   position:absolute; width:1px; height:1px; clip-path:inset(50%); overflow:hidden;
+ }
+ html .calculator-window .calculator-wizard-footer .button {
+   flex:1 1 0; min-height:48px;
+ }
+ html .calculator-window .calculator-wizard-footer .button:last-child {
+   flex:1.4 1 0; max-width:60%;
+ }
+ html .calculator-window .time-only {
+   display:flex; width:100%; align-items:center; justify-content:center;
+   min-height:48px; padding:10px 12px; text-align:center; border-radius:12px; background:var(--surface);
+ }
+ html .capacity-picker .harvest-guide input,
+ html .calculator-window .calculator-input-wrap input {
+   font-size:16px; min-height:48px; scroll-margin-block:56px;
+ }
+ html .capacity-picker .harvest-guide input:focus,
+ html .calculator-window .calculator-input-wrap:focus-within {
+   outline:2px solid var(--primary); outline-offset:2px; border-radius:12px;
+ }
+}
