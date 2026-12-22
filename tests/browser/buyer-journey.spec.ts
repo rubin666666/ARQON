@@ -126,6 +126,9 @@ test('wet limit and next model, shortlist survives a reload',async({page})=>{
   await expect(cards.last()).toContainText('S10');
   await expect(finder.locator('.time-saving')).toContainText('S10');
   await cards.first().locator('[aria-pressed]').click();
+  await expect(cards.last()).toBeHidden();
+  await finder.locator('.faster-option > summary').click();
+  await expect(cards.last()).toBeVisible();
   await cards.last().locator('[aria-pressed]').click();
   await finder.locator('.saved-compare summary').click();
   await expect(finder.locator('.saved-compare tbody tr')).toHaveCount(2);

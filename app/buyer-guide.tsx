@@ -69,16 +69,28 @@ export function DryerFinder({en,details,calculate,ids,setIds}:{ids:string[];setI
   };
   const preset={...(byDays?{dailyHours:daily}:{}),cropId:regime.id,volume:volume.trim().replace(',','.'),availableHours:hours.trim().replace(',','.')};
   const hints=[
-    t('Оберіть культуру, вкажіть вагу зерна й час на сушіння. Модель з’явиться нижче автоматично.','Choose a crop, then enter the grain weight and time available. Your recommendation appears below.'),
+    t('Вкажіть культуру, вагу зерна й час. Ми підберемо сушарку.','Enter your crop, grain weight and time to find a dryer.'),
     t('Залишилося вказати, скільки тонн зерна потрібно висушити.','Enter the weight of your grain in tonnes to see a recommendation.'),
     t('Вкажіть, скільки годин маєте на сушіння, або виберіть «Робочі дні».','Enter the hours available for drying or choose “Working days”.'),
   ];
   const hint=invalid?0:budget>0&&!tonnes?1:tonnes>0&&!budget&&!byDays?2:0;
+  const modelCard=(item:typeof estimates[number])=><article key={item.model.id}>
+    <strong>{item.model.name} · {amount(item.capacity)} {t('т/год','t/h')}</strong>
+    <span>{t('За ваш час можна висушити до','Wet grain limit for your schedule')} <b>{amount(Math.floor(item.maxWet*100)/100)} {t('т','t')}</b> {t('вологого зерна','')}</span>
+    {item!==recommended&&<span>{t('Час на ваш урожай','Time for your harvest')} · <b>{amount(Math.ceil(item.duration!*100)/100)} {t('год','h')}</b></span>}
+    <div className="finder-actions">
+      <button type="button" className={item===recommended?'button':'button button-secondary'} onClick={()=>calculate(item.model.id,preset)}>{t('Розрахувати витрати','Calculate costs')} · {item.model.name}</button>
+      <div className="model-links">
+        <button type="button" className="text-link" onClick={()=>details(item.model.id)}>{t('Характеристики','Specifications')} {item.model.name} ↗</button>
+        <button type="button" className="text-link" aria-pressed={ids.includes(item.model.id)} onClick={()=>toggle(item.model.id)}>{ids.includes(item.model.id)?t('Прибрати зі збережених','Unsave'):t('Зберегти модель','Save model')} {item.model.name}</button>
+      </div>
+    </div>
+  </article>;
   return <div className="dryer-finder">
     <div className="section-heading">
       <h2 tabIndex={-1}>{t('Яка сушарка вам підійде?','Which dryer fits your farm?')}</h2>
       <p className="finder-hint" aria-live="polite">
-        {hints.map((message,i)=><span key={i} aria-hidden={i!==hint}>{message}</span>)}
+        {hints.map((message,i)=><span key={i} aria-hidden={i!==hint}>{i===0&&tonnes>0&&budget>0&&!invalid?localText(crop.label,en):message}</span>)}
       </p>
     </div>
     <fieldset className="schedule-switch" aria-label={t('Доступний час','Available time')}>
@@ -86,13 +98,12 @@ export function DryerFinder({en,details,calculate,ids,setIds}:{ids:string[];setI
       <button type="button" aria-pressed={byDays} onClick={()=>setByDays(true)}>{t('Робочі дні','Working days')}</button>
     </fieldset>
     <div className="finder-fields" data-days={byDays}>
-      <label>{t('Культура','Crop')}<select value={index} onChange={e=>select(Number(e.target.value))}>{site.models[0].specifications.slice(0,3).map((c,i)=><option key={c.id} value={i}>{localText(c.label,en).split(':')[0]}</option>)}</select></label>
-      <label>{t('Зерно до сушіння, т','Grain before drying, t')}<input onKeyDown={advanceEstimate} inputMode="decimal" enterKeyHint="next" maxLength={16} placeholder={t("Напр. 1000","e.g. 1000")} value={volume} aria-invalid={!!volume&&!tonnes} aria-describedby={volume&&!tonnes?"finder-error":undefined} onChange={e=>setVolume(e.target.value)}/></label>
-      {byDays?<><label>{t('Кількість днів','Number of days')}<input onKeyDown={advanceEstimate} inputMode="numeric" enterKeyHint="next" maxLength={3} placeholder={t("Напр. 10","e.g. 10")} value={days} onChange={e=>setDays(e.target.value)} aria-invalid={!!days&&!validDays}/></label>
-      <label>{t('Годин на добу','Hours per day')}<input onKeyDown={advanceEstimate} inputMode="numeric" enterKeyHint="done" maxLength={2} value={daily} onChange={e=>setDaily(e.target.value)} aria-invalid={!validDaily}/></label></>:<label>{t('Доступний час, год','Available time, h')}<input onKeyDown={advanceEstimate} inputMode="decimal" enterKeyHint="done" maxLength={16} placeholder={t("Напр. 120","e.g. 120")} value={hours} aria-invalid={!!hours&&!budget} aria-describedby={hours&&!budget?"finder-error":undefined} onChange={e=>setHours(e.target.value)}/></label>}
+      <label>{t('Що сушимо?','Which crop?')}<select value={index} onChange={e=>select(Number(e.target.value))}>{site.models[0].specifications.slice(0,3).map((c,i)=><option key={c.id} value={i}>{localText(c.label,en).split(':')[0]}</option>)}</select></label>
+      <label>{t('Скільки тонн до сушіння?','How many wet tonnes?')}<input onKeyDown={advanceEstimate} inputMode="decimal" enterKeyHint="next" maxLength={16} placeholder={t("Напр. 1000","e.g. 1000")} value={volume} aria-invalid={!!volume&&!tonnes} aria-describedby={volume&&!tonnes?"finder-error":undefined} onChange={e=>setVolume(e.target.value)}/></label>
+      {byDays?<><label>{t('Скільки днів?','How many days?')}<input onKeyDown={advanceEstimate} inputMode="numeric" enterKeyHint="next" maxLength={3} placeholder={t("Напр. 10","e.g. 10")} value={days} onChange={e=>setDays(e.target.value)} aria-invalid={!!days&&!validDays}/></label>
+      <label>{t('Скільки годин на добу?','How many hours a day?')}<input onKeyDown={advanceEstimate} inputMode="numeric" enterKeyHint="done" maxLength={2} value={daily} onChange={e=>setDaily(e.target.value)} aria-invalid={!validDaily}/></label></>:<label>{t('Скільки годин маєте?','How many hours do you have?')}<input onKeyDown={advanceEstimate} inputMode="decimal" enterKeyHint="done" maxLength={16} placeholder={t("Напр. 120","e.g. 120")} value={hours} aria-invalid={!!hours&&!budget} aria-describedby={hours&&!budget?"finder-error":undefined} onChange={e=>setHours(e.target.value)}/></label>}
     </div>
     {byDays&&<p aria-live="polite" className="finder-mode">{hours?days+' × '+daily+' = '+hours+t(' год',' h'):t('Вкажіть від 1 до 999 цілих днів і від 1 до 24 годин на добу.','Enter 1–999 whole days and 1–24 hours per day.')}</p>}
-    <p className="finder-mode">{localText(crop.label,en)}</p>
     <RegimeNote en={en} index={index}/>
     <div aria-live="polite">
       {invalid?<p className="estimate-error" id="finder-error">{t('Вкажіть додатні числа, до 9 цифр перед комою.','Enter positive numbers with up to 9 digits before the decimal point.')}</p>:tonnes>0&&budget>0&&(
@@ -105,19 +116,12 @@ export function DryerFinder({en,details,calculate,ids,setIds}:{ids:string[];setI
           </p>
 
           <div className="fit-grid">
-            {[recommended,...(next?[next]:[])].map(item=><article key={item.model.id}>
-              <span>{item===recommended?t('Рекомендована','Recommended'):t('Наступна за продуктивністю','Next higher output')}</span>
-              <strong>{item.model.name} · {amount(item.capacity)} {t('т/год','t/h')}</strong>
-              <span>{t('За ваш час можна висушити до','Wet grain limit for your schedule')} <b>{amount(Math.floor(item.maxWet*100)/100)} {t('т','t')}</b> {t('вологого зерна','')}</span>
-              <span>{t('Час на ваш урожай','Time for your harvest')} · <b>{amount(Math.ceil(item.duration!*100)/100)} {t('год','h')}</b></span>
-              <button type="button" className="button button-secondary" aria-pressed={ids.includes(item.model.id)} onClick={()=>toggle(item.model.id)}>{ids.includes(item.model.id)?t('Прибрати зі збережених','Unsave'):t('Зберегти модель','Save model')} {item.model.name}</button>
-              <div className="finder-actions">
-                <button type="button" className={item===recommended?'button':'button button-secondary'} onClick={()=>calculate(item.model.id,preset)}>{t('Розрахувати витрати','Calculate costs')} · {item.model.name}</button>
-                <button type="button" className="text-link" onClick={()=>details(item.model.id)}>{t('Характеристики','Specifications')} {item.model.name} ↗</button>
-              </div>
-            </article>)}
+            {modelCard(recommended)}
+            {next&&<details className="faster-option" key={next.model.id}>
+              <summary className="time-saving">{t('З моделлю','With')} <b>{next.model.name}</b> {t('ви заощадите приблизно','you save about')} <b>{recommended.duration!-next.duration!<0.01?' < 0.01':amount(recommended.duration!-next.duration!)} {t('год','h')}</b>.</summary>
+              {modelCard(next)}
+            </details>}
           </div>
-          {next&&<p className="time-saving">{t('З моделлю','With')} <b>{next.model.name}</b> {t('ви заощадите приблизно','you save about')} <b>{recommended.duration!-next.duration!<0.01?' < 0.01':amount(recommended.duration!-next.duration!)} {t('год','h')}</b> {t('порівняно з','compared with')} {recommended.model.name}.</p>}
           <QuoteDraft key={[en,index,tonnes,budget].join('-')} en={en} model={recommended.model.name}
             regime={localText(crop.label,en)} tonnes={amount(tonnes)} hours={amount(budget)}/>
         </div>:<p>{t('За таких умов жодна з шести моделей не встигає. Збільште час сушіння або зменште обсяг партії.','None of the six models fits this time limit. Allow more hours or reduce the batch size.')}</p>
@@ -127,7 +131,7 @@ export function DryerFinder({en,details,calculate,ids,setIds}:{ids:string[];setI
       <p>{t('Скільки тонн вологого зерна кожна модель встигне висушити за ваш графік.','How many tonnes of wet grain each model can dry in the time you have.')}</p>
       <ul>{estimates.map(({model,maxWet})=><li key={model.id}><b>{model.name}</b> {maxWet>0?amount(Math.floor(maxWet*100)/100)+t(' т',' t'):'—'}</li>)}</ul>
     </details>}
-    <details className="finder-help"><summary>{t('Як читати показники','How to read the figures')}</summary><p>{t('Відсотки показують вологість до й після сушіння. Продуктивність у т/год — скільки тонн сухого зерна виходить за годину.','Percentages show moisture before and after drying. Output in t/h means tonnes of dried grain per hour.')}</p></details>
+    <details className="finder-help"><summary>{t('Як читати показники','How to read the figures')}</summary><p className="finder-mode">{localText(crop.label,en)}</p><p>{t('Відсотки показують вологість до й після сушіння. Продуктивність у т/год — скільки тонн сухого зерна виходить за годину.','Percentages show moisture before and after drying. Output in t/h means tonnes of dried grain per hour.')}</p></details>
     {saved.length>0&&<div className="saved-dryers">
       <strong>{t('Збережені моделі','Saved models')}</strong>
       {saved.map(({model})=><div key={model.id}>

@@ -324,7 +324,7 @@ export default function Home({
           <div className="hero-copy">
             <p className="eyebrow hero-slogan">{t('Продаж обладнання ARQON', 'Equipment sales by ARQON')}</p>
             <h1>{t('Зерносушарки','Grain dryers')} <em>SAHARA</em> <span>{t('для вашого господарства','for your farm')}</span></h1>
-            <p className="hero-summary">{t('Сушіть і охолоджуйте зерно перед зберіганням. Порівняйте вартість сушіння у себе й на елеваторі.','Dry and cool your grain before storage. Compare drying costs on your farm and at a grain elevator.')}</p>
+            <p className="hero-summary">{t('Сушіть зерно у себе. Порахуйте, чи це дешевше за послуги елеватора.','Dry grain on your farm. See how the cost compares with a grain elevator.')}</p>
             <figure className="hero-mobile-art hero-product-art">
               <picture>
                 <source media="(max-width: 640px)" srcSet={asset('/images/sahara-product-v2-640.webp')} />
@@ -369,7 +369,7 @@ export default function Home({
             </div>
           </div>
           <details className="home-extra model-list">
-            <summary>{t('Усі моделі та продуктивність на кукурудзі','All models and corn output')}</summary>
+            <summary>{t('Продуктивність на кукурудзі','Corn output by model')}</summary>
             <p className="model-comparison-context">{t('Вихід сухого зерна за годину. ','Dried grain output per hour. ')}{localText(site.models[0].specifications[0].label,en)}.</p><div className="product-previews">{site.models.map(m=><button key={m.id} type="button" className="product-preview" aria-label={t('Відкрити галерею продуктів: ','Open product gallery: ')+m.name} aria-expanded={galleryOpen} aria-controls="model-gallery" onClick={event=>{event.currentTarget.focus();setGalleryModel(m.id);setGalleryOpen(true);}}><Image src={asset('/sahara-preview.webp')} width={240} height={240} alt={`${m.name} — ${t('технічна ілюстрація серії','technical series illustration')}`} loading="lazy"/><span className="preview-copy"><strong>{m.name}</strong><span className="preview-capacity"><b>{localText(m.specifications[0].value,en).split(' ')[0]}</b> {localText(m.specifications[0].value,en).split(' ').slice(1).join(' ')}<CapacityBar models={site.models} model={m} row={m.specifications[0].id}/></span></span><ArrowUpRight aria-hidden="true" size={18}/></button>)}</div>
           </details>
           <ModelChart en={en}/>

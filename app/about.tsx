@@ -15,7 +15,7 @@ export function About({ en }: { en: boolean }) {
     <div className="about-intro">
       <p className="eyebrow">{t('Про ARQON', 'About ARQON')}</p>
       <h2><CopyAccent text={localText(site.tagline, en)} phrase={t('Інтелект.', 'Intelligence.')} /></h2>
-      <p>{t('ARQON розробляє промислове обладнання, автоматизацію та власне програмне забезпечення — від концепції до запуску єдиної системи.', 'ARQON develops industrial equipment, automation and proprietary software — from concept to the launch of a unified system.')}</p>
+      <p>{t('ARQON розробляє зерносушарки SAHARA та системи керування ними.','ARQON designs SAHARA grain dryers and their control systems.')}</p>
     </div>
     <div className="about-mobile-links">
       {[['company',t('Докладніше про компанію','More about the company')],['expertise',t('Компетенції','Expertise')],['network',t('Міжнародна мережа','International network')]].map(([id,label])=><button type="button" key={id} aria-haspopup="dialog" onClick={event=>{mobileLauncher.current=event.currentTarget;event.currentTarget.focus();setMobilePanel(id);}}><span>{label}</span><ArrowUpRight size={18} aria-hidden="true"/></button>)}

@@ -8230,3 +8230,19 @@ html .calculator-window .field-feedback:has(.engineering-field-error) { height:a
  html #calculator-result .engineering-outcomes > div { padding:10px 12px; }
  html #calculator-result .engineering-outcomes dd { display:flex; align-items:baseline; flex-wrap:wrap; gap:4px 8px; }
 }
+
+/* Keep the recommendation and its primary action together. */
+.dryer-finder .schedule-switch button[aria-pressed=true] {
+  background:color-mix(in srgb,var(--primary) 10%,var(--surface));
+  color:var(--foreground);
+  border-color:var(--primary);
+}
+.dryer-finder .fit-grid { display:grid; grid-template-columns:minmax(0,1fr); max-width:680px; }
+.dryer-finder .fit-grid article { max-width:none; border:none; background:none; padding:0; box-shadow:none; gap:6px; }
+.fit-grid .model-links { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:0 20px; }
+.fit-grid .finder-actions .model-links .text-link { width:auto; min-height:44px; }
+.more-copy summary, .faster-option summary { cursor:pointer; padding:10px 0; line-height:1.5; font-weight:600; }
+.more-copy summary::marker, .faster-option summary::marker { color:var(--primary); }
+.faster-option summary { text-wrap:balance; }
+.faster-option[open] article { margin-top:10px; }
+html .calculator-window .calc-advanced .advanced-group { background:none; border:0; padding-inline:0; box-shadow:none; }

@@ -17,10 +17,10 @@ return (        <Tabs.Root defaultValue={initialTab} className="dryer-dialog-tab
             <Tabs.Tab value="network">{t('Міжнародна мережа', 'International network')}</Tabs.Tab>
           </Tabs.List>}
           <Tabs.Panel keepMounted value="company" className="dryer-dialog-panel company-summary-panel">
-            <p className="mobile-company-summary">{t('Зерносушарки SAHARA — обладнання Arqon, де інженерія, автоматизація й програмне забезпечення працюють як одна система.', 'SAHARA grain dryers from Arqon, where engineering, automation and software work as one system.')}</p>
+            <p className="mobile-company-summary">{t('ARQON розробляє зерносушарки SAHARA та системи керування ними.','ARQON designs SAHARA grain dryers and their control systems.')}</p>
             <div className="about-modal-columns">
-              <article className="about-modal-card"><span className="about-card-index" aria-hidden="true">01</span><h3 data-company-part="who">{t('Хто ми', 'Who we are')}</h3><p>{localText(site.who.lead, en)}</p><p>{localText(site.who.body, en)}</p></article>
-              <article className="about-modal-card"><span className="about-card-index" aria-hidden="true">02</span><h3 data-company-part="approach">{t('Наш підхід', 'Our approach')}</h3><p>{localText(site.approach.lead, en)}</p><p>{localText(site.approach.body, en)}</p></article>
+              <article className="about-modal-card"><span className="about-card-index" aria-hidden="true">01</span><h3 data-company-part="who">{t('Хто ми', 'Who we are')}</h3><p>{localText(site.who.lead, en)}</p><details className="more-copy"><summary>{t('Більше про ARQON','More about ARQON')}</summary><p>{localText(site.who.body, en)}</p></details></article>
+              <article className="about-modal-card"><span className="about-card-index" aria-hidden="true">02</span><h3 data-company-part="approach">{t('Наш підхід', 'Our approach')}</h3><p>{localText(site.approach.lead, en)}</p><details className="more-copy"><summary>{t('Як ми працюємо','How we work')}</summary><p>{localText(site.approach.body, en)}</p></details></article>
             </div>
             <p className="about-modal-closing">{localText(site.closing, en)}</p>
           </Tabs.Panel>
