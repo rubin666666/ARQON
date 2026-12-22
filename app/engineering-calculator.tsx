@@ -311,7 +311,7 @@ export function Calculator({ choice,clearChoice,en, model, onModelChange, open, 
     INVALID_INPUT:t('Перевірте введені значення: обсяг має бути більшим за нуль, ціни й витрати — невід’ємними. Для ввімкненої послуги потрібен додатний обсяг.','Check your inputs: volume must be greater than zero; prices and costs cannot be negative. An enabled service requires a positive volume.'),
     SEASON_TOO_SHORT:t('Потрібний час перевищує доступні години сезону.','Required operating time exceeds available seasonal hours.'),
     THERMAL_POWER_INSUFFICIENT:t('Розрахункова теплова потреба перевищує потужність моделі.','Required thermal power exceeds model capacity.'),
-    NO_PAYBACK:t('За цих умов економія на власному зерні не додатна — окупність не досягається.','Own grain savings are not positive under these conditions; payback is not reached.'),
+    NO_PAYBACK:t('Сушити власне зерно коштує стільки ж або дорожче, ніж на елеваторі.','Drying your grain costs as much as or more than using the elevator.'),
   };
   const hints: Partial<Record<NumericKey,string>> = {
     operatorPerHour:t('Витрата господарства, не частина ціни сушарки. Якщо поле порожнє, зарплата не враховується.','A farm operating expense, separate from the dryer price. Leave blank to exclude wages.'),
@@ -361,7 +361,16 @@ export function Calculator({ choice,clearChoice,en, model, onModelChange, open, 
     const units:Partial<Record<NumericKey,string>>={volume:t('т','t'),dailyHours:t('год','h'),fuelPrice:t('грн','UAH')+'/'+fuelUnit,electricityPrice:t('грн/кВт·год','UAH/kWh'),ambientTemperature:'°C',dryerPrice:t('грн','UAH'),elevatorTariff:draft.elevatorBasis==='tonne-point'?t('грн/т-%','UAH/t-%'):t('грн/т','UAH/t'),serviceVolume:t('т','t'),currentGrainPrice:t('грн/т','UAH/t'),futureGrainPrice:t('грн/т','UAH/t')};
     const unit=units[key],displayLabel=unit?label.replace(', '+unit,''):label;
     const error=fieldError(key,required),visibleError=(attempted||touched[key])?error:"",hint=hints[key],id=`eng-${key}`;
-    return <div className="field"><label htmlFor={id}>{displayLabel}{required && " *"}</label><div className="calculator-input-wrap"><input aria-label={label+(required?" *":"")} id={id} type="text" inputMode="decimal" autoComplete="off" required={required} value={editing===key?draft[key]:formatNumericText(draft[key],en)} aria-invalid={Boolean(visibleError)} data-field-error={error||undefined} aria-describedby={[visibleError?id+'-error':'',hint?id+'-hint':''].filter(Boolean).join(' ')||undefined} placeholder={required ? undefined : t('Не задано','Not provided')} enterKeyHint="next" onKeyDown={event=>{if(event.key!=='Enter'||event.nativeEvent.isComposing)return;event.preventDefault();setTouched(v=>({...v,[key]:true}));if(error){setFocusTarget({id,center:true});return;}const fields=Array.from(document.querySelectorAll<HTMLElement>('#calculator-inputs input:not([type="radio"]):not([type="checkbox"]), #calculator-inputs select')).filter(field=>field.getClientRects().length>0&&!field.matches(':disabled'));const next=fields[fields.indexOf(event.currentTarget)+1];if(next)next.focus();else if(mobileStep===0)nextStep();else viewResults();}} onFocus={()=>setEditKey(null)} onBlur={()=>{setEditing(null);setTouched(v=>({...v,[key]:true}));set(key,commitNumericText(draft[key]) as Draft[typeof key]);}} onChange={event=>{
+    return <div className="field"><label htmlFor={id}>{displayLabel}{required && " *"}</label><div className="calculator-input-wrap"><input aria-label={label+(required?" *":"")} id={id} type="text" inputMode="decimal" autoComplete="off" required={required} value={editing===key?draft[key]:formatNumericText(draft[key],en)} aria-invalid={Boolean(visibleError)} data-field-error={error||undefined} aria-describedby={[visibleError?id+'-error':'',hint?id+'-hint':''].filter(Boolean).join(' ')||undefined} placeholder={required ? undefined : t('Не задано','Not provided')} onPaste={event=>{
+      if(!priceKeys.some(price=>price===key))return;
+      const raw=event.clipboardData.getData('text').trim();
+      const amount=raw.replace(/\s*(?:грн\.?|₴|UAH)$/iu,'');
+      const field=event.currentTarget;
+      if(amount===raw||field.selectionStart!==0||field.selectionEnd!==field.value.length||!Number.isFinite(parseNumericText(amount)))return;
+      event.preventDefault();
+      setEditing(key);
+      set(key,normalizeNumericText(amount) as Draft[typeof key]);
+    }} enterKeyHint="next" onKeyDown={event=>{if(event.key!=='Enter'||event.nativeEvent.isComposing)return;event.preventDefault();setTouched(v=>({...v,[key]:true}));if(error){setFocusTarget({id,center:true});return;}const fields=Array.from(document.querySelectorAll<HTMLElement>('#calculator-inputs input:not([type="radio"]):not([type="checkbox"]), #calculator-inputs select')).filter(field=>field.getClientRects().length>0&&!field.matches(':disabled'));const next=fields[fields.indexOf(event.currentTarget)+1];if(next)next.focus();else if(mobileStep===0)nextStep();else viewResults();}} onFocus={()=>setEditKey(null)} onBlur={()=>{setEditing(null);setTouched(v=>({...v,[key]:true}));set(key,commitNumericText(draft[key]) as Draft[typeof key]);}} onChange={event=>{
       // Keep the formatted value stable while the browser establishes the selection.
       const field=event.currentTarget;
       const raw=field.value;
@@ -650,7 +659,7 @@ export function Calculator({ choice,clearChoice,en, model, onModelChange, open, 
         </div><details className="calculator-help"><summary id="calc-method">{t('Як рахуємо','How we calculate')}</summary><p className="engineering-caption">{t('ККД: газ і дизель — 90%, щепа — 65%. Тепловтрати 5%, потім рекуперація 20%. Нагрів сухої речовини до 50 °C. Для соняшнику — до 45 °C. Електрична потужність уже враховує коефіцієнт 0,8. Витрата розрахункова, не паспортна.','Efficiency: gas/diesel 90%, wood chips 65%. Apply 5% losses, then 20% recovery. Dry matter heated to 50 °C. Sunflower is heated to 45 °C. Electrical power already includes the 0.8 factor. Consumption is calculated, not a rated specification.')}</p><p className="engineering-caption">{t('Рекуперація — повторне використання частини тепла в процесі сушіння. ККД показує, яка частка енергії палива використовується корисно.','Heat recovery reuses part of the heat in the drying process. Efficiency describes the share of fuel energy put to useful work.')}</p></details>
         </fieldset>
         <fieldset className="calc-group"><legend><CalculatorIcon size={18}/>{t('Порівняння з елеватором','Elevator comparison')}</legend><div className="fields">
-          <fieldset className="engineering-tariff-options"><legend>{t('Одиниця тарифу елеватора','Elevator billing unit')}</legend>{(['tonne-point','tonne'] as const).map(basis=><label key={basis}><input type="radio" name="elevator-basis" value={basis} checked={draft.elevatorBasis===basis} onChange={()=>set('elevatorBasis',basis)}/>{basis==='tonne-point'?t('грн/т-%','UAH/t-%'):t('грн/т','UAH/t')}</label>)}</fieldset>
+          <fieldset className="engineering-tariff-options"><legend>{t('Як елеватор рахує оплату?','How does the elevator charge?')}</legend>{(['tonne-point','tonne'] as const).map(basis=><label key={basis}><input type="radio" name="elevator-basis" value={basis} checked={draft.elevatorBasis===basis} onChange={()=>set('elevatorBasis',basis)}/><span>{basis==='tonne-point'?t('За зниження вологості тонни зерна на 1 відсотковий пункт','Per moisture point removed per tonne'):t('За сушіння тонни до потрібної вологості','Per tonne dried to the target moisture')}<small>{basis==='tonne-point'?t('грн/т-%','UAH/t-%'):t('грн/т','UAH/t')}</small></span></label>)}</fieldset>
           {numeric('elevatorTariff',t('Тариф сушіння на елеваторі','Elevator drying tariff') + (draft.elevatorBasis==='tonne-point' ? t(', грн/т-%', ', UAH/t-%') : t(', грн/т', ', UAH/t')),true)}
 
         </div></fieldset>
@@ -735,7 +744,7 @@ export function Calculator({ choice,clearChoice,en, model, onModelChange, open, 
           <dl className="engineering-metrics engineering-outcomes">
           {result.own?.perTonne!=null&&metric(t('Вартість сушіння 1 т','Drying cost per tonne'),result.own?.perTonne,t('грн/т','UAH/t'))}
           {result.ownSystemCost!=null&&metric(t('Власне сушіння за сезон','On-farm drying for the season'),result.ownSystemCost,t('грн','UAH'))}
-          {result.warnings.includes('NO_PAYBACK')?<div data-value-state="negative"><dt>{t('Окупність','Payback')}</dt><dd className="engineering-no-payback">{t('Не досягається','Not reached')}<span className="metric-explanation">{t('За введених умов економія на власному зерні не є додатною, тому вона не повертає інвестицію.','Under the entered conditions, own-grain savings are not positive, so they do not recover the investment.')}</span></dd></div>:result.paybackSeasons!=null&&metric(t('Окупність','Payback'),result.paybackSeasons,t('сезонів','seasons'))}
+          {result.warnings.includes('NO_PAYBACK')?<div data-value-state="negative"><dt>{t('Окупність','Payback')}</dt><dd className="engineering-no-payback">{t('Не досягається','Not reached')}<span className="metric-explanation">{t('Перевірте тариф елеватора, ціни на паливо й електрику та обсяг зерна.','Check the elevator rate, fuel and electricity prices, and grain weight.')}</span></dd></div>:result.paybackSeasons!=null&&metric(t('Окупність','Payback'),result.paybackSeasons,t('сезонів','seasons'))}
         </dl>
         {result.paybackSeasons!=null&&result.roiPerSeason!=null&&result.roiPerSeason>0&&
           <div className="season-recovery">
@@ -912,7 +921,8 @@ function SeasonDifference({en,result}:{en:boolean;result:EngineeringResult}){
           : t('більше порівняно з елеватором','more than the elevator cost')}
       </span>}
     <span className="purchase-note">
-      {result.savings<=0?t('За цих умов сушіння власного зерна не поверне вартість сушарки.','At these rates, drying your own grain will not recover the purchase price.'):
+      {result.savings<0?t('За цих умов елеватор дешевший. Купівля сушарки не окупиться за рахунок сушіння власного зерна.','The elevator costs less. Drying your own grain won’t cover the purchase price.'):
+        result.savings===0?t('Витрати однакові. Купівля сушарки не окупиться за рахунок сушіння власного зерна.','Both options cost the same. Drying your own grain won’t cover the purchase price.'):
         result.paybackSeasons==null?t('Додайте ціну сушарки, щоб оцінити окупність.','Add the purchase price to estimate payback.'):
         result.paybackSeasons<=1?t('Економія покриє ціну сушарки за перший сезон.','Savings cover the purchase price in the first season.'):
         t('За незмінних умов купівля окупиться за ','At these rates, the dryer pays for itself in ')+formatPayback(result.paybackSeasons,en)+t(' сез.',' seasons.')}

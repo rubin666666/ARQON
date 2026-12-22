@@ -293,12 +293,13 @@ export default function Home({
             </DialogClose>
             <a className="button menu-calculator" href="#calculator" aria-haspopup="dialog" onClick={event=>{event.preventDefault();M(false);setCalculatorOpen(true);}}><CalculatorIcon size={18} aria-hidden="true"/>{t('Відкрити калькулятор','Open calculator')} <ArrowUpRight size={18}/></a>
             <nav className="menu-links">
-              {nav.filter(([id])=>id!=="calculator" && (!wideMenu || id==="products" || !desktopSections.includes(id))).map(([id, label]) => {
+              {nav.filter(([id])=>id!=="calculator" && (!wideMenu || id==="products" || !desktopSections.includes(id)))
+                .sort(([a],[b])=>Number(b==='products')-Number(a==='products')).map(([id, label]) => {
                 const Icon=menuIcons[id];
                 return <div key={id}>
                   <a href={'#' + id} aria-current={activeSection===id?'location':undefined} onClick={() => M(false)}>
                     {Icon&&<Icon aria-hidden="true" size={20}/>}
-                    {id==='products'?t('Підбір за обсягом зерна','Find by grain volume'):label}
+                    {id==='products'?t('Підібрати сушарку','Find a dryer'):id==='technology'?t('Як працює сушарка','How the dryer works'):label}
                   </a>
                   {id === 'products' && (
                     <CompactDisclosure className="menu-model-picker" label={t('Усі моделі SAHARA','All SAHARA models')}><div className="menu-models" onPointerEnter={preparePreview} onFocus={preparePreview}>

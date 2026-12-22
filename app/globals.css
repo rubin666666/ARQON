@@ -8299,3 +8299,24 @@ html .hero .hero-links .hero-how:hover { color:var(--primary); }
   #calculator-result > .seasonal-costs .cost-label { justify-content:space-between; }
 }
 #calculator-result > .seasonal-costs .cost-per-tonne { font-size:14px; line-height:1.4; }
+
+.model-specification-group .spec-reading-tip {
+  margin:8px 0 14px; color:var(--muted); font-size:15px; line-height:1.5; max-width:74ch;
+}
+html .calculator-window .engineering-tariff-options { display:grid; grid-template-columns:minmax(0,1fr); gap:6px; }
+html .calculator-window .engineering-tariff-options label {
+  display:flex; align-items:center; min-height:48px; padding:8px 12px; gap:10px;
+  border:1px solid var(--control-border,var(--border)); border-radius:12px; cursor:pointer;
+  font-size:15px; color:var(--foreground); line-height:1.4; white-space:normal;
+}
+html .calculator-window .engineering-tariff-options input { flex:none; width:18px; height:18px; margin:0; }
+.engineering-tariff-options label small { display:block; font-size:14px; color:var(--muted); }
+html .calculator-window .engineering-tariff-options label:has(input:checked) {
+  border-color:var(--primary); background:color-mix(in srgb,var(--primary) 8%,var(--surface));
+}
+html .calculator-window .engineering-tariff-options label:focus-within { outline:2px solid var(--primary); outline-offset:2px; }
+@media(max-width:700px) {
+  .menu-dialog .menu-model-picker summary { min-height:44px; color:var(--foreground); }
+  html .calculator-window .field .calculator-input-wrap input { font-size:16px; min-height:48px; }
+  html .calculator-window .field .calculator-input-unit { font-size:13px; }
+}

@@ -184,7 +184,15 @@ export function ModelDetails({en,id,onClose,onCalculate,onReturn,onSwitch}:{onSw
     </div><div className="model-dialog-scroll">{m && <><ModelPhoto name={m.name} src={m.image} en={en} returnTo="specifications" />
     <div className="model-share"><ModelPrint model={m} en={en}/><button type="button" className="text-link" onClick={()=>{void shareModel();}}>{t('Скопіювати посилання на модель','Copy model link')}</button>{sharedLink?.id===id&&<label className="field"><output>{sharedLink.copied?t('Посилання скопійовано','Link copied'):t('Скопіюйте посилання','Copy this link')}</output><input readOnly aria-label={t('Посилання на модель','Model link')} value={sharedLink.url} onFocus={e=>e.currentTarget.select()}/></label>}</div><ModelSpecifications specifications={m.specifications} en={en}/>
     {localText(m.equipment,en)&&<p>{localText(m.equipment,en)}</p>}
-    <details className="calculator-help model-preparation"><summary>{t('Що підготувати для підбору сушарки?','What should I prepare for dryer selection?')}</summary><ul><li>{t('Культура й маса зерна до сушіння, у тоннах.','Crop and weight in tonnes before drying.')}</li><li>{t('Скільки днів і годин на добу можна сушити зерно.','Days available and working hours per day.')}</li><li>{t('Вид палива, його ціна й тариф на електроенергію.','Fuel type, fuel price and electricity rate.')}</li><li>{t('Тариф елеватора для порівняння витрат і ціна сушарки для оцінки окупності.','Elevator rate to compare costs and dryer price to estimate payback.')}</li></ul><p>{t('Модель уже вибрано. Якщо цін поки немає, залиште ці поля порожніми.','This model is already selected. Leave unknown prices blank.')}</p></details>
+    <details className="calculator-help model-preparation">
+      <summary>{t('Що підготувати для підбору сушарки?','What should I prepare for dryer selection?')}</summary>
+      <ul>
+        <li>{t('Для оцінки часу — культуру, вагу вологого зерна й години роботи на добу.','For drying time, enter the crop, wet grain weight and working hours per day.')}</li>
+        <li>{t('Для порівняння витрат — ціни на паливо й електрику та тариф елеватора.','For costs, add fuel and electricity prices and the elevator rate.')}</li>
+        <li>{t('Для окупності — ціну сушарки.','For payback, add the dryer price.')}</li>
+      </ul>
+      <p>{t('Невідомі ціни залиште порожніми.','Leave unknown prices blank.')}</p>
+    </details>
     {m.datasheet && <a className="button button-secondary" href={asset(m.datasheet)} target="_blank" rel="noreferrer">{t('Технічний PDF','Technical PDF')}</a>}
     </>}
   </div>{m&&<div className="model-detail-actions">

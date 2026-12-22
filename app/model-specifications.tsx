@@ -43,6 +43,7 @@ export function ModelSpecifications({specifications,en}:{specifications:SiteConf
   const labels:Record<string,string>={performance:en?'Capacity':'Продуктивність',construction:en?'Construction':'Конструкція',power:en?'Power':'Потужність'};
   return <><nav className="model-spec-nav" ref={navigation} aria-label={en?'Specification groups':'Групи характеристик'}>{sections.map(group=><button type="button" key={group.id} aria-controls={headingPrefix+"-"+group.id} aria-current={active===headingPrefix+"-"+group.id?"location":undefined} onClick={()=>jump(group.id)}>{labels[group.id]??(en?group.en:group.uk)}</button>)}</nav><div className="model-specification-groups">{sections.map(group=><section className="model-specification-group" key={group.id} aria-labelledby={`${headingPrefix}-${group.id}`}>
     <h3 tabIndex={-1} id={`${headingPrefix}-${group.id}`}>{en?group.en:group.uk}</h3>
+    {group.id==='performance'&&<p className="spec-reading-tip">{en?'Percentages show moisture before and after drying. The hourly rate is the weight of dry grain.':'Відсотки показують вологість до й після сушіння. Тонни за годину — вага вже висушеного зерна.'}</p>}
     <dl className="model-specs" data-group={group.id}>{group.rows.map(spec=><div key={spec.id} data-spec-id={spec.id}><dt>{localText(spec.label,en)}</dt><dd>{localText(spec.value,en)}</dd></div>)}</dl>
   </section>)}</div></>;
 }
